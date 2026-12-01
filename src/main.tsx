@@ -12,6 +12,7 @@ import './components/DoorConfigurationStep.css'
 import './components/ButtonInteraction.css'
 import './styles/logoPair.css'
 import './styles/dealerAppearance.css'
+import './styles/dealerAccent.css'
 import { installStaleChunkRecovery } from './utils/staleChunkRecovery'
 
 installStaleChunkRecovery()

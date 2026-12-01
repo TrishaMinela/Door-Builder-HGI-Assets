@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { PublicDealerBrand } from '../types/dealerBranding'
-import { appearanceCssVars, resolvedBrandColors } from './doorBuilderAppearance'
+import { appearanceCssVars, normalizeHexColor, resolvedBrandColors } from './doorBuilderAppearance'
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i
 const FONT_STACKS: Record<string,string>={system:'-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',arial:'Arial,sans-serif',helvetica:'Helvetica,Arial,sans-serif',verdana:'Verdana,Geneva,sans-serif',tahoma:'Tahoma,Verdana,sans-serif',trebuchet:'"Trebuchet MS",Arial,sans-serif',georgia:'Georgia,"Times New Roman",serif',times:'"Times New Roman",Times,serif',courier:'"Courier New",Courier,monospace',montserrat:'Montserrat,Arial,sans-serif',caladea:'Caladea,Georgia,serif'}
@@ -13,6 +13,8 @@ export function dealerBrandStyle(brand: PublicDealerBrand): CSSProperties {
   const brandColors = resolvedBrandColors({ primaryColor: brand.primaryColor, secondaryColor: brand.secondaryColor })
   const primary = brandColors.primary
   const secondary = brandColors.secondary
+  // Decorative accents follow the saved Button color. No saved color keeps the HGI yellow.
+  const accent = normalizeHexColor(brand.primaryColor, '')
   const headingCustom=`DealerHeading-${brand.slug}`
   const bodyCustom=`DealerBody-${brand.slug}`
   const headingFont=brand.headingFontFamily==='custom'&&brand.customHeadingFontUrl?`"${headingCustom}",var(--font-heading)`:FONT_STACKS[brand.headingFontFamily||'']
@@ -24,6 +26,7 @@ export function dealerBrandStyle(brand: PublicDealerBrand): CSSProperties {
     '--dealer-secondary-foreground': isLightBrandColor(secondary) ? '#101417' : '#ffffff',
     '--peacock': primary,
     '--green': primary,
+    ...(accent?{'--dealer-accent':accent,'--dealer-accent-foreground':isLightBrandColor(accent)?'#101417':'#ffffff'}:{}),
     ...(headingFont?{'--dealer-heading-font':headingFont}:{}),
     ...(bodyFont?{'--dealer-body-font':bodyFont}:{}),
     ...(brand.headingFontWeight?{'--dealer-heading-weight':String(brand.headingFontWeight)}:{}),

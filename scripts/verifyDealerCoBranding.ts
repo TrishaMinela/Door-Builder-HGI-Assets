@@ -124,6 +124,8 @@ assert.deepEqual(dealerBrandStyle(publicBrand), {
   '--dealer-secondary-foreground': '#101417',
   '--peacock': dealer.primary_color,
   '--green': dealer.primary_color,
+  '--dealer-accent': dealer.primary_color,
+  '--dealer-accent-foreground': '#ffffff',
 })
 assert.deepEqual(dealerBrandStyle({ ...publicBrand, primaryColor: 'url(javascript:bad)', secondaryColor: 'red;display:none' }), {
   '--dealer-primary': '#0d666c',
@@ -133,6 +135,10 @@ assert.deepEqual(dealerBrandStyle({ ...publicBrand, primaryColor: 'url(javascrip
   '--peacock': '#0d666c',
   '--green': '#0d666c',
 })
+// The decorative accent follows only a saved Button color. No saved color keeps the HGI yellow.
+assert.equal(dealerBrandStyle({ ...publicBrand, primaryColor: null })['--dealer-accent' as keyof ReturnType<typeof dealerBrandStyle>], undefined)
+assert.equal(dealerBrandStyle({ ...publicBrand, primaryColor: '#CE0E2D' })['--dealer-accent' as keyof ReturnType<typeof dealerBrandStyle>], '#ce0e2d')
+assert.equal(dealerBrandStyle({ ...publicBrand, primaryColor: '#f7e56b' })['--dealer-accent-foreground' as keyof ReturnType<typeof dealerBrandStyle>], '#101417')
 assert.equal(dealerBrandStyle({ ...publicBrand, primaryColor: '#f7e56b' })['--dealer-primary-foreground' as keyof ReturnType<typeof dealerBrandStyle>], '#101417')
 assert.equal(isLightBrandColor('#111827'), false)
 assert.equal(isLightBrandColor('#f0b429'), true)
