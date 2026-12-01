@@ -142,7 +142,10 @@ export function dealerSurfaceLogo(brand: PublicDealerBrand, surface: DealerLogoS
 
   const headerIsDark = !isLightBrandColor(safeColor(brand.secondaryColor, '#05040b'))
   const legacyLight = resolvedDealerLightLogo(brand)
-  const variant = explicitLogoVariant(surface === 'page-header' ? brand.logoPagesVariant : brand.logoHeaderVariant)
+  // Header and Hero have independent choices. The hero uses logo_header_variant; every header (the homepage header
+  // and the top bar of other pages) uses logo_pages_variant. With no saved choice the legacy fallback below is kept,
+  // so dealers who never chose a variation look exactly as before.
+  const variant = explicitLogoVariant(surface === 'home-hero' ? brand.logoHeaderVariant : brand.logoPagesVariant)
   const legacy = surface === 'home-hero'
     ? { logoUrl: brand.logoUrl || legacyLight, needsContrastContainer: false, usesDarkSurface: false }
     : { logoUrl: headerIsDark ? legacyLight || brand.logoUrl : brand.logoUrl || legacyLight, needsContrastContainer: false, usesDarkSurface: false }
@@ -188,8 +191,8 @@ function secondaryBrand(brand: PublicDealerBrand): PublicDealerBrand {
 
 /** NULL follows Logo 1. A missing selected file does not switch to another color. */
 export function secondaryVariantForSurface(brand: PublicDealerBrand, surface: DealerLogoSurface) {
-  const primary = explicitLogoVariant(surface === 'page-header' ? brand.logoPagesVariant : brand.logoHeaderVariant)
-  const own = explicitLogoVariant(surface === 'page-header' ? brand.logoSecondaryPagesVariant : brand.logoSecondaryHeaderVariant)
+  const primary = explicitLogoVariant(surface === 'home-hero' ? brand.logoHeaderVariant : brand.logoPagesVariant)
+  const own = explicitLogoVariant(surface === 'home-hero' ? brand.logoSecondaryHeaderVariant : brand.logoSecondaryPagesVariant)
   return own ?? primary
 }
 
