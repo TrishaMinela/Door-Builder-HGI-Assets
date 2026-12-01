@@ -27,6 +27,11 @@ export type PublicDealerBrand = {
   logoSecondaryPagesVariant?: DealerLogoVariant | null
   logoWebsiteUrl?: string | null
   logoSecondaryWebsiteUrl?: string | null
+  /** Optional saved desktop widths in px. Missing or null keeps the automatic size. See utils/logoWidth.ts. */
+  logoHeaderWidth?: number | null
+  logoHeroWidth?: number | null
+  logoSecondaryHeaderWidth?: number | null
+  logoSecondaryHeroWidth?: number | null
   primaryColor: string | null
   secondaryColor: string | null
   websiteUrl: string | null

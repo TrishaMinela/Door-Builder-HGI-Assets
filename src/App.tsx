@@ -2216,7 +2216,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand }: { dealerSlug: string | null
         <section className="home-hero">
           <div className="home-hero-copy">
             {dealerBrand && dealerHeroChoice && <div className={`dealer-hero-logo ${dealerHeroChoice.usesDarkSurface ? 'dealer-hero-logo-dark' : ''}`}>
-              <DealerBrandMark brand={dealerBrand} onDarkBackground={dealerHeroChoice.usesDarkSurface} logoUrl={dealerHeroChoice.logoUrl} secondaryLogoUrl={dealerHeroLogos?.showPair ? dealerHeroLogos.secondary?.logoUrl : null} contrastContainer={dealerHeroChoice.needsContrastContainer} />
+              <DealerBrandMark brand={dealerBrand} onDarkBackground={dealerHeroChoice.usesDarkSurface} logoUrl={dealerHeroChoice.logoUrl} secondaryLogoUrl={dealerHeroLogos?.showPair ? dealerHeroLogos.secondary?.logoUrl : null} contrastContainer={dealerHeroChoice.needsContrastContainer} area="hero" />
             </div>}
             <h1>Build a Door Made for <em>Your Home.</em></h1>
             <p>Choose your door style, finish, glass, and hardware, then bring your vision to life by seeing how your custom door looks on your own home.</p>

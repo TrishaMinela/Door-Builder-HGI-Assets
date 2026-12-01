@@ -87,6 +87,10 @@ assert.deepEqual(available.body, {
     customHeadingFontUrl: null, customHeadingFontName: null, customHeadingFontWeight: null,
     customBodyFontUrl: null, customBodyFontName: null, customBodyFontWeight: null,
     appearance: null,
+    logoHeaderWidth: null,
+    logoHeroWidth: null,
+    logoSecondaryHeaderWidth: null,
+    logoSecondaryHeroWidth: null,
   },
 })
 assert.equal(JSON.stringify(available.body).includes(dealer.id), false)

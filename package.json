@@ -20,6 +20,8 @@
     "test:appearance-corrections": "node --import tsx scripts/verifyAppearanceCorrections.ts",
     "test:dealer-logo-variants": "node --import tsx scripts/verifyDealerLogoVariants.ts",
     "test:dealer-logo-links": "node --import tsx scripts/verifyDealerLogoLinks.ts",
+    "test:dealer-logo-widths": "node --import tsx scripts/verifyDealerLogoWidths.ts",
+    "test:dealer-logo-widths:ui": "node --import tsx scripts/verifyDealerLogoWidthsUi.ts",
     "test:dealer-logo-links:ui": "node --import tsx scripts/verifyDealerLogoLinksUi.ts",
     "test:dealer-cobranding:ui": "node --import tsx scripts/verifyDealerCoBrandingUi.ts",
     "test:door-builder-draft": "node --import tsx scripts/verifyDoorBuilderDraft.ts",
