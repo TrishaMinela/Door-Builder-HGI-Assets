@@ -15,7 +15,7 @@ import { DealerMode, useDealerSession } from './components/DealerMode'
 import { DealerContextGate } from './components/DealerContextGate'
 import { DealerBrandMark } from './components/DealerBrandMark'
 import type { PublicDealerBrand } from './types/dealerBranding'
-import { dealerBrandStyle, dealerCustomFontCss, dealerLogoAnchor, dealerLogoPlacement, dealerSurfaceLogos, isLightBrandColor } from './utils/dealerBranding'
+import { dealerBrandStyle, dealerCustomFontCss, dealerHeroShowsLogo, dealerLocationLogos, dealerLogoAnchor, dealerLogoLocations, dealerLogoPlacement, isLightBrandColor } from './utils/dealerBranding'
 import { appearanceMode } from './utils/doorBuilderAppearance'
 import { sortByDisplayLabel } from './utils/sortByDisplayLabel'
 import { validOptionId } from './utils/optionSelection'
@@ -2139,17 +2139,22 @@ function DoorBuilderApp({ dealerSlug, dealerBrand }: { dealerSlug: string | null
     gridColor, gridWidth, hardwareId, doubleDoorLockPrep, doorSwingId,
   })
   const dealerLogoLayout = dealerBrand ? dealerLogoPlacement(dealerBrand) : null
-  const dealerHeaderLogos = dealerBrand ? dealerSurfaceLogos(dealerBrand, screen === 'home' ? 'home-header' : 'page-header') : null
-  const dealerHeroLogos = dealerBrand && screen === 'home' ? dealerSurfaceLogos(dealerBrand, 'home-hero') : null
+  // Header and Hero logos come from the dealer's saved location choices; dealers who never saved one keep the
+  // legacy homepage spot rule exactly (utils/logoLocations.ts).
+  const dealerLocations = dealerBrand ? dealerLogoLocations(dealerBrand) : null
+  const dealerHeaderLogos = dealerBrand ? dealerLocationLogos(dealerBrand, screen === 'home' ? 'home-header' : 'page-header') : null
+  const dealerHeroLogos = dealerBrand && screen === 'home' ? dealerLocationLogos(dealerBrand, 'home-hero') : null
   const dealerHeaderChoice = dealerHeaderLogos?.primary ?? null
   const dealerHeroChoice = dealerHeroLogos?.primary ?? null
-  const headerPrimaryLink = dealerBrand && dealerHeaderChoice?.logoUrl ? dealerLogoAnchor(dealerBrand, 'primary') : null
-  const headerSecondaryLink = dealerBrand && dealerHeaderLogos?.showPair && dealerHeaderLogos.secondary?.logoUrl ? dealerLogoAnchor(dealerBrand, 'secondary') : null
+  const headerSlots = dealerHeaderLogos?.slots ?? ['primary']
+  const headerPrimaryLink = dealerBrand && dealerHeaderChoice?.logoUrl ? dealerLogoAnchor(dealerBrand, headerSlots[0] ?? 'primary') : null
+  const headerSecondaryLink = dealerBrand && dealerHeaderLogos?.showPair && dealerHeaderLogos.secondary?.logoUrl ? dealerLogoAnchor(dealerBrand, headerSlots[1] ?? 'secondary') : null
   const headerLogosLinked = Boolean(headerPrimaryLink || headerSecondaryLink)
+  const showHeaderLogo = dealerLocations?.explicit ? Boolean(dealerHeaderChoice) : (screen !== 'home' || dealerLogoLayout?.placement === 'header')
 
   return (
     <div
-      className={`app builder-typography ${screen === 'home' ? 'home-app' : screen === 'visualizer' ? 'visualizer-app' : screen === 'customer-form' ? 'customer-form-app' : ''} ${screen === 'builder' && isVisualizerEditing ? 'visualizer-editing' : ''} ${screen === 'builder' && currentPage === 'review' && submitted ? 'review-confirmation-centered' : ''} ${dealerBrand ? 'dealer-cobranded' : ''} ${dealerBrand && dealerLogoLayout?.placement === 'hero' ? 'dealer-logo-in-hero' : ''} ${dealerBrand && isLightBrandColor(dealerBrand.secondaryColor) ? 'dealer-secondary-light' : ''}`}
+      className={`app builder-typography ${screen === 'home' ? 'home-app' : screen === 'visualizer' ? 'visualizer-app' : screen === 'customer-form' ? 'customer-form-app' : ''} ${screen === 'builder' && isVisualizerEditing ? 'visualizer-editing' : ''} ${screen === 'builder' && currentPage === 'review' && submitted ? 'review-confirmation-centered' : ''} ${dealerBrand ? 'dealer-cobranded' : ''} ${dealerBrand && dealerHeroShowsLogo(dealerBrand) ? 'dealer-logo-in-hero' : ''} ${dealerBrand && dealerLocations?.explicit && screen === 'home' && dealerHeaderChoice ? 'dealer-header-logo-shown' : ''} ${dealerBrand && isLightBrandColor(dealerBrand.secondaryColor) ? 'dealer-secondary-light' : ''}`}
       data-appearance-mode={dealerBrand ? appearanceMode(dealerBrand.appearance) : undefined}
       style={dealerBrand ? dealerBrandStyle(dealerBrand) : undefined}
     >
@@ -2159,20 +2164,20 @@ function DoorBuilderApp({ dealerSlug, dealerBrand }: { dealerSlug: string | null
         {dealerBrand ? <>
           <div className="dealer-header-spacer" aria-hidden="true" />
           <div className="dealer-header-brand">
-            {(screen !== 'home' || dealerLogoLayout?.placement === 'header') && (
+            {showHeaderLogo && (
               headerLogosLinked ? (
                 <div className="dealer-brand-home">
-                  <DealerBrandMark brand={dealerBrand} onDarkBackground={dealerLogoLayout?.headerIsDark ?? false} logoUrl={dealerHeaderChoice?.logoUrl ?? null} secondaryLogoUrl={dealerHeaderLogos?.showPair ? dealerHeaderLogos.secondary?.logoUrl : null} contrastContainer={dealerHeaderChoice?.needsContrastContainer ?? false} primaryLink={headerPrimaryLink} secondaryLink={headerSecondaryLink} />
+                  <DealerBrandMark brand={dealerBrand} onDarkBackground={dealerLogoLayout?.headerIsDark ?? false} logoUrl={dealerHeaderChoice?.logoUrl ?? null} secondaryLogoUrl={dealerHeaderLogos?.showPair ? dealerHeaderLogos.secondary?.logoUrl : null} contrastContainer={dealerHeaderChoice?.needsContrastContainer ?? false} primaryLink={headerPrimaryLink} secondaryLink={headerSecondaryLink} slots={headerSlots} />
                 </div>
               ) : (
                 <button className="dealer-brand-home" type="button" aria-label={`Go to ${dealerBrand.companyName} Door Builder home`} onClick={() => showScreen('home')}>
-                  <DealerBrandMark brand={dealerBrand} onDarkBackground={dealerLogoLayout?.headerIsDark ?? false} logoUrl={dealerHeaderChoice?.logoUrl ?? null} secondaryLogoUrl={dealerHeaderLogos?.showPair ? dealerHeaderLogos.secondary?.logoUrl : null} contrastContainer={dealerHeaderChoice?.needsContrastContainer ?? false} />
+                  <DealerBrandMark brand={dealerBrand} onDarkBackground={dealerLogoLayout?.headerIsDark ?? false} logoUrl={dealerHeaderChoice?.logoUrl ?? null} secondaryLogoUrl={dealerHeaderLogos?.showPair ? dealerHeaderLogos.secondary?.logoUrl : null} contrastContainer={dealerHeaderChoice?.needsContrastContainer ?? false} slots={headerSlots} />
                 </button>
               )
             )}
           </div>
           <div className="dealer-header-actions">
-            {headerLogosLinked && screen !== 'home' && <button className="home-return" type="button" aria-label={`Go to ${dealerBrand.companyName} Door Builder home`} onClick={() => showScreen('home')}><HomeIcon size={17} /><span>Home</span></button>}
+            {(headerLogosLinked || !showHeaderLogo) && screen !== 'home' && <button className="home-return" type="button" aria-label={`Go to ${dealerBrand.companyName} Door Builder home`} onClick={() => showScreen('home')}><HomeIcon size={17} /><span>Home</span></button>}
             {dealerBrand.websiteUrl && <a className="dealer-website-link" href={dealerBrand.websiteUrl} target="_blank" rel="noopener noreferrer">Visit Our Website <ExternalLink size={15} /></a>}
           </div>
         </> : <>
@@ -2216,7 +2221,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand }: { dealerSlug: string | null
         <section className="home-hero">
           <div className="home-hero-copy">
             {dealerBrand && dealerHeroChoice && <div className={`dealer-hero-logo ${dealerHeroChoice.usesDarkSurface ? 'dealer-hero-logo-dark' : ''}`}>
-              <DealerBrandMark brand={dealerBrand} onDarkBackground={dealerHeroChoice.usesDarkSurface} logoUrl={dealerHeroChoice.logoUrl} secondaryLogoUrl={dealerHeroLogos?.showPair ? dealerHeroLogos.secondary?.logoUrl : null} contrastContainer={dealerHeroChoice.needsContrastContainer} area="hero" />
+              <DealerBrandMark brand={dealerBrand} onDarkBackground={dealerHeroChoice.usesDarkSurface} logoUrl={dealerHeroChoice.logoUrl} secondaryLogoUrl={dealerHeroLogos?.showPair ? dealerHeroLogos.secondary?.logoUrl : null} contrastContainer={dealerHeroChoice.needsContrastContainer} area="hero" slots={dealerHeroLogos?.slots} />
             </div>}
             <h1>Build a Door Made for <em>Your Home.</em></h1>
             <p>Choose your door style, finish, glass, and hardware, then bring your vision to life by seeing how your custom door looks on your own home.</p>

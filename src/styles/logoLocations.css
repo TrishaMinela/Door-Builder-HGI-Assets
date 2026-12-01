@@ -1,0 +1,3 @@
+/* Header/Hero logo picker. The homepage normally hides its header logo while the hero shows one; a dealer who
+   picked a different logo for the header keeps it visible there. Shared with the Portal preview. */
+.home-app.dealer-logo-in-hero.dealer-header-logo-shown>header .dealer-header-brand{display:flex}

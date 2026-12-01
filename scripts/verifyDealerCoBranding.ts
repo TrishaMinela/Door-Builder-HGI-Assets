@@ -91,6 +91,8 @@ assert.deepEqual(available.body, {
     logoHeroWidth: null,
     logoSecondaryHeaderWidth: null,
     logoSecondaryHeroWidth: null,
+    logoHeaderChoice: null,
+    logoHeroChoice: null,
   },
 })
 assert.equal(JSON.stringify(available.body).includes(dealer.id), false)

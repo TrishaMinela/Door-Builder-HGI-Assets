@@ -2,6 +2,7 @@ import { isValidDealerSlug, normalizeDealerSlug } from '../src/utils/dealerSlug.
 import type { PublicDealerBrand } from '../src/types/dealerBranding.js'
 import { appearanceFromStorage } from '../src/utils/doorBuilderAppearance.js'
 import { normalizeLogoWidth } from '../src/utils/logoWidth.js'
+import { normalizeLogoLocationChoice } from '../src/utils/logoLocations.js'
 
 declare const process: { env: Record<string, string | undefined> }
 
@@ -52,6 +53,8 @@ type DealerRow = {
   logo_hero_width?: number | null
   logo_secondary_header_width?: number | null
   logo_secondary_hero_width?: number | null
+  logo_header_choice?: string | null
+  logo_hero_choice?: string | null
 }
 
 export class DealerResolutionError extends Error {
@@ -138,6 +141,8 @@ export async function resolveDealerBrand(dealerSlug: unknown): Promise<PublicDea
     logoHeroWidth: normalizeLogoWidth(dealer.logo_hero_width),
     logoSecondaryHeaderWidth: normalizeLogoWidth(dealer.logo_secondary_header_width),
     logoSecondaryHeroWidth: normalizeLogoWidth(dealer.logo_secondary_hero_width),
+    logoHeaderChoice: normalizeLogoLocationChoice(dealer.logo_header_choice),
+    logoHeroChoice: normalizeLogoLocationChoice(dealer.logo_hero_choice),
   }
 }
 
@@ -165,18 +170,19 @@ function missingLogoWebsiteColumns(status: number, body: string) {
   return !/logo_display|logo_secondary_/.test(rest)
 }
 
-const logoWidthColumns = 'logo_header_width,logo_hero_width,logo_secondary_header_width,logo_secondary_hero_width'
+// Added together by the proposed logo-layout migration: per-location logo choices and per-logo widths.
+const logoWidthColumns = 'logo_header_width,logo_hero_width,logo_secondary_header_width,logo_secondary_hero_width,logo_header_choice,logo_hero_choice'
 
 function missingLogoWidthColumns(status: number, body: string) {
-  return status === 400 && /logo_header_width|logo_hero_width|logo_secondary_header_width|logo_secondary_hero_width/.test(body)
+  return status === 400 && /logo_header_width|logo_hero_width|logo_secondary_header_width|logo_secondary_hero_width|logo_header_choice|logo_hero_choice/.test(body)
 }
 
 function missingAppearanceColumn(status: number, body: string) {
   return status === 400 && /door_builder_appearance/.test(body)
 }
 
-// Optional logo widths ride on the full lookup. Until those columns exist the lookup is repeated without them,
-// so every dealer keeps the automatic logo size and nothing else changes.
+// Optional logo widths and location choices ride on the full lookup. Until those columns exist the lookup is
+// repeated without them, so every dealer keeps today's logos at the automatic size and nothing else changes.
 async function fetchDealerRows(slug: string): Promise<DealerRow[]> {
   const sized = await queryDealers(slug, `${dealerBrandColumns},${logoVariantColumns},${logoDualColumns},${logoSecondaryVariantColumns},${logoWebsiteColumns},door_builder_appearance,${logoWidthColumns}`)
   if (sized.ok) return await sized.json() as DealerRow[]

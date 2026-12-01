@@ -1,4 +1,5 @@
 import type { DoorBuilderAppearance } from '../utils/doorBuilderAppearance'
+import type { LogoLocationChoice } from '../utils/logoLocations'
 
 export type DealerLogoVariant = 'original' | 'black' | 'white'
 
@@ -32,6 +33,9 @@ export type PublicDealerBrand = {
   logoHeroWidth?: number | null
   logoSecondaryHeaderWidth?: number | null
   logoSecondaryHeroWidth?: number | null
+  /** Optional saved logo per location. Null on both keeps logoPlacement + logoDisplay. See utils/logoLocations.ts. */
+  logoHeaderChoice?: LogoLocationChoice | null
+  logoHeroChoice?: LogoLocationChoice | null
   primaryColor: string | null
   secondaryColor: string | null
   websiteUrl: string | null
