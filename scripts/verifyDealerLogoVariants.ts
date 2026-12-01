@@ -237,13 +237,13 @@ assert.equal(explicitBlackLogoUrl(brand({ logoGeneratedBlackUsable: true })), ge
 assert.equal(explicitWhiteLogoUrl(brand({ logoGeneratedLightUsable: false })), null)
 assert.equal(explicitBlackLogoUrl(brand({ logoGeneratedBlackUsable: false })), null)
 assert.equal(dealerSurfaceLogo(brand({ logoPagesVariant: 'white', logoUrl: null, logoLightUrl: null, logoGeneratedLightUsable: null }), 'page-header')?.logoUrl, null)
-assert.equal(dealerSurfaceLogo(brand({ logoHeaderVariant: 'black', logoUrl: null, logoBlackUrl: null, logoGeneratedBlackUsable: false }), 'home-header')?.logoUrl, null)
+assert.equal(dealerSurfaceLogo(brand({ logoPagesVariant: 'black', logoUrl: null, logoBlackUrl: null, logoGeneratedBlackUsable: false }), 'home-header')?.logoUrl, null)
 assert.deepEqual(dealerSurfaceLogo(brand({ logoPlacement: 'hero', logoHeaderVariant: 'white', logoGeneratedLightUsable: true }), 'home-hero'), {
   logoUrl: generatedWhite,
   needsContrastContainer: false,
   usesDarkSurface: false,
 })
-assert.deepEqual(dealerSurfaceLogo(brand({ logoHeaderVariant: 'original', secondaryColor: '#f0b429' }), 'home-header'), {
+assert.deepEqual(dealerSurfaceLogo(brand({ logoPagesVariant: 'original', secondaryColor: '#f0b429' }), 'home-header'), {
   logoUrl: originalLogo,
   needsContrastContainer: false,
   usesDarkSurface: false,
@@ -252,18 +252,18 @@ assert.deepEqual(dealerSurfaceLogo(brand({ logoHeaderVariant: 'original', second
 const secondLogo = 'https://cdn.example.invalid/second.png'
 const secondWhite = 'https://cdn.example.invalid/second-white.png'
 const secondBlack = 'https://cdn.example.invalid/second-black.png'
-const dual = dealerSurfaceLogos(brand({ logoDisplay: 'dual', logoPlacement: 'header', logoHeaderVariant: 'original', secondaryColor: '#05040b', logoSecondaryUrl: secondLogo }), 'home-header')
+const dual = dealerSurfaceLogos(brand({ logoDisplay: 'dual', logoPlacement: 'header', logoPagesVariant: 'original', secondaryColor: '#05040b', logoSecondaryUrl: secondLogo }), 'home-header')
 assert.equal(dual.showPair, true)
 assert.equal(dual.primary?.logoUrl, originalLogo)
 assert.equal(dual.secondary?.logoUrl, secondLogo)
 const missingWhite = dealerSurfaceLogos(brand({
-  logoDisplay: 'dual', logoPlacement: 'header', logoHeaderVariant: 'white', secondaryColor: '#05040b',
+  logoDisplay: 'dual', logoPlacement: 'header', logoPagesVariant: 'white', secondaryColor: '#05040b',
   logoLightUrl: customWhite, logoSecondaryUrl: secondLogo, logoSecondaryLightUrl: null, logoSecondaryGeneratedLightUsable: false,
 }), 'home-header')
 assert.equal(missingWhite.showPair, false)
 assert.equal(missingWhite.primary?.logoUrl, customWhite)
 const readableWhite = dealerSurfaceLogos(brand({
-  logoDisplay: 'dual', logoPlacement: 'header', logoHeaderVariant: 'white', secondaryColor: '#05040b',
+  logoDisplay: 'dual', logoPlacement: 'header', logoPagesVariant: 'white', secondaryColor: '#05040b',
   logoLightUrl: customWhite, logoSecondaryLightUrl: secondWhite,
 }), 'home-header')
 assert.equal(readableWhite.showPair, true)
@@ -276,7 +276,7 @@ assert.equal(whiteOnLightHero.showPair, true)
 assert.equal(whiteOnLightHero.primary?.usesDarkSurface, false)
 assert.equal(whiteOnLightHero.secondary?.logoUrl, secondWhite)
 const blackOnDark = dealerSurfaceLogos(brand({
-  logoDisplay: 'dual', logoPlacement: 'header', logoHeaderVariant: 'black', secondaryColor: '#05040b',
+  logoDisplay: 'dual', logoPlacement: 'header', logoPagesVariant: 'black', secondaryColor: '#05040b',
   logoBlackUrl: customBlack, logoSecondaryBlackUrl: secondBlack,
 }), 'home-header')
 assert.equal(blackOnDark.showPair, true)
@@ -288,7 +288,7 @@ const blackOnLightPage = dealerSurfaceLogos(brand({
 assert.equal(blackOnLightPage.showPair, true)
 assert.equal(blackOnLightPage.secondary?.logoUrl, secondBlack)
 const unreadableGenerated = dealerSurfaceLogos(brand({
-  logoDisplay: 'dual', logoPlacement: 'header', logoHeaderVariant: 'white', secondaryColor: '#05040b',
+  logoDisplay: 'dual', logoPlacement: 'header', logoPagesVariant: 'white', secondaryColor: '#05040b',
   logoLightUrl: customWhite, logoSecondaryGeneratedLightUrl: secondWhite, logoSecondaryGeneratedLightUsable: false,
 }), 'home-header')
 assert.equal(unreadableGenerated.showPair, false)
@@ -296,10 +296,10 @@ assert.equal(dealerSurfaceLogo(brand({ logoHeaderVariant: 'white', logoLightUrl:
 assert.equal(selectedSecondaryLogoUrl(brand({
   logoPlacement: 'hero', logoHeaderVariant: 'white', logoSecondaryUrl: secondLogo, logoSecondaryLightUrl: null, logoSecondaryGeneratedLightUsable: false,
 }), 'home-hero'), null)
-const missingSecond = dealerSurfaceLogos(brand({ logoDisplay: 'dual', logoPlacement: 'header', logoHeaderVariant: 'original' }), 'home-header')
+const missingSecond = dealerSurfaceLogos(brand({ logoDisplay: 'dual', logoPlacement: 'header', logoPagesVariant: 'original' }), 'home-header')
 assert.equal(missingSecond.showPair, false)
 assert.equal(missingSecond.primary?.logoUrl, originalLogo)
-const stillSingle = dealerSurfaceLogos(brand({ logoPlacement: 'header', logoHeaderVariant: 'original', logoSecondaryUrl: secondLogo }), 'home-header')
+const stillSingle = dealerSurfaceLogos(brand({ logoPlacement: 'header', logoPagesVariant: 'original', logoSecondaryUrl: secondLogo }), 'home-header')
 assert.equal(stillSingle.showPair, false)
 const homeCss = readFileSync(new URL('../src/home.css', import.meta.url), 'utf8')
 const below700 = homeCss.slice(homeCss.indexOf('@media(max-width:700px)'), homeCss.indexOf('@media(max-width:560px)'))
@@ -319,8 +319,18 @@ const mixed = dealerSurfaceLogos(brand({
   logoLightUrl: customWhite, logoBlackUrl: customBlack,
   logoSecondaryUrl: secondLogo, logoSecondaryLightUrl: secondWhite, logoSecondaryBlackUrl: secondBlack,
 }), 'home-header')
-assert.equal(mixed.primary?.logoUrl, originalLogo)
-assert.equal(mixed.secondary?.logoUrl, secondWhite)
+// Header and Hero are independent: every header (homepage header included) uses the pages choices...
+assert.equal(mixed.primary?.logoUrl, customBlack)
+assert.equal(mixed.secondary?.logoUrl, secondLogo)
+// ...and the hero uses logo_header_variant, so moving the logo never changes either saved choice.
+const mixedHero = dealerSurfaceLogos(brand({
+  logoDisplay: 'dual', logoPlacement: 'hero', logoHeaderVariant: 'original', logoPagesVariant: 'black',
+  logoSecondaryHeaderVariant: 'white', logoSecondaryPagesVariant: 'original',
+  logoLightUrl: customWhite, logoBlackUrl: customBlack,
+  logoSecondaryUrl: secondLogo, logoSecondaryLightUrl: secondWhite, logoSecondaryBlackUrl: secondBlack,
+}), 'home-hero')
+assert.equal(mixedHero.primary?.logoUrl, originalLogo)
+assert.equal(mixedHero.secondary?.logoUrl, secondWhite)
 const mixedPages = dealerSurfaceLogos(brand({
   logoDisplay: 'dual', logoPlacement: 'hero', logoHeaderVariant: 'original', logoPagesVariant: 'black',
   logoSecondaryHeaderVariant: 'white', logoSecondaryPagesVariant: 'original',

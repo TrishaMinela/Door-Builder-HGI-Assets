@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { PublicDealerBrand } from '../types/dealerBranding'
 import { appearanceCssVars, resolvedBrandColors } from './doorBuilderAppearance'
+import { logoLocations, surfaceLogoSlots, type LogoLocations, type LogoSlotName } from './logoLocations'
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i
 const FONT_STACKS: Record<string,string>={system:'-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',arial:'Arial,sans-serif',helvetica:'Helvetica,Arial,sans-serif',verdana:'Verdana,Geneva,sans-serif',tahoma:'Tahoma,Verdana,sans-serif',trebuchet:'"Trebuchet MS",Arial,sans-serif',georgia:'Georgia,"Times New Roman",serif',times:'"Times New Roman",Times,serif',courier:'"Courier New",Courier,monospace',montserrat:'Montserrat,Arial,sans-serif',caladea:'Caladea,Georgia,serif'}
@@ -139,10 +140,17 @@ export function dealerSurfaceLogo(brand: PublicDealerBrand, surface: DealerLogoS
   const placement = brand.logoPlacement === 'header' ? 'header' : 'hero'
   if (surface === 'home-header' && placement !== 'header') return null
   if (surface === 'home-hero' && placement !== 'hero') return null
+  return surfaceLogo(brand, surface)
+}
 
+/** Logo 1 on one surface, whatever the homepage spot. dealerSurfaceLogo adds the legacy spot rule on top. */
+function surfaceLogo(brand: PublicDealerBrand, surface: DealerLogoSurface): DealerSurfaceLogo {
   const headerIsDark = !isLightBrandColor(safeColor(brand.secondaryColor, '#05040b'))
   const legacyLight = resolvedDealerLightLogo(brand)
-  const variant = explicitLogoVariant(surface === 'page-header' ? brand.logoPagesVariant : brand.logoHeaderVariant)
+  // Header and Hero have independent choices. The hero uses logo_header_variant; every header (the homepage header
+  // and the top bar of other pages) uses logo_pages_variant. With no saved choice the legacy fallback below is kept,
+  // so dealers who never chose a variation look exactly as before.
+  const variant = explicitLogoVariant(surface === 'home-hero' ? brand.logoHeaderVariant : brand.logoPagesVariant)
   const legacy = surface === 'home-hero'
     ? { logoUrl: brand.logoUrl || legacyLight, needsContrastContainer: false, usesDarkSurface: false }
     : { logoUrl: headerIsDark ? legacyLight || brand.logoUrl : brand.logoUrl || legacyLight, needsContrastContainer: false, usesDarkSurface: false }
@@ -188,8 +196,8 @@ function secondaryBrand(brand: PublicDealerBrand): PublicDealerBrand {
 
 /** NULL follows Logo 1. A missing selected file does not switch to another color. */
 export function secondaryVariantForSurface(brand: PublicDealerBrand, surface: DealerLogoSurface) {
-  const primary = explicitLogoVariant(surface === 'page-header' ? brand.logoPagesVariant : brand.logoHeaderVariant)
-  const own = explicitLogoVariant(surface === 'page-header' ? brand.logoSecondaryPagesVariant : brand.logoSecondaryHeaderVariant)
+  const primary = explicitLogoVariant(surface === 'home-hero' ? brand.logoHeaderVariant : brand.logoPagesVariant)
+  const own = explicitLogoVariant(surface === 'home-hero' ? brand.logoSecondaryHeaderVariant : brand.logoSecondaryPagesVariant)
   return own ?? primary
 }
 
@@ -200,7 +208,7 @@ export function selectedSecondaryLogoUrl(brand: PublicDealerBrand, surface: Deal
   if (variant === 'white') return explicitWhiteLogoUrl(second)
   if (variant === 'black') return explicitBlackLogoUrl(second)
   if (variant === 'original') return cleanLogoUrl(second.logoUrl)
-  return dealerSurfaceLogo(second, surface)?.logoUrl ?? null
+  return surfaceLogo(second, surface).logoUrl
 }
 
 /** Two logos when the second file exists. A missing second file leaves the first logo alone. */
@@ -214,6 +222,50 @@ export function dealerSurfaceLogos(brand: PublicDealerBrand, surface: DealerLogo
     secondary: { logoUrl, needsContrastContainer: false, usesDarkSurface: false },
     showPair: true,
   }
+}
+
+/** Header and Hero logo choices, from the location picker or, until one is saved, from logo_placement + logo_display. */
+export function dealerLogoLocations(brand: PublicDealerBrand): LogoLocations {
+  return logoLocations({ headerChoice: brand.logoHeaderChoice, heroChoice: brand.logoHeroChoice, placement: brand.logoPlacement, display: brand.logoDisplay })
+}
+
+export type DealerLocationLogos = DealerSurfaceLogos & {
+  /** Which logo sits in the first and second position, for its link and its saved width. */
+  slots: LogoSlotName[]
+}
+
+/**
+ * The logos one surface shows. Dealers who never used the location picker get exactly dealerSurfaceLogos, as
+ * before. Saved choices show the chosen logos in that location, each with its own saved variation for that
+ * location; a logo whose chosen file is missing is left out rather than swapped for another logo or color.
+ */
+export function dealerLocationLogos(brand: PublicDealerBrand, surface: DealerLogoSurface): DealerLocationLogos {
+  const locations = dealerLogoLocations(brand)
+  if (!locations.explicit) {
+    const legacy = dealerSurfaceLogos(brand, surface)
+    return { ...legacy, slots: legacy.showPair ? ['primary', 'secondary'] : ['primary'] }
+  }
+  const shown = surfaceLogoSlots(locations, surface)
+    .map((slot) => ({ slot, logo: slot === 'primary' ? surfaceLogo(brand, surface) : secondarySurfaceLogo(brand, surface) }))
+    .filter((item): item is { slot: LogoSlotName; logo: DealerSurfaceLogo } => Boolean(item.logo?.logoUrl))
+  return {
+    primary: shown[0]?.logo ?? null,
+    secondary: shown[1]?.logo ?? null,
+    showPair: shown.length > 1,
+    slots: shown.map((item) => item.slot),
+  }
+}
+
+function secondarySurfaceLogo(brand: PublicDealerBrand, surface: DealerLogoSurface): DealerSurfaceLogo | null {
+  const logoUrl = selectedSecondaryLogoUrl(brand, surface)
+  return logoUrl ? { logoUrl, needsContrastContainer: false, usesDarkSurface: false } : null
+}
+
+/** True when the homepage hero shows a dealer logo (the legacy Hero spot, or a saved hero choice other than None). */
+export function dealerHeroShowsLogo(brand: PublicDealerBrand): boolean {
+  const locations = dealerLogoLocations(brand)
+  if (!locations.explicit) return brand.logoPlacement !== 'header'
+  return dealerLocationLogos(brand, 'home-hero').primary != null
 }
 
 export type DealerLogoAnchor = { href: string; label: string }
