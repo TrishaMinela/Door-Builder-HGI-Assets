@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { PublicDealerBrand } from '../types/dealerBranding'
-import { appearanceCssVars, resolvedBrandColors } from './doorBuilderAppearance'
+import { appearanceCssVars, dealerAccent, resolvedBrandColors } from './doorBuilderAppearance'
 import { logoLocations, surfaceLogoSlots, type LogoLocations, type LogoSlotName } from './logoLocations'
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i
@@ -14,6 +14,8 @@ export function dealerBrandStyle(brand: PublicDealerBrand): CSSProperties {
   const brandColors = resolvedBrandColors({ primaryColor: brand.primaryColor, secondaryColor: brand.secondaryColor })
   const primary = brandColors.primary
   const secondary = brandColors.secondary
+  // Selection highlights use the dealer's Accent Color: the Button color unless a custom accent is saved.
+  const accent = dealerAccent(brand.appearance, brandColors)
   const headingCustom=`DealerHeading-${brand.slug}`
   const bodyCustom=`DealerBody-${brand.slug}`
   const headingFont=brand.headingFontFamily==='custom'&&brand.customHeadingFontUrl?`"${headingCustom}",var(--font-heading)`:FONT_STACKS[brand.headingFontFamily||'']
@@ -25,6 +27,10 @@ export function dealerBrandStyle(brand: PublicDealerBrand): CSSProperties {
     '--dealer-secondary-foreground': isLightBrandColor(secondary) ? '#101417' : '#ffffff',
     '--peacock': primary,
     '--green': primary,
+    '--dealer-accent': accent.visible,
+    '--dealer-accent-foreground': accent.foreground,
+    // A very light accent was darkened to stay visible; selected cards also get a dark ring.
+    ...(accent.adjusted ? { '--dealer-accent-ring': accent.foreground } : {}),
     ...(headingFont?{'--dealer-heading-font':headingFont}:{}),
     ...(bodyFont?{'--dealer-body-font':bodyFont}:{}),
     ...(brand.headingFontWeight?{'--dealer-heading-weight':String(brand.headingFontWeight)}:{}),
