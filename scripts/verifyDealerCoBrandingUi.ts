@@ -265,7 +265,7 @@ try {
       await route.fulfill({ status: 404, json: { error: 'This dealer link is unavailable.' } })
     })
     await loadingPage.goto(`http://127.0.0.1:${port}/loading-dealer`)
-    const loadingCard = loadingPage.getByRole('heading', { name: 'Checking dealer link…' }).locator('..')
+    const loadingCard = loadingPage.getByRole('heading', { name: 'Preparing your Door Builder…' }).locator('..')
     await loadingCard.waitFor()
     const cardRect = await loadingCard.boundingBox()
     const footerRect = await loadingPage.locator('.site-footer').boundingBox()

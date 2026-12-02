@@ -25,6 +25,7 @@
     "test:dealer-logo-locations": "node --import tsx scripts/verifyDealerLogoLocations.ts",
     "test:dealer-logo-locations:ui": "node --import tsx scripts/verifyDealerLogoLocationsUi.ts",
     "test:dealer-logo-links:ui": "node --import tsx scripts/verifyDealerLogoLinksUi.ts",
+    "test:dealer-link-states": "node --import tsx scripts/verifyDealerLinkStates.ts",
     "test:dealer-cobranding:ui": "node --import tsx scripts/verifyDealerCoBrandingUi.ts",
     "test:door-builder-draft": "node --import tsx scripts/verifyDoorBuilderDraft.ts",
     "test:dependent-door-defaults": "node --import tsx scripts/verifyDependentDoorDefaults.ts",

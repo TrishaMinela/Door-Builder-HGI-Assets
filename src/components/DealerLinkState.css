@@ -1,0 +1,64 @@
+/* Door Builder dealer-link loading, error and invalid-link screens.
+   Neutral on purpose: no HGI yellow and no dealer colors until a dealer's branding has resolved. */
+.dealer-link-shell { --gold: #c9cecb; }
+.dealer-link-state {
+  --link-accent: #5b6466;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr);
+  place-items: center;
+  padding: 32px 20px;
+  background: #f4f4f0;
+  color: #171717;
+}
+.dealer-link-card {
+  box-sizing: border-box;
+  width: min(100%, 440px);
+  padding: 40px 32px 36px;
+  border: 1px solid #e0e3de;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(23,23,23,.05);
+  text-align: center;
+}
+.dealer-link-logo { display: block; max-width: min(180px,70%); max-height: 44px; margin: 0 auto 22px; object-fit: contain; }
+.dealer-link-indicator {
+  position: relative; display: block; width: 120px; height: 3px; margin: 0 auto 24px;
+  overflow: hidden; border-radius: 2px; background: #e3e6e2;
+}
+.dealer-link-indicator i {
+  position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: inherit; background: var(--link-accent);
+  animation: dealer-link-sweep 1.5s cubic-bezier(.45,0,.3,1) infinite;
+}
+@keyframes dealer-link-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+.dealer-link-card .dealer-link-title {
+  margin: 0 0 10px !important; font-size: clamp(20px,5vw,24px) !important; line-height: 1.25 !important; color: #171717;
+}
+.dealer-link-card .dealer-link-note {
+  /* The type contract forces p margins and sizes with !important, so width is set with padding. */
+  box-sizing: border-box; min-height: 3.1em; margin: 0 !important; padding-inline: max(0px, calc((100% - 40ch) / 2));
+  color: #5e6464; font-size: 15px !important; line-height: 1.55 !important; text-align: center;
+}
+.dealer-link-card--loading .dealer-link-note:not(:empty) { animation: dealer-link-fade .3s ease both; }
+@keyframes dealer-link-fade { from { opacity: 0; } to { opacity: 1; } }
+.dealer-link-card--invalid .dealer-link-note, .dealer-link-card--error .dealer-link-note { min-height: 0; }
+.dealer-link-eyebrow { display: block; margin-bottom: 10px; color: #5b6466; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.dealer-link-card .dealer-link-action {
+  box-sizing: border-box; min-height: 46px; display: inline-flex; align-items: center; justify-content: center;
+  margin-top: 24px; padding: 10px 24px; border: 0; border-radius: 9px; cursor: pointer;
+  color: #fff; background: #2f3a3c; font-family: inherit; font-size: 15px !important; font-weight: 700; text-decoration: none;
+}
+.dealer-link-card .dealer-link-action:hover { background: #1f2829; }
+.dealer-link-card .dealer-link-action:focus-visible { outline: 3px solid #8aa3a6; outline-offset: 2px; }
+@media (max-width: 520px) {
+  .dealer-link-state { padding: 24px 16px; }
+  .dealer-link-card { padding: 32px 22px 28px; }
+  .dealer-link-card .dealer-link-action { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dealer-link-indicator i { animation: none; width: 40%; left: 30%; }
+  .dealer-link-card--loading .dealer-link-note:not(:empty) { animation: none; }
+}
