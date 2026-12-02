@@ -1,9 +1,12 @@
-/* Dealer accent. On a dealer link with a saved Button color, the decorative
-   Home Guard yellow (--gold, and --lime, which holds the same yellow) follows
-   --dealer-accent: heading underlines, selected cards, the active step,
-   selected options, callout borders, and focus rings in the builder.
-   The root HGI Door Builder never sets --dealer-accent, so it keeps #f8d30e.
-   A dealer with no saved Button color keeps the yellow too. */
+/* Dealer Accent Color. Every dealer page sets --dealer-accent from the saved
+   Accent Color (Branding Studio > Colors). With "Match Button Color" on, which
+   is the default and needs no saved value, it is the dealer's Button color.
+   dealerAccent() darkens a too-light accent only as far as needed for 3:1 on
+   white, so selected states stay visible even with a white accent.
+   The decorative Home Guard yellow (--gold, and --lime, which holds the same
+   yellow) follows the accent: heading underlines, selected cards, the active
+   step, selected options, callout borders, and focus rings in the builder.
+   The root HGI Door Builder never sets --dealer-accent, so it keeps #f8d30e. */
 
 .dealer-cobranded[style*="--dealer-accent"] {
   --gold: var(--dealer-accent);
@@ -82,4 +85,50 @@
 .find-my-door-app.dealer-cobranded[style*="--dealer-accent"] .find-door-stage .preview-view-toggle button.active:focus,
 .find-my-door-app.dealer-cobranded[style*="--dealer-accent"] .find-door-stage .preview-view-toggle button.active:focus-visible {
   color: var(--dealer-accent-foreground) !important;
+}
+
+/* Selection marks that used the Button color follow the Accent Color as well,
+   so a custom accent covers every selected card, check mark, step bar and
+   heading underline. Buttons, links and text keep the Button color. */
+.dealer-cobranded[style*="--dealer-accent"] :is(.option-card, .glass-choice-card, .hardware-option-card, .door-catalog-card, .sidelite-catalog-card, .door-image-card, .popular-styles-row button).selected {
+  --peacock: var(--dealer-accent);
+  --green: var(--dealer-accent);
+  --dealer-primary: var(--dealer-accent);
+  --selected-card-accent: var(--dealer-accent);
+  --selected-card-shadow: 0 9px 22px color-mix(in srgb, var(--dealer-accent) 22%, transparent);
+}
+
+/* Light or white accents (darkened to reach 3:1): add a dark outer ring so the
+   selected card is unmistakable next to the light gray borders of the others.
+   The repeated .selected outranks the card grids' own selected outlines. */
+.dealer-cobranded[style*="--dealer-accent-ring"] :is(.option-card, .glass-choice-card, .hardware-option-card, .door-catalog-card, .sidelite-catalog-card, .door-image-card, .popular-styles-row button).selected.selected.selected {
+  outline: 2px solid var(--dealer-accent-ring);
+}
+
+.dealer-cobranded[style*="--dealer-accent"] .popular-styles-row button:hover {
+  border-color: var(--dealer-accent);
+}
+
+.dealer-cobranded[style*="--dealer-accent"] :is(.check, .door-image-check) {
+  background: var(--dealer-accent);
+  color: var(--dealer-accent-foreground);
+}
+
+.dealer-cobranded[style*="--dealer-accent"] :is(.section-heading h1, .step-title-row h1)::after,
+.dealer-cobranded[style*="--dealer-accent"] .builder-toolbar .stepper button.done:not(:last-child)::after {
+  background: var(--dealer-accent);
+}
+
+.dealer-cobranded[style*="--dealer-accent"] :is(.stepper .active span, .check) {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dealer-accent) 35%, transparent);
+}
+
+.dealer-cobranded[style*="--dealer-accent"] :is(.visualizer-progress li.active, .hardware-finish-options button.selected .hardware-finish-color) {
+  border-color: var(--dealer-accent);
+  outline-color: var(--dealer-accent);
+}
+
+.dealer-cobranded[style*="--dealer-accent"] .ai-fit-options button.selected {
+  border-color: var(--dealer-accent);
+  box-shadow: 0 0 0 1px var(--dealer-accent);
 }

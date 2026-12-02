@@ -140,11 +140,14 @@ assert.deepEqual(dealerBrandStyle({ ...publicBrand, primaryColor: 'url(javascrip
   '--dealer-secondary-foreground': '#ffffff',
   '--peacock': '#0d666c',
   '--green': '#0d666c',
+  '--dealer-accent': '#0d666c',
+  '--dealer-accent-foreground': '#ffffff',
 })
-// The decorative accent follows only a saved Button color. No saved color keeps the HGI yellow.
-assert.equal(dealerBrandStyle({ ...publicBrand, primaryColor: null })['--dealer-accent' as keyof ReturnType<typeof dealerBrandStyle>], undefined)
-assert.equal(dealerBrandStyle({ ...publicBrand, primaryColor: '#CE0E2D' })['--dealer-accent' as keyof ReturnType<typeof dealerBrandStyle>], '#ce0e2d')
-assert.equal(dealerBrandStyle({ ...publicBrand, primaryColor: '#f7e56b' })['--dealer-accent-foreground' as keyof ReturnType<typeof dealerBrandStyle>], '#101417')
+// The accent matches the effective Button color unless a custom Accent Color is saved (see verifyDealerAccent.ts).
+const accentOf = (overrides: Partial<PublicDealerBrand>) => dealerBrandStyle({ ...publicBrand, ...overrides })['--dealer-accent' as keyof ReturnType<typeof dealerBrandStyle>]
+assert.equal(accentOf({ primaryColor: null }), '#0d666c')
+assert.equal(accentOf({ primaryColor: '#CE0E2D' }), '#ce0e2d')
+assert.equal(accentOf({ primaryColor: '#CE0E2D', appearance: { accentColor: '#1b7f3a' } }), '#1b7f3a')
 assert.equal(dealerBrandStyle({ ...publicBrand, primaryColor: '#f7e56b' })['--dealer-primary-foreground' as keyof ReturnType<typeof dealerBrandStyle>], '#101417')
 assert.equal(isLightBrandColor('#111827'), false)
 assert.equal(isLightBrandColor('#f0b429'), true)
