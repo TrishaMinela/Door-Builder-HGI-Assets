@@ -1,3 +1,4 @@
+import { configurationMatchesStructure, type KnownStructure } from './entranceStructure.js'
 import { RECIPES, recipeById, type Recipe } from './recipes.js'
 import { chooseFinish, finishContrast } from './selectRecipes.js'
 import { consistentReason, recommendationSubtitle, resolveRecommendation, type ResolvedRecommendation } from './resolveRecommendation.js'
@@ -73,6 +74,8 @@ export function assembleRecommendations(input: {
   light: LightPreference
   house: HouseReading
   picks?: readonly RawDoorPick[]
+  /** When set, only doors that fit this entrance are eligible. Fewer than three is allowed. */
+  structure?: KnownStructure
 }) {
   const { mood, light, house } = input
   const cache = new Map<string, ResolvedRecommendation | null>()
@@ -116,9 +119,12 @@ export function assembleRecommendations(input: {
   for (const recipe of RECIPES) {
     for (const finishId of recipe.allowedFinishIds) {
       const candidate = candidateFor(recipe, finishId, '')
-      if (candidate) catalog.push(candidate)
+      if (!candidate) continue
+      if (input.structure && !configurationMatchesStructure(candidate.resolved.configuration, input.structure)) continue
+      catalog.push(candidate)
     }
   }
+  if (input.structure && catalog.length === 0) return []
   const inLight = catalog.filter((item) => item.recipe.light === light)
   const pool = new Set(inLight.map((item) => visualDoorKey(item.resolved))).size >= RECOMMENDATION_COUNT ? inLight : catalog
   const lightCanFill = pool === inLight
@@ -128,7 +134,7 @@ export function assembleRecommendations(input: {
     const recipe = recipeById(clean(pick?.id || pick?.recipeId, 80))
     if (!recipe || (lightCanFill && recipe.light !== light)) continue
     const candidate = clampPick(recipe, clean(pick?.finishId, 80), clean(pick?.reason, 280))
-    if (candidate) primary.push(candidate)
+    if (candidate && (!input.structure || configurationMatchesStructure(candidate.resolved.configuration, input.structure))) primary.push(candidate)
   }
 
   const ranked = [...pool].sort(compareScore)
@@ -156,5 +162,7 @@ export function assembleRecommendations(input: {
   take(ranked, false)
   take(primary, true)
   take(ranked, true)
-  return picked.map((item) => item.resolved)
+  return picked
+    .map((item) => item.resolved)
+    .filter((item) => !input.structure || configurationMatchesStructure(item.configuration, input.structure))
 }

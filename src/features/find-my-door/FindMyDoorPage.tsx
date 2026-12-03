@@ -18,21 +18,15 @@ import { hasHouseImage, houseImages, modeAfterOptionChange } from './houseImageC
 import { FEATURED_DOOR, INSPIRATION } from './inspiration'
 import { launchBuilder } from './launch'
 import { assembleRecommendations } from './assembleRecommendations'
+import { EntranceAnalysisSession, nextLeadSubmission } from './entranceSession'
+import { analysisFromConfirmation, CONFIRM_CHOICES, decideStructure, toEntranceDetection, type ConfirmChoice, type EntranceAnalysis } from './entranceStructure'
 import { recommendationSubtitle, type ResolvedRecommendation } from './resolveRecommendation'
-import { LIGHT_CHOICES, STYLE_CHOICES, type HouseReading, type LightPreference, type StyleMood } from './types'
+import { LIGHT_CHOICES, STYLE_CHOICES, type LightPreference, type StyleMood } from './types'
 import './FindMyDoor.css'
 
 const popularDoors = INSPIRATION.filter((door) => door.id !== FEATURED_DOOR.id)
 
 type Step = 'photo' | 'style' | 'glass' | 'details' | 'results'
-type RecommendPayload = {
-  photoRead?: boolean
-  house?: Partial<HouseReading>
-  recommendations?: { id?: string; finishId?: string; reason?: string }[]
-  error?: string
-}
-
-const emptyHouse: HouseReading = { architecture: '', siding: '', trim: '', opening: 'unknown' }
 const emptyContact: ContactForm = { fullName: '', email: '', phone: '', zip: '', notes: '' }
 const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif'])
 const STEP_LABEL: Record<Step, string> = { photo: 'Photo', style: 'Style', glass: 'Glass', details: 'Details', results: 'Door' }
@@ -56,20 +50,20 @@ function contactErrors(contact: ContactForm) {
   return errors
 }
 
-async function requestRecommendations(photoUrl: string, mood: StyleMood, light: LightPreference, signal: AbortSignal): Promise<RecommendPayload> {
+async function requestEntranceAnalysis(photoUrl: string, signal: AbortSignal): Promise<EntranceAnalysis> {
   const prepared = await prepareAiHousePhoto(photoUrl)
   const response = await fetch('/api/recommend-door', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ photo: prepared.photo, mood, light }),
+    body: JSON.stringify({ photo: prepared.photo }),
     signal,
   })
-  const body = await response.json().catch(() => null) as RecommendPayload | null
-  if (response.status === 422 || response.status === 413 || response.status === 400) {
+  const body = await response.json().catch(() => null) as { analysis?: EntranceAnalysis; error?: string } | null
+  if (response.status === 422 || response.status === 413 || response.status === 400 || response.status === 429) {
     throw new Error(body?.error || 'We couldn’t use that photo. Please try another one.')
   }
-  if (!response.ok || !body) throw new Error('unavailable')
-  return body
+  if (!response.ok || !body?.analysis) throw new Error('unavailable')
+  return body.analysis
 }
 
 export function FindMyDoorPage() {
@@ -88,6 +82,9 @@ export function FindMyDoorPage() {
   const [pageError, setPageError] = useState('')
   const [reading, setReading] = useState(false)
   const [photoRead, setPhotoRead] = useState(true)
+  const [analysis, setAnalysis] = useState<EntranceAnalysis | null>(null)
+  const [confirmation, setConfirmation] = useState<EntranceAnalysis | null>(null)
+  const [analysisAttempt, setAnalysisAttempt] = useState(0)
   const [recommendations, setRecommendations] = useState<ResolvedRecommendation[]>([])
   const [selected, setSelected] = useState(0)
   const [previewMode, setPreviewMode] = useState<'door' | 'house'>('door')
@@ -95,6 +92,8 @@ export function FindMyDoorPage() {
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const houseRef = useRef<HouseRenderHandle>(null)
+  const analysisSession = useRef(new EntranceAnalysisSession())
+  const leadRef = useRef<{ id: string; signature: string } | null>(null)
   const homeHref = dealerSlug ? `/${dealerSlug}` : '/'
   const current = recommendations[selected] ?? null
   const pageLogos = dealerBrand ? dealerLocationLogos(dealerBrand, 'page-header') : null
@@ -133,6 +132,36 @@ export function FindMyDoorPage() {
 
   useEffect(() => { houseImages(photoUrl) }, [photoUrl])
 
+  useEffect(() => {
+    if (!photoUrl) return
+    const session = analysisSession.current
+    let active = true
+    setReading(true)
+    setAnalysis(null)
+    setConfirmation(null)
+    setRecommendations([])
+    setSent(false)
+    leadRef.current = null
+    void session.start(photoUrl, (signal) => requestEntranceAnalysis(photoUrl, signal)).then((next) => {
+      if (active) setAnalysis(next)
+    }).catch((error: unknown) => {
+      if (!active || (error instanceof Error && error.name === 'AbortError')) return
+      const message = error instanceof Error && error.message !== 'unavailable' ? error.message : 'We couldn’t read that photo. Please try another one.'
+      if (active) setPageError(message)
+    }).finally(() => { if (active) setReading(false) })
+    return () => { active = false; session.invalidate() }
+  }, [photoUrl, analysisAttempt])
+
+  useEffect(() => {
+    if (!mood || !light) { setRecommendations([]); return }
+    const decision = decideStructure(confirmation ?? analysis)
+    if (decision.status !== 'ready') { setRecommendations([]); setPhotoRead(decision.status !== 'confirm'); return }
+    setPhotoRead(true)
+    const next = assembleRecommendations({ mood, light, house: decision.house, structure: decision.structure })
+    setRecommendations(next)
+    setSelected(0)
+  }, [mood, light, analysis, confirmation])
+
   const onPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     event.target.value = ''
@@ -156,59 +185,30 @@ export function FindMyDoorPage() {
     }
   }
 
-  const readHouse = async () => {
-    if (!photoUrl || !mood || !light) return
-    setReading(true)
+  const confirmEntrance = (choice: ConfirmChoice) => {
+    setConfirmation(analysisFromConfirmation(choice, analysis))
     setPageError('')
-    setRecommendations([])
-    const controller = new AbortController()
-    try {
-      const result = await requestRecommendations(photoUrl, mood, light, controller.signal)
-      const nextHouse: HouseReading = {
-        architecture: result.house?.architecture || '',
-        siding: result.house?.siding || '',
-        trim: result.house?.trim || '',
-        opening: result.house?.opening === 'single' || result.house?.opening === 'double' || result.house?.opening === 'sidelites' ? result.house.opening : 'unknown',
-      }
-      const next = assembleRecommendations({ mood, light, house: nextHouse, picks: result.recommendations })
-      if (next.length < 3) throw new Error('unavailable')
-      setPhotoRead(result.photoRead !== false)
-      setRecommendations(next)
-      setSelected(0)
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return
-      const photoProblem = error instanceof Error && error.message !== 'unavailable' && !/fetch|network/i.test(error.message)
-      if (photoProblem) {
-        setPageError(error.message)
-        setStep('photo')
-      } else {
-        const local = assembleRecommendations({ mood, light, house: emptyHouse })
-        if (local.length < 3) {
-          setPageError('We couldn’t match a door just now. Please try again.')
-        } else {
-          setPhotoRead(false)
-          setRecommendations(local)
-          setSelected(0)
-        }
-      }
-    } finally {
-      setReading(false)
-    }
+    if (!light) return
+    setStep(dealerMode ? 'results' : 'details')
   }
 
   const submitLead = async (event?: FormEvent) => {
     event?.preventDefault()
-    if (!current) return
+    if (!current || sending) return
     const nextErrors = contactErrors(contact)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
+    const signature = `${contact.email.trim().toLowerCase()}|${contact.phone.trim()}|${current.cacheKey}`
+    const attempt = nextLeadSubmission(leadRef.current, signature, () => crypto.randomUUID())
+    if (sent && attempt.repeat) { setStep('results'); return }
+    leadRef.current = { id: attempt.id, signature }
     setSending(true)
     setPageError('')
     const notes = `HGI Door Finder: ${current.title}. ${current.reason}`
     const lead = { ...contact, notes }
     try {
       const payload = buildDoorBuilderSubmissionPayload({ contact: lead, configuration: current.configuration })
-      await submitQuote({ ...payload, submissionId: crypto.randomUUID(), doorConfiguration: { schemaVersion: 1, configuration: current.configuration }, dealerSlug })
+      await submitQuote({ ...payload, submissionId: attempt.id, doorConfiguration: { schemaVersion: 1, configuration: current.configuration }, dealerSlug })
       setContact(lead)
       setSent(true)
       setStep('results')
@@ -243,6 +243,23 @@ export function FindMyDoorPage() {
     setErrors((currentErrors) => ({ ...currentErrors, [key]: next[key] }))
   }
 
+  const decision = decideStructure(confirmation ?? analysis)
+  const knownDetection = decision.status === 'ready' ? toEntranceDetection(decision.structure, (confirmation ?? analysis)?.summary || decision.house.architecture) : null
+  const confirmPanel = decision.status === 'confirm' ? <div className="find-door-choices" role="group" aria-label="Confirm the entrance">
+    <p className="find-door-lead">{decision.summary}</p>
+    {CONFIRM_CHOICES.map((choice) => <button type="button" key={choice.id} className="find-door-choice" onClick={() => confirmEntrance(choice.id)}><strong>{choice.name}</strong><span>{choice.description}</span></button>)}
+    <button type="button" className="find-door-text" onClick={() => { setPageError(''); setStep('photo') }}>Use a clearer photo</button>
+  </div> : null
+  const continueFromGlass = () => {
+    setPageError('')
+    if (decision.status === 'failed' || decision.status === 'unsupported') {
+      setPageError(decision.summary)
+      if (decision.status === 'failed') setStep('photo')
+      return
+    }
+    if (decision.status === 'confirm') return
+    setStep(dealerMode ? 'results' : 'details')
+  }
   const flow: Step[] = dealerMode ? ['photo', 'style', 'glass', 'results'] : ['photo', 'style', 'glass', 'details', 'results']
   const stepIndex = Math.max(0, flow.indexOf(step))
   const houseReady = previewMode === 'house' && renderStatus === 'ready'
@@ -287,7 +304,7 @@ export function FindMyDoorPage() {
               {upload(!photoUrl)}
               {photoUrl && <button type="button" className="next" onClick={() => { setPageError(''); setStep('style') }}>Continue <ArrowRight size={16} /></button>}
             </div>
-            <p className="find-door-hint">Best results: daylight, straight on, whole entry in frame.</p>
+            <p className="find-door-hint">{reading ? 'Reading the entrance in the background.' : 'Best results: daylight, straight on, whole entry in frame.'}</p>
           </div>
           <figure className="find-door-feature">
             <img src={FEATURED_DOOR.src} width={FEATURED_DOOR.width} height={FEATURED_DOOR.height} alt={FEATURED_DOOR.alt} />
@@ -328,8 +345,9 @@ export function FindMyDoorPage() {
         </div>
         <div className="builder-actions find-door-actions">
           <button type="button" className="back" onClick={() => setStep('style')}><ArrowLeft size={16} /> Back</button>
-          <button type="button" className="next" disabled={!light} onClick={() => { setPageError(''); setStep(dealerMode ? 'results' : 'details'); void readHouse() }}>See my door <ArrowRight size={16} /></button>
+          <button type="button" className="next" disabled={!light || decision.status === 'confirm'} onClick={continueFromGlass}>See my door <ArrowRight size={16} /></button>
         </div>
+        {light && confirmPanel}
       </section>}
       {step === 'details' && <form className="find-door-question" onSubmit={(event) => void submitLead(event)}>
         <h1>Where should we send it?</h1>
@@ -341,19 +359,21 @@ export function FindMyDoorPage() {
           <label htmlFor="find-door-zip">ZIP code<input id="find-door-zip" name="zip" autoComplete="postal-code" inputMode="numeric" value={contact.zip} aria-invalid={!!errors.zip} aria-describedby={errors.zip ? 'find-door-zip-error' : undefined} onBlur={() => touch('zip')} onChange={(event) => setContact({ ...contact, zip: event.target.value })} />{errors.zip && <small id="find-door-zip-error">{errors.zip}</small>}</label>
         </div>
         {reading && <div aria-hidden="true"><div className="find-door-skeleton" /><div className="find-door-skeleton" /></div>}
-        <p className="find-door-note" role="status">{reading ? 'Choosing doors.' : current ? 'Your door is ready.' : 'Choose a photo and a style to continue.'}</p>
+        {confirmPanel}
+        <p className="find-door-note" role="status">{decision.status === 'confirm' ? 'Confirm the entrance to continue.' : reading ? 'Choosing doors.' : current ? 'Your door is ready.' : analysis ? 'We don’t have a door that keeps this entrance as it is.' : 'Choose a photo and a style to continue.'}</p>
         {pageError && <p className="find-door-note find-door-note-error" role="alert">{pageError}</p>}
         <div className="builder-actions find-door-actions">
           <button type="button" className="back" onClick={() => setStep('glass')}><ArrowLeft size={16} /> Back</button>
-          <button type="submit" className="next" disabled={sending || reading || !current}>{sending ? 'Sending…' : 'Show my door'}</button>
+          <button type="submit" className="next" disabled={sending || reading || !current || decision.status === 'confirm'}>{sending ? 'Sending…' : 'Show my door'}</button>
           {pageError && current && <button type="button" className="find-door-quiet" onClick={() => setStep('results')}>View the door first</button>}
         </div>
       </form>}
       {step === 'results' && !current && <section className="find-door-question" aria-live="polite">
-        <h1>{pageError ? 'No door yet.' : 'Choosing doors.'}</h1>
+        <h1>{pageError ? 'No door yet.' : reading ? 'Choosing doors.' : decision.status === 'confirm' ? 'Confirm the entrance.' : 'No matching door.'}</h1>
+        {confirmPanel}
         {reading && <div aria-hidden="true"><div className="find-door-skeleton" /><div className="find-door-skeleton" /><div className="find-door-skeleton-stage find-door-skeleton" /></div>}
         {pageError && <p className="find-door-note find-door-note-error" role="alert">{pageError}</p>}
-        {pageError && <button type="button" className="next" onClick={() => void readHouse()}>Try again</button>}
+        {pageError && <button type="button" className="next" onClick={() => setAnalysisAttempt((value) => value + 1)}>Try again</button>}
       </section>}
       {step === 'results' && current && photoUrl && <div className="find-door-results">
         <div className="find-door-options">
@@ -385,7 +405,7 @@ export function FindMyDoorPage() {
           </div>
           <div className="aside-preview-area">
             {!houseReady && <DoorPreview {...current.preview} view="Exterior" showViewToggle={false} />}
-            <HouseRender ref={houseRef} photoUrl={photoUrl} resolved={current} showHouse={previewMode === 'house'} onProgress={setRenderStatus} />
+            <HouseRender ref={houseRef} photoUrl={photoUrl} resolved={current} showHouse={previewMode === 'house'} entranceDetection={knownDetection} onProgress={setRenderStatus} />
           </div>
         </aside>
       </div>}
