@@ -32,6 +32,14 @@ function parseBody(body: unknown): JsonObject {
   return body && typeof body === 'object' && !Array.isArray(body) ? body as JsonObject : {}
 }
 
+const LEAD_SKIP_FIELDS = ['skipLead', 'skipContact', 'bypassContact', 'skipSubmission', 'omitLead', 'noLead'] as const
+
+/** A client flag cannot suppress Supabase, Zapier, Personify, or CRM. The request is refused. */
+function clientAskedToSkipLead(source: JsonObject) {
+  if (LEAD_SKIP_FIELDS.some((field) => source[field] === true || source[field] === 'true' || source[field] === 1)) return true
+  return source.contactForm === 'skipped' || source.contactForm === 'off' || source.contactForm === false
+}
+
 function normalizePayload(source: JsonObject): ZapierPayload {
   return Object.fromEntries(SUBMISSION_FIELDS.map((field) => [field, typeof source[field] === 'string' ? source[field].trim() : ''])) as ZapierPayload
 }
@@ -205,6 +213,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   if (request.method !== 'POST') { response.setHeader('Allow', 'POST'); response.status(405).json({ error: 'Method not allowed.' }); return }
 
   const source = parseBody(request.body)
+  if (clientAskedToSkipLead(source)) { response.status(400).json({ error: 'Customer information is required.' }); return }
   const payload = applyHomeownerDealer(normalizePayload(source))
   if (!payload.full_name || !payload.email || !payload.phone || !payload.postal_code) {
     response.status(400).json({ error: 'Required customer information is missing.' }); return

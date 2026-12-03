@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { assembleRecommendations } from '../src/features/find-my-door/assembleRecommendations.ts'
-import { EntranceAnalysisSession, nextLeadSubmission } from '../src/features/find-my-door/entranceSession.ts'
+import { EntranceAnalysisSession, nextLeadSubmission, photoCacheKey } from '../src/features/find-my-door/entranceSession.ts'
 import { analysisFromConfirmation, configurationMatchesStructure, decideStructure, type EntranceAnalysis, type KnownStructure } from '../src/features/find-my-door/entranceStructure.ts'
-import { RECIPES } from '../src/features/find-my-door/recipes.ts'
+import { recipeById, RECIPES } from '../src/features/find-my-door/recipes.ts'
 import { resolveRecommendation } from '../src/features/find-my-door/resolveRecommendation.ts'
 import { aiEntranceFitInstructionBlock, entranceFitContext } from '../server/aiDoorVisualization.ts'
 import { allowFindMyDoorAnalysis, resetFindMyDoorAnalysisLimit } from '../server/findMyDoorAnalysisLimit.ts'
@@ -21,6 +21,10 @@ function shown(analysis: EntranceAnalysis | null, mood: 'timeless' | 'bold' | 'm
   const decision = decideStructure(analysis)
   if (decision.status !== 'ready') return { decision, doors: [] }
   return { decision, doors: assembleRecommendations({ mood, light, house: decision.house, structure: decision.structure }) }
+}
+
+function recipeLight(door: ReturnType<typeof assembleRecommendations>[number]) {
+  return recipeById(door.id)?.light
 }
 
 function sides(doors: ReturnType<typeof assembleRecommendations>) {
@@ -59,6 +63,12 @@ for (const side of ['left', 'right', 'both'] as const) {
 const transom = shown(base({ transom: true, summary: 'Single door under a transom.' }))
 assert.equal(transom.doors.every((door) => door.configuration.doorConfigurationType === 'single'), true)
 assert.equal(transom.doors.every((door) => configurationMatchesStructure(door.configuration, { ...single, transom: true })), true)
+const doubleTransom = shown(base({ doorStructure: 'double', transom: true, summary: 'Double doors under a transom.' }), 'timeless', 'lots')
+assert.ok(doubleTransom.doors.length > 0)
+assert.equal(doubleTransom.doors.every((door) => door.configuration.doorConfigurationType === 'french'), true)
+const varied = shown(base({}), 'timeless', 'lots')
+assert.equal(new Set(varied.doors.map((door) => door.configuration.style.id)).size, varied.doors.length)
+assert.equal(varied.doors[0] && recipeLight(varied.doors[0]), 'lots')
 
 const windows = shown(base({ sidelites: 'none', summary: 'Single door. The tall windows beside it are house windows.' }), 'rustic', 'some')
 assert.equal(windows.doors.every((door) => sidelitePlacement(door.configuration.sidelites, door.configuration.doorSwing.id, 'single') === 'none'), true)
@@ -125,15 +135,28 @@ assert.match(preserved, /nearby window is not a sidelite/i)
 const page = readFileSync(new URL('../src/features/find-my-door/FindMyDoorPage.tsx', import.meta.url), 'utf8')
 const recommend = readFileSync(new URL('../api/recommend-door.ts', import.meta.url), 'utf8')
 const detect = readFileSync(new URL('../api/detect-entrance-structure.ts', import.meta.url), 'utf8')
+const generate = readFileSync(new URL('../api/generate-door-visualization.ts', import.meta.url), 'utf8')
+const visualizer = readFileSync(new URL('../src/features/home-visualizer/HomeVisualizer.tsx', import.meta.url), 'utf8')
 const houseRender = readFileSync(new URL('../src/features/find-my-door/HouseRender.tsx', import.meta.url), 'utf8')
-assert.match(page, /\[photoUrl, analysisAttempt\]/)
-assert.match(page, /dealerMode \? \['photo', 'style', 'glass', 'results'\]/)
+assert.match(page, /\[photoKey, analysisAttempt\]/)
+assert.equal(page.includes('[mood, light, analysis, confirmation]'), true)
+const analysisEffect = page.slice(page.indexOf('const url = photoRef.current'), page.indexOf('}, [photoKey, analysisAttempt]'))
+assert.equal(/mood|light/.test(analysisEffect), false)
+assert.match(page, /showContact \? \['photo', 'style', 'glass', 'details', 'results'\] : \['photo', 'style', 'glass', 'results'\]/)
+assert.equal(page.includes('readHouse'), false)
 assert.equal(page.includes('submissionId: crypto.randomUUID()'), false)
 assert.equal(page.includes('house: emptyHouse'), false)
 assert.match(page, /nextLeadSubmission/)
 assert.match(recommend, /A nearby house window is not a sidelite/)
 assert.equal(detect.includes('preserve-opening'), false)
 assert.equal(detect.includes('entranceStructure'), false)
+assert.equal(generate.includes('preserve-opening'), false)
+assert.match(visualizer, /use-selected-product/)
+assert.equal(visualizer.includes('preserve-opening'), false)
+const sameBytes = new TextEncoder().encode('same-house-photo')
+const otherBytes = new TextEncoder().encode('other-house-photo')
+assert.equal(await photoCacheKey(sameBytes), await photoCacheKey(sameBytes))
+assert.notEqual(await photoCacheKey(sameBytes), await photoCacheKey(otherBytes))
 assert.match(houseRender, /entranceDetection !== undefined/)
 assert.match(houseRender, /fitStrategy: 'preserve-opening'/)
 assert.match(houseRender, /generateAiVisualization/)

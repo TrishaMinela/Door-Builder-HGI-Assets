@@ -1,5 +1,11 @@
 import type { EntranceAnalysis } from './entranceStructure.js'
 
+/** Stable identity for one uploaded photo. The same bytes reuse the saved reading. */
+export async function photoCacheKey(bytes: BufferSource) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  return [...new Uint8Array(digest)].map((part) => part.toString(16).padStart(2, '0')).join('')
+}
+
 /** One analysis per photo. A new photo cancels the previous request and drops its result. */
 export class EntranceAnalysisSession {
   private generation = 0
