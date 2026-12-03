@@ -5,9 +5,17 @@ export type ContactGateState = {
   contactForm: ContactFormSetting
 }
 
+/**
+ * Temporary public switch on the Find My Door landing screen.
+ * Set this to false to hide the switch and require the contact form again.
+ */
+export const FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH = true
+
+const PUBLIC_CONTACT_SWITCH_KEY = 'hgi-find-my-door-contact-switch'
+
 export const defaultContactGate: ContactGateState = { authorized: false, contactForm: 'required' }
 
-/** Server JSON is the only input. URL flags and storage are not consulted. */
+/** A server payload cannot mark the visitor authorized unless that boolean is true. */
 export function contactGateFromServer(value: unknown): ContactGateState {
   if (!value || typeof value !== 'object') return defaultContactGate
   const record = value as Record<string, unknown>
@@ -15,17 +23,41 @@ export function contactGateFromServer(value: unknown): ContactGateState {
   return { authorized: true, contactForm: record.contactForm === 'skipped' ? 'skipped' : 'required' }
 }
 
-export function skipFindMyDoorContact(gate: ContactGateState) {
+export function readPublicContactSetting(): ContactFormSetting {
+  if (!FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH) return 'required'
+  try {
+    return sessionStorage.getItem(PUBLIC_CONTACT_SWITCH_KEY) === 'skipped' ? 'skipped' : 'required'
+  } catch {
+    return 'required'
+  }
+}
+
+export function writePublicContactSetting(setting: ContactFormSetting) {
+  try {
+    if (!FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH || setting !== 'skipped') sessionStorage.removeItem(PUBLIC_CONTACT_SWITCH_KEY)
+    else sessionStorage.setItem(PUBLIC_CONTACT_SWITCH_KEY, 'skipped')
+  } catch {
+    // Private browsing can block storage. The in-memory choice still applies for this view.
+  }
+}
+
+/** While the public switch is on, only that session choice skips the form. Turning the constant off restores the dealer-session rule. */
+export function resolveContactFormSkip(enabled: boolean, publicSetting: ContactFormSetting, gate: ContactGateState) {
+  if (enabled) return publicSetting === 'skipped'
   return gate.authorized === true && gate.contactForm === 'skipped'
 }
 
-/** Dealer Mode presentation stays on unless an authorized tester explicitly skips the form. */
-export function presentFindMyDoorAsDealer(dealerMode: boolean, gate: ContactGateState) {
-  return dealerMode && !skipFindMyDoorContact(gate)
+export function skipFindMyDoorContact(gate: ContactGateState, publicSetting: ContactFormSetting = 'required') {
+  return resolveContactFormSkip(FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH, publicSetting, gate)
 }
 
-export function findMyDoorShowsContactForm(dealerMode: boolean, gate: ContactGateState) {
-  return !dealerMode && !skipFindMyDoorContact(gate)
+/** Dealer Mode presentation stays on unless the visitor turns the contact form off. */
+export function presentFindMyDoorAsDealer(dealerMode: boolean, gate: ContactGateState, publicSetting: ContactFormSetting = 'required') {
+  return dealerMode && !skipFindMyDoorContact(gate, publicSetting)
+}
+
+export function findMyDoorShowsContactForm(dealerMode: boolean, gate: ContactGateState, publicSetting: ContactFormSetting = 'required') {
+  return !dealerMode && !skipFindMyDoorContact(gate, publicSetting)
 }
 
 export async function loadContactGate(signal?: AbortSignal): Promise<ContactGateState> {
