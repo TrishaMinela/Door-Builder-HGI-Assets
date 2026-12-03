@@ -11,6 +11,7 @@ import { dealerBrandStyle, dealerLocationLogos, dealerLogoAnchor, dealerLogoLoca
 import { appearanceMode } from '../../utils/doorBuilderAppearance'
 import { isValidDealerSlug, normalizeDealerSlug } from '../../utils/dealerSlug'
 import { buildDoorBuilderSubmissionPayload, submitQuote } from '../../utils/submission'
+import { defaultContactGate, findMyDoorShowsContactForm, loadContactGate, presentFindMyDoorAsDealer, saveContactGate, skipFindMyDoorContact, type ContactFormSetting } from './contactFormGate'
 import { prepareAiHousePhoto } from '../home-visualizer/aiVisualization'
 import { normalizePhoto } from '../home-visualizer/HomeVisualizer'
 import { HouseRender, type HouseRenderHandle } from './HouseRender'
@@ -76,6 +77,12 @@ export function FindMyDoorPage() {
   const dealerSlug = useMemo(dealerFromLocation, [])
   const dealerSession = useDealerSession()
   const dealerMode = dealerSession.active
+  const [gate, setGate] = useState(defaultContactGate)
+  const [gateBusy, setGateBusy] = useState(false)
+  const viewDoorFirst = useRef(false)
+  const testerSkip = skipFindMyDoorContact(gate)
+  const presentAsDealer = presentFindMyDoorAsDealer(dealerMode, gate)
+  const showContact = findMyDoorShowsContactForm(dealerMode, gate)
   const [dealerBrand, setDealerBrand] = useState<PublicDealerBrand | null>(null)
   const [bannerTarget, setBannerTarget] = useState<HTMLDivElement | null>(null)
   const [step, setStep] = useState<Step>('photo')
@@ -125,9 +132,26 @@ export function FindMyDoorPage() {
   useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl) }, [photoUrl])
 
   useEffect(() => {
-    if (!dealerMode || step !== 'details') return
+    const controller = new AbortController()
+    void loadContactGate(controller.signal).then((next) => { if (!controller.signal.aborted) setGate(next) })
+    return () => controller.abort()
+  }, [dealerMode])
+
+  useEffect(() => {
+    if (showContact || step !== 'details') return
     setStep('results')
-  }, [dealerMode, step])
+  }, [showContact, step])
+
+  useEffect(() => {
+    if (step !== 'results' || sent || viewDoorFirst.current) return
+    const controller = new AbortController()
+    void loadContactGate(controller.signal).then((latest) => {
+      if (controller.signal.aborted || !findMyDoorShowsContactForm(dealerMode, latest)) return
+      setGate(latest)
+      setStep('details')
+    })
+    return () => controller.abort()
+  }, [step, sent, dealerMode])
 
   useEffect(() => { window.scrollTo({ top: 0 }) }, [step])
 
@@ -223,7 +247,27 @@ export function FindMyDoorPage() {
     if (!current) return
     const notes = `HGI Door Finder: ${current.title}. ${current.reason}`
     // Dealers skip contact capture, the same way the builder skips the quote form.
-    launchBuilder(current.draft, dealerMode ? { ...emptyContact, notes } : { ...contact, notes }, dealerSlug)
+    launchBuilder(current.draft, showContact ? { ...contact, notes } : { ...emptyContact, notes }, dealerSlug)
+  }
+
+  const chooseGate = async (contactForm: ContactFormSetting) => {
+    setGateBusy(true)
+    try {
+      const next = await saveContactGate(contactForm)
+      if (!next) return
+      if (findMyDoorShowsContactForm(dealerMode, next)) viewDoorFirst.current = false
+      setGate(next)
+    } finally { setGateBusy(false) }
+  }
+
+  const continueFromGlass = async () => {
+    setPageError('')
+    const latest = await loadContactGate()
+    setGate(latest)
+    const skip = !findMyDoorShowsContactForm(dealerMode, latest)
+    if (!skip) viewDoorFirst.current = false
+    setStep(skip ? 'results' : 'details')
+    void readHouse()
   }
 
   const seeHouse = () => {
@@ -243,7 +287,7 @@ export function FindMyDoorPage() {
     setErrors((currentErrors) => ({ ...currentErrors, [key]: next[key] }))
   }
 
-  const flow: Step[] = dealerMode ? ['photo', 'style', 'glass', 'results'] : ['photo', 'style', 'glass', 'details', 'results']
+  const flow: Step[] = showContact ? ['photo', 'style', 'glass', 'details', 'results'] : ['photo', 'style', 'glass', 'results']
   const stepIndex = Math.max(0, flow.indexOf(step))
   const houseReady = previewMode === 'house' && renderStatus === 'ready'
   const upload = (primary: boolean) => <label className={primary ? 'next find-door-upload' : 'back find-door-upload'}>
@@ -267,6 +311,14 @@ export function FindMyDoorPage() {
       )}
       <a className="home-return find-my-door-builder-link" href={homeHref}>Door Builder</a>
     </header>
+    {gate.authorized && <div className="find-door-contact-toggle">
+      <div role="group" aria-label="Contact form">
+        <span>Contact form</span>
+        <button type="button" aria-pressed={gate.contactForm === 'required'} disabled={gateBusy} onClick={() => void chooseGate('required')}>On</button>
+        <button type="button" aria-pressed={gate.contactForm === 'skipped'} disabled={gateBusy} onClick={() => void chooseGate('skipped')}>Off</button>
+      </div>
+      <p>Off skips the contact form, shows the homeowner screens, and does not send a lead. On keeps the current behavior.</p>
+    </div>}
     <ol className="find-door-steps" aria-label="Progress">
       {flow.map((item, index) => <li key={item}>
         {index < stepIndex
@@ -280,7 +332,7 @@ export function FindMyDoorPage() {
           <div>
             <p className="find-door-name">HGI Door Finder</p>
             <h1>Find the right front door for your home.</h1>
-            <p className="find-door-lead">{dealerMode ? 'Upload a photo of the customer’s house. We’ll suggest Home Guard doors that fit its style, then show you one on their home.' : 'Upload a photo of your house. We’ll suggest Home Guard doors that fit its style, then show you one on your home.'}</p>
+            <p className="find-door-lead">{presentAsDealer ? 'Upload a photo of the customer’s house. We’ll suggest Home Guard doors that fit its style, then show you one on their home.' : 'Upload a photo of your house. We’ll suggest Home Guard doors that fit its style, then show you one on your home.'}</p>
             {photoUrl && <img className="find-door-photo" src={photoUrl} alt={photoName ? `Uploaded photo ${photoName}` : 'Uploaded entry'} />}
             {pageError && <p className="find-door-note find-door-note-error" role="alert">{pageError}</p>}
             <div className="find-door-actions builder-actions">
@@ -328,7 +380,7 @@ export function FindMyDoorPage() {
         </div>
         <div className="builder-actions find-door-actions">
           <button type="button" className="back" onClick={() => setStep('style')}><ArrowLeft size={16} /> Back</button>
-          <button type="button" className="next" disabled={!light} onClick={() => { setPageError(''); setStep(dealerMode ? 'results' : 'details'); void readHouse() }}>See my door <ArrowRight size={16} /></button>
+          <button type="button" className="next" disabled={!light} onClick={() => void continueFromGlass()}>See my door <ArrowRight size={16} /></button>
         </div>
       </section>}
       {step === 'details' && <form className="find-door-question" onSubmit={(event) => void submitLead(event)}>
@@ -346,7 +398,7 @@ export function FindMyDoorPage() {
         <div className="builder-actions find-door-actions">
           <button type="button" className="back" onClick={() => setStep('glass')}><ArrowLeft size={16} /> Back</button>
           <button type="submit" className="next" disabled={sending || reading || !current}>{sending ? 'Sending…' : 'Show my door'}</button>
-          {pageError && current && <button type="button" className="find-door-quiet" onClick={() => setStep('results')}>View the door first</button>}
+          {pageError && current && <button type="button" className="find-door-quiet" onClick={() => { viewDoorFirst.current = true; setStep('results') }}>View the door first</button>}
         </div>
       </form>}
       {step === 'results' && !current && <section className="find-door-question" aria-live="polite">
@@ -373,8 +425,8 @@ export function FindMyDoorPage() {
           <div className="builder-actions find-door-actions">
             <button type="button" className="next" onClick={customize}>Customize this door <ArrowRight size={16} /></button>
             <button type="button" className="find-door-text" onClick={() => { setStep('photo'); setPageError('') }}>Try another photo</button>
-            {sent && !dealerMode && <p className="find-door-sent">Your details were sent.</p>}
-            {dealerMode && <p className="find-door-sent">Dealer Mode skips the contact form.</p>}
+            {sent && showContact && <p className="find-door-sent">Your details were sent.</p>}
+            {presentAsDealer && <p className="find-door-sent">Dealer Mode skips the contact form.</p>}
             {dealerBrand && <p className="find-door-sent">Shared with {dealerBrand.companyName}</p>}
           </div>
         </div>
@@ -390,6 +442,6 @@ export function FindMyDoorPage() {
         </aside>
       </div>}
     </main>
-    <SiteFooter currentStep="find-my-door" configuration={{ 'HGI Door Finder': current?.title ?? '' }} dealerBrand={dealerBrand} dealerAccess={<DealerMode session={dealerSession} bannerTarget={bannerTarget} onExit={() => undefined} />} />
+    <SiteFooter currentStep="find-my-door" configuration={{ 'HGI Door Finder': current?.title ?? '' }} dealerBrand={dealerBrand} dealerAccess={<DealerMode session={dealerSession} bannerTarget={testerSkip ? null : bannerTarget} onExit={() => undefined} />} />
   </div>
 }
