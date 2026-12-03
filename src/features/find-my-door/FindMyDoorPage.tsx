@@ -11,7 +11,7 @@ import { dealerBrandStyle, dealerLocationLogos, dealerLogoAnchor, dealerLogoLoca
 import { appearanceMode } from '../../utils/doorBuilderAppearance'
 import { isValidDealerSlug, normalizeDealerSlug } from '../../utils/dealerSlug'
 import { buildDoorBuilderSubmissionPayload, submitQuote } from '../../utils/submission'
-import { defaultContactGate, findMyDoorShowsContactForm, loadContactGate, presentFindMyDoorAsDealer, saveContactGate, skipFindMyDoorContact, type ContactFormSetting } from './contactFormGate'
+import { defaultContactGate, FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH, findMyDoorShowsContactForm, loadContactGate, presentFindMyDoorAsDealer, readPublicContactSetting, skipFindMyDoorContact, writePublicContactSetting, type ContactFormSetting } from './contactFormGate'
 import { prepareAiHousePhoto } from '../home-visualizer/aiVisualization'
 import { normalizePhoto } from '../home-visualizer/HomeVisualizer'
 import { HouseRender, type HouseRenderHandle } from './HouseRender'
@@ -78,11 +78,11 @@ export function FindMyDoorPage() {
   const dealerSession = useDealerSession()
   const dealerMode = dealerSession.active
   const [gate, setGate] = useState(defaultContactGate)
-  const [gateBusy, setGateBusy] = useState(false)
+  const [publicSetting, setPublicSetting] = useState<ContactFormSetting>(readPublicContactSetting)
   const viewDoorFirst = useRef(false)
-  const testerSkip = skipFindMyDoorContact(gate)
-  const presentAsDealer = presentFindMyDoorAsDealer(dealerMode, gate)
-  const showContact = findMyDoorShowsContactForm(dealerMode, gate)
+  const testerSkip = skipFindMyDoorContact(gate, publicSetting)
+  const presentAsDealer = presentFindMyDoorAsDealer(dealerMode, gate, publicSetting)
+  const showContact = findMyDoorShowsContactForm(dealerMode, gate, publicSetting)
   const [dealerBrand, setDealerBrand] = useState<PublicDealerBrand | null>(null)
   const [bannerTarget, setBannerTarget] = useState<HTMLDivElement | null>(null)
   const [step, setStep] = useState<Step>('photo')
@@ -146,12 +146,12 @@ export function FindMyDoorPage() {
     if (step !== 'results' || sent || viewDoorFirst.current) return
     const controller = new AbortController()
     void loadContactGate(controller.signal).then((latest) => {
-      if (controller.signal.aborted || !findMyDoorShowsContactForm(dealerMode, latest)) return
+      if (controller.signal.aborted || !findMyDoorShowsContactForm(dealerMode, latest, readPublicContactSetting())) return
       setGate(latest)
       setStep('details')
     })
     return () => controller.abort()
-  }, [step, sent, dealerMode])
+  }, [step, sent, dealerMode, publicSetting])
 
   useEffect(() => { window.scrollTo({ top: 0 }) }, [step])
 
@@ -250,21 +250,19 @@ export function FindMyDoorPage() {
     launchBuilder(current.draft, showContact ? { ...contact, notes } : { ...emptyContact, notes }, dealerSlug)
   }
 
-  const chooseGate = async (contactForm: ContactFormSetting) => {
-    setGateBusy(true)
-    try {
-      const next = await saveContactGate(contactForm)
-      if (!next) return
-      if (findMyDoorShowsContactForm(dealerMode, next)) viewDoorFirst.current = false
-      setGate(next)
-    } finally { setGateBusy(false) }
+  const chooseGate = (contactForm: ContactFormSetting) => {
+    writePublicContactSetting(contactForm)
+    setPublicSetting(FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH ? contactForm : 'required')
+    if (findMyDoorShowsContactForm(dealerMode, gate, contactForm)) viewDoorFirst.current = false
   }
 
   const continueFromGlass = async () => {
     setPageError('')
     const latest = await loadContactGate()
+    const setting = readPublicContactSetting()
     setGate(latest)
-    const skip = !findMyDoorShowsContactForm(dealerMode, latest)
+    setPublicSetting(setting)
+    const skip = !findMyDoorShowsContactForm(dealerMode, latest, setting)
     if (!skip) viewDoorFirst.current = false
     setStep(skip ? 'results' : 'details')
     void readHouse()
@@ -311,11 +309,11 @@ export function FindMyDoorPage() {
       )}
       <a className="home-return find-my-door-builder-link" href={homeHref}>Door Builder</a>
     </header>
-    {gate.authorized && <div className="find-door-contact-toggle">
+    {FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH && step === 'photo' && <div className="find-door-contact-toggle">
       <div role="group" aria-label="Contact form">
         <span>Contact form</span>
-        <button type="button" aria-pressed={gate.contactForm === 'required'} disabled={gateBusy} onClick={() => void chooseGate('required')}>On</button>
-        <button type="button" aria-pressed={gate.contactForm === 'skipped'} disabled={gateBusy} onClick={() => void chooseGate('skipped')}>Off</button>
+        <button type="button" aria-pressed={publicSetting === 'required'} onClick={() => chooseGate('required')}>On</button>
+        <button type="button" aria-pressed={publicSetting === 'skipped'} onClick={() => chooseGate('skipped')}>Off</button>
       </div>
       <p>Off skips the contact form, shows the homeowner screens, and does not send a lead. On keeps the current behavior.</p>
     </div>}
