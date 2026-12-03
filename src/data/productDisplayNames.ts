@@ -1,6 +1,6 @@
 import type { DoorStyle } from '../types'
 import type { DoorConfigurationType, DoorSwing } from '../types'
-import { sidelitePlacement, type SideliteInput } from './sideliteConfigurations'
+import { sidelitePlacement, type SideliteInput } from './sideliteConfigurations.js'
 
 /** Presentation only. IDs, manufacturer codes and catalog labels stay intact. */
 export const verifiedProductDisplayNames = {
