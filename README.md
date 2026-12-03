@@ -15,6 +15,8 @@ npm run dev
 
 `npm run dev` serves the browser app only. The `api/` functions run on Vercel, not in that local Vite server.
 
+`npm run dev:find-my-door` serves the same app with server-side safe mode. Recommendations, entrance detection, and the house image are fixtures, and a quote is logged instead of saved or forwarded. The contact form stays required. Safe mode is on only when `FIND_MY_DOOR_SAFE_MODE` is exactly `1` and `VERCEL_ENV` is not `production`. A URL parameter cannot turn it on. Leave it unset on Production. On this dev server only, the Dealer Mode password is `local-dealer`. That password is not the production password.
+
 ## Quote requests
 
 The browser posts the configuration to `/api/submit-door-builder`. That function stores the lead in the Dealer Portal Supabase project, then forwards it to Zapier. The request is complete only after both succeed.

@@ -4,6 +4,7 @@ import { deliverDealerWebhookCopy, lookupStoredDealerWebhook, recordDealerWebhoo
 import { isHiddenDecorativeGlass } from '../src/data/customerGlassAvailability.js'
 import { assertCustomerFinish } from '../src/utils/customerFinish.js'
 import type { Finish } from '../src/types.js'
+import { findMyDoorSafeModeEnabled, SAFE_MODE_BLOCKED_DESTINATIONS } from '../server/findMyDoorSafeModeFlag.js'
 
 type ApiRequest = { method?: string; body?: unknown }
 declare const process: { env: Record<string, string | undefined> }
@@ -222,6 +223,20 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   const hidden = [mainGlass, glass].some(option => option && isHiddenDecorativeGlass({ id: typeof option.id === 'string' ? option.id : '', name: typeof option.name === 'string' ? option.name : '' }))
     || [payload.main_door_glass, payload.sidelite_glass, typeof sideliteGlass?.glass === 'string' ? sideliteGlass.glass : ''].some(name => isHiddenDecorativeGlass({ name }))
   if (hidden) { response.status(400).json({ error: 'Please choose an available glass option before submitting.' }); return }
+
+  if (findMyDoorSafeModeEnabled()) {
+    const wouldHaveSent = {
+      submissionId,
+      dealerSlug: typeof source.dealerSlug === 'string' ? source.dealerSlug.trim() : '',
+      lead: payload,
+      doorConfiguration,
+      personifyCustomFields: personifyCustomFields(payload),
+    }
+    console.info('[find-my-door:safe-mode] lead blocked', { destinations: SAFE_MODE_BLOCKED_DESTINATIONS, wouldHaveSent })
+    response.setHeader('X-Find-My-Door-Safe-Mode', '1')
+    response.status(200).json({ ok: true, safeMode: true, destinations: SAFE_MODE_BLOCKED_DESTINATIONS, wouldHaveSent })
+    return
+  }
 
   logDevelopmentSubmission(payload)
 

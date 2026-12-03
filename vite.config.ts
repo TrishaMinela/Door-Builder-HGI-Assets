@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type ViteDevServer } from 'vite'
+import { findMyDoorSafeModeEnabled } from './server/findMyDoorSafeModeFlag.ts'
 
 export default defineConfig(({ command, mode }) => {
   const shadowEnabled = command === 'serve' && mode !== 'production'
@@ -31,6 +32,13 @@ export default defineConfig(({ command, mode }) => {
       async configureServer(server: ViteDevServer) {
         const { registerPublishedCatalogShadow } = await server.ssrLoadModule('/server/publishedCatalogPlugin.ts')
         registerPublishedCatalogShadow(server, { ...loadEnv(mode, process.cwd(), ''), ...process.env })
+      },
+    }] : []), ...(command === 'serve' && findMyDoorSafeModeEnabled() ? [{
+      name: 'hgi-find-my-door-safe-mode',
+      apply: 'serve' as const,
+      async configureServer(server: ViteDevServer) {
+        const { registerFindMyDoorSafeMode } = await server.ssrLoadModule('/server/findMyDoorSafeModePlugin.ts')
+        registerFindMyDoorSafeMode(server)
       },
     }] : [])],
   }

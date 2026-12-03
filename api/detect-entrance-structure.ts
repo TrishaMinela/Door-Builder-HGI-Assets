@@ -3,6 +3,7 @@ import { AI_MAX_REQUEST_BYTES, AiInputError, objectValue, prepareHouseAndMask } 
 import { publicAiErrorCode, publicAiFailure, safeProviderFailureCategory } from '../server/aiPublicErrors.js'
 import { aiUsageEnvironment, completeAiVisualizationWorkflow, estimateEntranceDetectionCost, normalizeResponseUsage, recordAiEntranceDetectionUsage, recordAiVisualizationWorkflowStarted } from '../server/aiUsage.js'
 import type { EntranceDetection } from '../src/features/home-visualizer/entranceFitStrategy.js'
+import { findMyDoorSafeModeEnabled, safeEntranceDetection } from '../server/findMyDoorSafeModeFlag.js'
 
 type ApiRequest = { method?: string; body?: unknown; headers?: Record<string, string | string[] | undefined> }
 type ApiResponse = { status: (code: number) => ApiResponse; json: (body: unknown) => void; setHeader: (name: string, value: string) => void }
@@ -64,6 +65,11 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   const workflowCompletionToken = randomUUID()
   response.setHeader('Content-Type', 'application/json'); response.setHeader('Cache-Control', 'no-store'); response.setHeader('X-Request-Id', requestId)
   if (request.method !== 'POST') { response.setHeader('Allow', 'POST'); response.status(405).json(publicAiFailure('INVALID_REQUEST', 'application_infrastructure', requestId)); return }
+  if (findMyDoorSafeModeEnabled()) {
+    response.setHeader('X-Find-My-Door-Safe-Mode', '1')
+    response.status(200).json({ ...safeEntranceDetection(), request_id: requestId })
+    return
+  }
   await recordAiVisualizationWorkflowStarted({
     workflowRequestId: requestId,
     environment: aiUsageEnvironment(),

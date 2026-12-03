@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:find-my-door": "FIND_MY_DOOR_SAFE_MODE=1 vite",
+    "test:find-my-door": "node --import tsx scripts/verifyFindMyDoor.ts && node --import tsx scripts/verifyFindMyDoorSafeMode.ts",
     "build": "tsc -b && vite build",
     "test:ai-visualizer": "node --import tsx scripts/verifyAiVisualizer.ts",
     "test:ai-customer-errors": "node --import tsx scripts/verifyAiCustomerSafeErrors.ts",

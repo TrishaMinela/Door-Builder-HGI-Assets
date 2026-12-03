@@ -2,6 +2,8 @@ import { createHash, randomUUID } from 'node:crypto'
 import { AI_MAX_REQUEST_BYTES, AI_MODEL, AI_QUALITY, AiGenerationError, AiInputError, aiPrompt, entranceFitContext, loadAiReference, objectValue, optionalCorners, prepareConfiguredProductReferences, prepareHouseAndMask, resolveAiProduct, type AiErrorCode } from '../server/aiDoorVisualization.js'
 import { publicAiErrorCode, publicAiFailure, safeProviderFailureCategory } from '../server/aiPublicErrors.js'
 import { aiUsageEnvironment, completeAiVisualizationWorkflow, estimateImageGenerationCost, normalizeImageUsage, recordAiGenerationUsage, validateAiVisualizationWorkflowCorrelation, type OpenAiImageUsage } from '../server/aiUsage.js'
+import { findMyDoorSafeModeEnabled } from '../server/findMyDoorSafeModeFlag.js'
+import { safeHouseVisualization } from '../server/findMyDoorSafeImage.js'
 
 type ApiRequest = { method?: string; body?: unknown; headers?: Record<string, string | string[] | undefined> }
 type ApiResponse = { status: (code: number) => ApiResponse; json: (body: unknown) => void; setHeader: (name: string, value: string) => void }
@@ -151,6 +153,11 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     return
   }
   try {
+    if (findMyDoorSafeModeEnabled()) {
+      response.setHeader('X-Find-My-Door-Safe-Mode', '1')
+      response.status(200).json({ image: await safeHouseVisualization(), request_id: requestId, completion_token: 'safe-mode', safeMode: true })
+      return
+    }
     const serialized = typeof request.body === 'string' ? request.body : JSON.stringify(request.body ?? null)
     const headerBytes = Number(request.headers?.['content-length'] ?? 0)
     const bodyBytes = Buffer.byteLength(serialized)

@@ -4,6 +4,7 @@ import { AI_MAX_REQUEST_BYTES } from '../src/features/home-visualizer/aiImagePre
 import { assembleRecommendations, type RawDoorPick } from '../src/features/find-my-door/assembleRecommendations.js'
 import { recipeMenu, RECIPES } from '../src/features/find-my-door/recipes.js'
 import { LIGHT_CHOICES, STYLE_CHOICES, type HouseReading, type LightPreference, type OpeningHint, type StyleMood } from '../src/features/find-my-door/types.js'
+import { findMyDoorSafeModeEnabled, safeRecommendations } from '../server/findMyDoorSafeMode.js'
 
 type ApiRequest = { method?: string; body?: unknown }
 type ApiResponse = { status: (code: number) => ApiResponse; json: (body: unknown) => void; setHeader: (name: string, value: string) => void }
@@ -109,6 +110,11 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     const light = text(source?.light, 20)
     if (!source || !moods.has(mood as StyleMood) || !lights.has(light as LightPreference) || typeof source.photo !== 'string') {
       respond(response, 400, { error: 'Choose a style and a light preference, then try the photo again.' })
+      return
+    }
+    if (findMyDoorSafeModeEnabled()) {
+      response.setHeader('X-Find-My-Door-Safe-Mode', '1')
+      respond(response, 200, { ...safeRecommendations(mood as StyleMood, light as LightPreference), request_id: requestId })
       return
     }
     const prepared = await prepareHouseAndMask(source.photo, null)

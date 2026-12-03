@@ -83,6 +83,7 @@ Set these in Vercel. Never prefix a secret with `VITE_`.
 | `ZAPIER_AB_DOOR_BUILDER_WEBHOOK_URL`, `ZAPIER_WDM_DOOR_BUILDER_WEBHOOK_URL`, `ZAPIER_UHR_DOOR_BUILDER_WEBHOOK_URL` | Extra lead webhooks for those dealers. The master hook still fires. |
 | `ZAPIER_FEEDBACK_WEBHOOK_URL` | Feedback form |
 | `OPENAI_API_KEY` | AI visualizer. Optional model override: `OPENAI_ENTRANCE_DETECTION_MODEL` |
+| `FIND_MY_DOOR_SAFE_MODE` | Exactly `1` returns Find My Door fixtures and blocks lead delivery. Ignored on Production. Never a `VITE_` variable |
 
 `uhr` is not in `DEALER_LEAD_SOURCES`, so its lead source stays `uhr-door-builder-lead`. A missing, invalid, or duplicate dealer webhook URL returns 502 before the Supabase write, same as AB and WDM.
 
