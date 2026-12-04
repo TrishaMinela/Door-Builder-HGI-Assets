@@ -18,7 +18,7 @@ import { HouseRender, type HouseRenderHandle } from './HouseRender'
 import { hasHouseImage, houseImages, modeAfterOptionChange } from './houseImageCache'
 import { FEATURED_DOOR, INSPIRATION } from './inspiration'
 import { launchBuilder } from './launch'
-import { assembleRecommendations } from './assembleRecommendations'
+import { loadRecommendationDraw } from './recommendationSession'
 import { EntranceAnalysisSession, nextLeadSubmission, photoCacheKey } from './entranceSession'
 import { analysisFromConfirmation, CONFIRM_CHOICES, decideStructure, toEntranceDetection, type ConfirmChoice, type EntranceAnalysis } from './entranceStructure'
 import { recommendationSubtitle, type ResolvedRecommendation } from './resolveRecommendation'
@@ -185,10 +185,10 @@ export function FindMyDoorPage() {
     const decision = decideStructure(confirmation ?? analysis)
     if (decision.status !== 'ready') { setRecommendations([]); setPhotoRead(decision.status !== 'confirm'); return }
     setPhotoRead(true)
-    const next = assembleRecommendations({ mood, light, house: decision.house, structure: decision.structure })
+    const next = loadRecommendationDraw({ photoKey: photoKey || 'session', mood, light, house: decision.house, structure: decision.structure })
     setRecommendations(next)
     setSelected(0)
-  }, [mood, light, analysis, confirmation])
+  }, [mood, light, analysis, confirmation, photoKey])
 
   const onPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]

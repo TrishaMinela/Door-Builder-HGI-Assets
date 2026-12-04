@@ -77,10 +77,12 @@ export function assembleRecommendations(input: {
   picks?: readonly RawDoorPick[]
   /** When set, only doors that fit this entrance are eligible. Fewer than three is allowed. */
   structure?: KnownStructure
+  /** Same seed and inputs always return the same three doors. */
+  seed?: string
 }) {
   const { mood, light, house } = input
   if (input.structure) {
-    return recommendEntrances({ mood, light, house, structure: input.structure, picks: input.picks })
+    return recommendEntrances({ mood, light, house, structure: input.structure, picks: input.picks, seed: input.seed })
   }
   const cache = new Map<string, ResolvedRecommendation | null>()
   const resolveDoor = (recipe: Recipe, finishId: string, reason: string) => {

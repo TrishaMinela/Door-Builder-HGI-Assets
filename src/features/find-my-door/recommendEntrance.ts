@@ -12,17 +12,15 @@ import { fslGlassOptions } from '../../data/fslGlass.js'
 import { s2slGlassOptions } from '../../data/s2slGlass.js'
 import { sslGlassOptions } from '../../data/sslGlass.js'
 import {
-  AESTHETIC_STYLES,
-  FINISH_WEIGHTS,
   GRID_PATTERNS,
-  HARDWARE_WEIGHTS,
   SIDELITE_FOR_DOOR,
   finishWeight,
   glassFit,
   lineWeight,
   styleWeight,
-  type HardwarePreference,
 } from './aestheticWeights.js'
+import { DOOR_POOLS, FINISH_POOLS, HARDWARE_POOLS, SIDELITE_CHOICES } from './findMyDoorDesignMatrix.v1.js'
+import { createRng, defaultRecommendationSeed, isOpaqueGlass, sampleDiverse, varietyOf } from './recommendationVariety.js'
 import { configurationMatchesStructure, type KnownStructure } from './entranceStructure.js'
 import type { Recipe } from './recipes.js'
 import { recipeById } from './recipes.js'
@@ -69,23 +67,32 @@ function houseSignals(house: HouseReading) {
 /** House color moves the finish score. The photo's siding, trim, and architecture text are enough. */
 export function finishScore(mood: StyleMood, finishId: string, house: HouseReading) {
   const signals = houseSignals(house)
-  let score = finishWeight(mood, finishId)
+  const listed = FINISH_POOLS[mood].find((item) => item.id === finishId)
+  let score = listed?.weight ?? finishWeight(mood, finishId)
   const dark = DARK_FINISH.test(finishId)
   const light = LIGHT_FINISH.test(finishId)
   const stain = finishId.startsWith('stain-')
-  if (signals.lightSiding && dark) score += 12
-  if (signals.lightSiding && light) score -= 6
-  if ((signals.darkSiding || signals.brick) && light) score += 12
-  if ((signals.darkSiding || signals.brick) && dark && !signals.lightSiding) score -= 4
-  if (signals.wood && stain) score += mood === 'warm' || mood === 'rustic' ? 14 : 4
-  if (signals.lightSiding && /white|eggshell|cozy/.test(finishId)) score -= 4
+  if (signals.lightSiding && !signals.brick) {
+    if (dark || stain) score += 16
+    if (/white|eggshell|cozy/.test(finishId)) score -= 8
+  }
+  if (signals.darkSiding && !signals.brick) {
+    if (light) score += 16
+    if (stain) score += 6
+    if (dark) score -= 6
+  }
+  if (signals.brick) {
+    if (/black|navy|forest/.test(finishId) || stain) score += 16
+    if (/white|eggshell/.test(finishId)) score -= 6
+  }
+  if (signals.wood && stain) score += 18
+  if (/blue/.test(house.siding) && light) score += 12
   return score
 }
 
 function rankedFinishes(mood: StyleMood, house: HouseReading, allowed: Set<string>) {
-  const weighted = FINISH_WEIGHTS[mood].map((item) => item.id).filter((id) => allowed.has(id))
-  const rest = [...allowed].filter((id) => !weighted.includes(id))
-  return [...weighted, ...rest.sort()].sort((a, b) => finishScore(mood, b, house) - finishScore(mood, a, house) || a.localeCompare(b))
+  const weighted = FINISH_POOLS[mood].map((item) => item.id).filter((id) => allowed.has(id))
+  return weighted.sort((a, b) => finishScore(mood, b, house) - finishScore(mood, a, house) || a.localeCompare(b))
 }
 
 function glassChoices(code: string) {
@@ -117,17 +124,25 @@ function sideliteGlassId(slab: SideliteStyleId, mainGlassId: string, privacy: bo
   return { id: clear?.id ?? options[0]?.id ?? '', grids: false }
 }
 
-function hardwareId(mood: StyleMood, finishId: string) {
-  const door = DARK_FINISH.test(finishId) && !LIGHT_FINISH.test(finishId) ? 'dark' : 'light'
-  const ranked = [...HARDWARE_WEIGHTS[mood]].sort((a, b) => {
-    const family = (item: HardwarePreference) => item.door === door ? 20 : 0
-    return family(b) + b.weight - (family(a) + a.weight)
-  })
-  for (const choice of ranked) {
-    const option = resolveHardwareOption(choice.manufacturer, choice.style, choice.finish, choice.handing)
-    if (option) return option.id
+function hardwareChoices(mood: StyleMood, finishId: string): string[] {
+  const lightDoor = LIGHT_FINISH.test(finishId) && !DARK_FINISH.test(finishId) && !finishId.startsWith('stain-')
+  const ids: string[] = []
+  for (const model of HARDWARE_POOLS[mood]) {
+    const finishes = [...model.finishes].sort((a, b) => Number(lightHardware(b) === lightDoor) - Number(lightHardware(a) === lightDoor))
+    for (const finish of finishes) {
+      const option = resolveHardwareOption(model.manufacturer, model.style, finish, model.manufacturer === 'Baldwin' ? 'Right' : 'Left')
+      if (option && !ids.includes(option.id)) {
+        ids.push(option.id)
+        break
+      }
+    }
+    if (ids.length >= 4) return ids
   }
-  return ''
+  return ids
+}
+
+function lightHardware(finish: string) {
+  return /nickel|brass/i.test(finish)
 }
 
 function grainsFor(styleCode: string, lineId: string, styleId: string) {
@@ -190,7 +205,7 @@ function blankDraft(patch: Partial<DoorBuilderDraftConfiguration>): DoorBuilderD
 
 function buildRecipe(code: string, finishId: string, light: LightPreference, mood: StyleMood, draft: DoorBuilderDraftConfiguration): Recipe {
   return {
-    id: `entrance-${mood}-${code}-${draft.doorLineId}-${finishId}-${draft.glassId || 'none'}-${draft.sidelites}-${draft.hardwareId}-${draft.gridPattern || 'none'}`,
+    id: `entrance-${mood}-${code}-${draft.selectedDoorConfigurationType}-${draft.doorLineId}-${finishId}-${draft.glassId || 'none'}-${draft.sidelites}-${draft.hardwareId}-${draft.gridPattern || 'none'}`,
     title: code,
     moods: [mood],
     light,
@@ -214,6 +229,27 @@ function styleRecord(code: string) {
   return doorStyles.find((style) => style.variants.some((variant) => variant.code === code)) ?? null
 }
 
+function onePerPalette(mood: StyleMood, ordered: string[]) {
+  const picked: string[] = []
+  const seen = new Map<string, number>()
+  for (const id of ordered) {
+    const palette = FINISH_POOLS[mood].find((item) => item.id === id)?.palette ?? 'other'
+    const count = seen.get(palette) ?? 0
+    if (count >= 2) continue
+    seen.set(palette, count + 1)
+    picked.push(id)
+  }
+  return picked
+}
+
+function glassTreatmentKey(glassId: string) {
+  if (!glassId) return 'none'
+  if (/rain|chinchilla|vapor|cumulus|blanca|micro/i.test(glassId)) return 'privacy'
+  if (/grid/i.test(glassId) && !/no-grid/i.test(glassId)) return 'grids'
+  if (/clear/i.test(glassId)) return 'clear'
+  return 'decorative'
+}
+
 function consider(
   built: Built[],
   seen: Set<string>,
@@ -229,7 +265,7 @@ function consider(
   const needsGlass = style.variants.some((variant) => variant.code === code) && glassChoices(code).length > 0 && !PANEL_CODES.has(code)
   const glassIds = needsGlass ? orderedGlass(code, light, mood) : ['']
   if (needsGlass && glassIds.length === 0) return
-  const slab = SIDELITE_FOR_DOOR[code]
+  const slabs = SIDELITE_CHOICES[code] ?? (SIDELITE_FOR_DOOR[code] ? [SIDELITE_FOR_DOOR[code]] : [])
   const sideliteMode = structure.sidelites === 'both'
     ? 'both-sides'
     : structure.sidelites === 'none'
@@ -237,22 +273,35 @@ function consider(
       : structure.doorStructure === 'double'
         ? (structure.sidelites === 'left' ? 'hinge-side' : 'lock-side')
         : structure.sidelites
-  for (const lineId of [...LINES].sort((a, b) => lineWeight(mood, b) - lineWeight(mood, a))) {
-    if (!style.variants.some((variant) => (lineId === 'signature-series' ? variant.lineId.startsWith('signature-') : variant.lineId === lineId) && variant.code === code)) continue
-    for (const grain of grainsFor(code, lineId, style.id)) {
+  const rankedLines = [...LINES].sort((a, b) => lineWeight(mood, b) - lineWeight(mood, a))
+  const lineFits = (lineId: string) => style.variants.some((variant) => (lineId === 'signature-series' ? variant.lineId.startsWith('signature-') : variant.lineId === lineId) && variant.code === code)
+  const paintLine = rankedLines.find((lineId) => lineId !== 'signature-series' && lineFits(lineId))
+  const stainWanted = FINISH_POOLS[mood].some((item) => item.palette === 'wood')
+  const stainLine = stainWanted ? rankedLines.find((lineId) => lineId === 'signature-series' && lineFits(lineId)) : undefined
+  for (const lineId of [...new Set([paintLine, stainLine].filter((lineId): lineId is string => Boolean(lineId)))]) {
+    for (const grain of grainsFor(code, lineId, style.id).slice(0, 1)) {
       const allowed = new Set(finishesForStyle(style, finishes, lineId, grain || null).map((finish) => finish.id))
       const orderedFinishes = rankedFinishes(mood, house, allowed).filter((id) => finishIds.includes(id) || finishIds.length === 0)
-      const finishList = (finishIds.length ? orderedFinishes.filter((id) => finishIds.includes(id)) : orderedFinishes).slice(0, 2)
-      let savedFinishes = 0
-      for (const [finishIndex, finishId] of finishList.entries()) {
+      const finishList = onePerPalette(mood, finishIds.length ? orderedFinishes.filter((id) => finishIds.includes(id)) : orderedFinishes)
+      const savedTreatments = new Set<string>()
+      for (const finishId of finishList) {
         if (!allowed.has(finishId)) continue
-        const handle = hardwareId(mood, finishId)
-        if (!handle) continue
+        const handles = hardwareChoices(mood, finishId).slice(0, 3)
+        if (!handles.length) continue
+        for (const handle of handles) {
         let savedThisFinish = false
         for (const glassId of glassIds) {
-          const privacy = light === 'privacy' && !/clear/i.test(glassId) && glassId !== ''
-          const side = structure.sidelites === 'none' || !slab ? null : sideliteGlassId(slab, glassId, privacy || /rain|chinchilla/i.test(glassId))
-          if (structure.sidelites !== 'none' && (!side || !side.id)) continue
+          const treatment = glassTreatmentKey(glassId)
+          const treatmentKey = `${finishId}|${handle}|${treatment}`
+          if (savedTreatments.has(treatmentKey)) continue
+          if (light === 'privacy' && glassId && !isOpaqueGlass(glassId)) continue
+          const privacy = light === 'privacy' || /rain|chinchilla/i.test(glassId)
+          const slab = structure.sidelites === 'none' ? undefined : slabs.find((candidate) => {
+            const trial = sideliteGlassId(candidate, glassId, privacy)
+            return Boolean(trial.id) && (light !== 'privacy' || isOpaqueGlass(trial.id))
+          })
+          const side = slab ? sideliteGlassId(slab, glassId, privacy) : null
+          if (structure.sidelites !== 'none' && (!side?.id || (light === 'privacy' && !isOpaqueGlass(side.id)))) continue
           const grids = /grid/i.test(glassId) && !/no-grid/i.test(glassId)
           const draft = blankDraft({
             selectedDoorConfigurationType: structure.doorStructure === 'double' ? 'french' : 'single',
@@ -279,17 +328,19 @@ function consider(
           const recipe = buildRecipe(code, finishId, light, mood, draft)
           const door = resolveDraft(recipe, finishId, house, mood)
           if (!door || !configurationMatchesStructure(door.configuration, structure)) continue
-          const identity = `${code}|${door.configuration.style.id}|${lineId}|${finishId}|${glassId}|${structure.sidelites}`
+          const identity = `${code}|${door.configuration.style.id}|${lineId}|${finishId}|${glassId}|${handle}|${structure.sidelites}`
           if (seen.has(identity)) continue
           seen.add(identity)
           const points = glassFit(light, code)
-          const score = styleWeight(mood, code) * 4 + points * 8 + lineWeight(mood, lineId) + finishScore(mood, finishId, house) - finishIndex * 30
+          const poolWeight = DOOR_POOLS[mood][light].find((item) => item.code === code)?.weight ?? styleWeight(mood, code)
+          const score = poolWeight * 4 + points * 8 + lineWeight(mood, lineId) + finishScore(mood, finishId, house) * 4
           built.push({ door, code, score, glassPoints: points })
+          savedTreatments.add(treatmentKey)
           savedThisFinish = true
-          break
+          if ([...savedTreatments].filter((item) => item.startsWith(`${finishId}|${handle}|`)).length >= 2) break
         }
-        if (savedThisFinish) savedFinishes += 1
-        if (savedFinishes >= 2) return
+        if (savedThisFinish) continue
+        }
       }
     }
   }
@@ -306,30 +357,42 @@ function orderedGlass(code: string, light: LightPreference, mood: StyleMood) {
   const open = clear.filter((id) => !grids.includes(id))
   const preferGrids = light !== 'privacy' && (mood === 'timeless' || mood === 'rustic' || mood === 'warm')
   const ordered = light === 'privacy'
-    ? [...privacy, ...open, ...grids, ...decorative]
+    ? [...privacy]
     : preferGrids
-      ? [...grids, ...open, ...decorative, ...privacy]
-      : [...open, ...grids, ...decorative, ...privacy]
+      ? [...grids, ...open, ...decorative]
+      : [...open, ...grids, ...decorative]
   return [...new Set(ordered)]
 }
 
-function codesFor(mood: StyleMood) {
-  const own = AESTHETIC_STYLES[mood].map((item) => item.code)
-  const others = Object.values(AESTHETIC_STYLES).flatMap((list) => list.map((item) => item.code))
-  return [...new Set([...own, ...others])]
+function codesFor(mood: StyleMood, light: LightPreference) {
+  return [...new Set(DOOR_POOLS[mood][light].map((item) => item.code))]
 }
 
-export function recommendEntrances(input: {
+/** A door must score at least this fraction of the best door in the pool. */
+export const SUITABILITY_FLOOR = 0.5
+
+export type EntranceDraw = {
+  doors: RankedRecommendation[]
+  /** Diversity targets that had to be relaxed. `family` means two doors share a silhouette. */
+  relaxations: string[]
+}
+
+export function drawEntrances(input: {
   mood: StyleMood
   light: LightPreference
   house: HouseReading
   structure: KnownStructure
+  seed?: string
+  /** Exact doors already shown. They are skipped when another suitable door exists. */
+  avoidCacheKeys?: readonly string[]
+  /** Return these doors, in this order, when every one is still valid. */
+  lockOrder?: readonly string[]
   picks?: readonly { id?: string; recipeId?: string; finishId?: string; reason?: string }[]
-}): RankedRecommendation[] {
+}): EntranceDraw {
   const { mood, light, house, structure } = input
   const built: Built[] = []
   const seen = new Set<string>()
-  for (const code of codesFor(mood)) consider(built, seen, mood, light, house, structure, code, [])
+  for (const code of codesFor(mood, light)) consider(built, seen, mood, light, house, structure, code, [])
   for (const pick of input.picks ?? []) {
     const recipe = recipeById(String(pick.id || pick.recipeId || ''))
     const finishId = String(pick.finishId || recipe?.defaultFinishId || '')
@@ -344,28 +407,44 @@ export function recommendEntrances(input: {
       glassPoints: glassFit(light, code),
     })
   }
-  const inMood = new Set(AESTHETIC_STYLES[mood].map((item) => item.code))
-  const ranked = [...built].sort((a, b) => {
-    const moodBias = (item: Built) => inMood.has(item.code) ? 50 : 0
-    return (moodBias(b) + b.score) - (moodBias(a) + a.score) || b.glassPoints - a.glassPoints || a.code.localeCompare(b.code)
-  })
-  const picked: Built[] = []
-  const styles = new Set<string>()
-  const take = (allowRepeat: boolean) => {
-    for (const candidate of ranked) {
-      if (picked.length >= 3) return
-      const styleId = candidate.door.configuration.style.id
-      if (!allowRepeat && styles.has(styleId)) continue
-      if (allowRepeat && !styles.has(styleId)) continue
-      if (picked.some((item) => item.door.configuration.style.id === styleId && item.door.finish.id === candidate.door.finish.id && item.door.configuration.glass?.id === candidate.door.configuration.glass?.id)) continue
-      styles.add(styleId)
-      picked.push(candidate)
-    }
+  const relaxations: string[] = []
+  const locked = (input.lockOrder ?? []).map((key) => built.find((item) => item.door.cacheKey === key)).filter((item): item is Built => Boolean(item))
+  if (input.lockOrder?.length && locked.length === input.lockOrder.length) {
+    return { doors: rankDoors(locked), relaxations }
   }
-  take(false)
-  take(true)
+  const paletteOf = (finishId: string) => FINISH_POOLS[mood].find((finish) => finish.id === finishId)?.palette ?? 'other'
+  const bestByGroup = new Map<string, number>()
+  for (const item of built) {
+    const group = `${item.code}|${paletteOf(item.door.finish.id)}`
+    bestByGroup.set(group, Math.max(bestByGroup.get(group) ?? 0, item.score))
+  }
+  const eligible = built.filter((item) => {
+    const group = `${item.code}|${paletteOf(item.door.finish.id)}`
+    return item.score >= (bestByGroup.get(group) ?? 0) * SUITABILITY_FLOOR
+  })
+  const avoided = new Set(input.avoidCacheKeys ?? [])
+  const reserved = eligible.filter((item) => avoided.has(item.door.cacheKey))
+  let open = eligible.filter((item) => !avoided.has(item.door.cacheKey))
+  if (open.length < Math.min(3, eligible.length)) {
+    relaxations.push('repeated-current')
+    open = eligible
+  }
+  const rng = createRng(input.seed || defaultRecommendationSeed({ mood, light, house, structure }))
+  const paletteCount = new Map<string, number>()
+  for (const item of open) paletteCount.set(paletteOf(item.door.finish.id), (paletteCount.get(paletteOf(item.door.finish.id)) ?? 0) + 1)
+  const withVariety = (item: Built) => {
+    const palette = paletteOf(item.door.finish.id)
+    const variety = varietyOf(item, palette)
+    variety.weight = Math.max(item.score, 1) / (paletteCount.get(palette) || 1)
+    return { ...item, variety }
+  }
+  const sampled = sampleDiverse(open.map(withVariety), 3, rng, reserved.map(withVariety))
+  return { doors: rankDoors(sampled.picked), relaxations: [...relaxations, ...sampled.relaxations] }
+}
+
+function rankDoors(items: Built[]): RankedRecommendation[] {
   const seenStyles = new Set<string>()
-  return picked.map((item, index) => {
+  return items.map((item, index) => {
     const styleId = item.door.configuration.style.id
     const finishOnlyFallback = seenStyles.has(styleId)
     seenStyles.add(styleId)
@@ -375,4 +454,17 @@ export function recommendEntrances(input: {
       finishOnlyFallback,
     }
   })
+}
+
+export function recommendEntrances(input: {
+  mood: StyleMood
+  light: LightPreference
+  house: HouseReading
+  structure: KnownStructure
+  seed?: string
+  avoidCacheKeys?: readonly string[]
+  lockOrder?: readonly string[]
+  picks?: readonly { id?: string; recipeId?: string; finishId?: string; reason?: string }[]
+}): RankedRecommendation[] {
+  return drawEntrances(input).doors
 }

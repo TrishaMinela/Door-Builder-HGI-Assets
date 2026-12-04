@@ -332,7 +332,7 @@ assert.match(apiSource, /Hardware finish and door swing do not make a door diffe
 assert.match(apiSource, /assembleRecommendations/)
 assert.match(apiSource, /minItems: 3/)
 assert.equal(apiSource.includes('picksFromModel'), false)
-assert.match(page, /assembleRecommendations/)
+assert.match(page, /loadRecommendationDraw/)
 assert.match(page, /recommendationSubtitle/)
 assert.equal(page.includes('item.id === recipe.id'), false)
 
