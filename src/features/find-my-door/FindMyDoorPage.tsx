@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Upload } from 'lucide-react'
 import { DealerMode, useDealerSession } from '../../components/DealerMode'
 import { DealerBrandMark } from '../../components/DealerBrandMark'
 import { DoorPreview } from '../../components/DoorPreview'
@@ -264,7 +264,8 @@ export function FindMyDoorPage() {
 
   const decision = decideStructure(confirmation ?? analysis)
   const knownDetection = decision.status === 'ready' ? toEntranceDetection(decision.structure, (confirmation ?? analysis)?.summary || decision.house.architecture) : null
-  const confirmPanel = decision.status === 'confirm' ? <div className="find-door-choices" role="group" aria-label="Confirm the entrance">
+  const confirmPanel = decision.status === 'confirm' ? <div className="find-door-choices find-door-confirm" role="group" aria-label="Confirm the entrance">
+    <h2>What is in the photo?</h2>
     <p className="find-door-lead">{decision.summary}</p>
     {CONFIRM_CHOICES.map((choice) => <button type="button" key={choice.id} className="find-door-choice" onClick={() => confirmEntrance(choice.id)}><strong>{choice.name}</strong><span>{choice.description}</span></button>)}
     <button type="button" className="find-door-text" onClick={() => { setPageError(''); setStep('photo') }}>Use a clearer photo</button>
@@ -308,6 +309,7 @@ export function FindMyDoorPage() {
   const stepIndex = Math.max(0, flow.indexOf(step))
   const houseReady = previewMode === 'house' && renderStatus === 'ready'
   const upload = (primary: boolean) => <label className={primary ? 'next find-door-upload' : 'back find-door-upload'}>
+    <Upload size={16} aria-hidden="true" />
     {photoUrl ? 'Change photo' : 'Upload a photo of your home'}
     <input className="find-door-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" onChange={(event) => void onPhoto(event)} />
   </label>
@@ -334,7 +336,7 @@ export function FindMyDoorPage() {
         <button type="button" aria-pressed={publicSetting === 'required'} onClick={() => chooseGate('required')}>On</button>
         <button type="button" aria-pressed={publicSetting === 'skipped'} onClick={() => chooseGate('skipped')}>Off</button>
       </div>
-      <p>Off skips the contact form, shows the homeowner screens, and does not send a lead. On keeps the current behavior.</p>
+      <p>On asks for your name before the doors. Off shows the doors right away and does not send your information.</p>
     </div>}
     <ol className="find-door-steps" aria-label="Progress">
       {flow.map((item, index) => <li key={item}>
@@ -438,8 +440,8 @@ export function FindMyDoorPage() {
           </div>
           <section className="find-door-details" aria-label="Door details">
             <div className="mini-summary">
-              <span><b>Hardware</b><strong>{current.hardwareName}</strong></span>
-              <span><b>Opening</b><strong>{current.openingLabel}</strong></span>
+              <span><b>Handle</b><strong>{current.hardwareName}</strong></span>
+              <span><b>Entrance</b><strong>{current.openingLabel}</strong></span>
             </div>
           </section>
           <div className="builder-actions find-door-actions">

@@ -6,11 +6,15 @@
 .find-my-door-header .app-name strong{display:block;color:#fff;font-size:15px;font-weight:700;letter-spacing:.01em}
 .find-my-door-builder-link{display:inline-flex;align-items:center;flex:none;height:34px;min-height:34px;min-width:max-content;padding:0 13px;border:1px solid #ffffff50;border-radius:3px;background:transparent;color:#fff;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
 .find-my-door-app :focus-visible{outline:3px solid var(--peacock);outline-offset:3px}
-.find-my-door-app main.find-my-door-main{display:block;width:min(1120px,100%);margin:0 auto;padding:20px 20px 48px;min-height:0;height:auto;overflow:visible;background:transparent}
+.find-my-door-app main.find-my-door-main{display:block;width:min(1120px,100%);margin:0 auto;padding:12px 20px 32px;min-height:0;height:auto;overflow:visible;background:transparent}
 .find-my-door-main:has(.find-door-results){width:100%;max-width:none;padding:0}
-.find-my-door-main h1:after{content:"";display:block;width:54px;height:4px;margin-top:12px;background:var(--gold)}
-.find-door-name{margin:0 0 8px;color:var(--peacock);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
-.find-door-lead{margin:0 0 18px;max-width:38rem;color:#535860;font-size:16px;line-height:1.5}
+.find-my-door-app h1,.find-my-door-app h2{font-family:var(--font-hero);font-weight:700;letter-spacing:-.03em}
+.dealer-cobranded.find-my-door-app h1,.dealer-cobranded.find-my-door-app h2{font-family:var(--dealer-heading-font,var(--font-hero));font-weight:var(--dealer-heading-weight,700)}
+.find-my-door-main h1{margin:0;font-size:clamp(32px,4vw,46px);line-height:1.05}
+.find-my-door-main h1:after{content:"";display:block;width:54px;height:4px;margin-top:10px;background:var(--dealer-accent,var(--gold))}
+.find-my-door-main h2{margin:0;color:var(--black);font-size:22px;line-height:1.2}
+.find-door-name{margin:0 0 6px;color:var(--peacock);font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.find-door-lead{margin:10px 0 0;max-width:38rem;color:#535860;font-size:16px;line-height:1.45}
 .find-door-steps{display:flex;align-items:center;flex-wrap:nowrap;gap:0;width:100%;max-width:100%;min-width:0;height:70px;margin:0;padding:0 4vw;list-style:none;background:#fff;box-shadow:0 5px 22px #05040b0d;overflow-x:auto;scrollbar-width:none}
 .find-door-steps::-webkit-scrollbar{display:none}
 .find-door-steps li{display:flex}
@@ -18,16 +22,17 @@
 .find-door-steps .current,.find-door-steps .done{color:var(--peacock)}
 .find-door-steps .upcoming{color:#929a95;font-weight:700}
 .find-door-steps i{display:grid;place-items:center;width:28px;height:28px;border:1px solid #d5dadd;border-radius:50%;background:#fff;color:#929a95;font-style:normal;font-size:12px}
-.find-door-steps .current i{background:var(--peacock);border-color:var(--peacock);color:#fff;box-shadow:0 0 0 3px #f8d30e55}
+.find-door-steps .current i{background:var(--peacock);border-color:var(--peacock);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--dealer-accent,var(--gold)) 55%,transparent)}
 .find-door-steps .done i{background:#e3f0f1;border-color:#a9ccce;color:var(--peacock)}
 .find-door-open{display:grid;gap:22px;align-items:center}
-.find-door-feature{margin:0;display:grid;width:100%;justify-items:stretch;padding:0;background:#e9f0f1}
+.find-door-feature{margin:0;display:grid;width:100%;justify-items:stretch;padding:0;background:#e9f0f1;border-radius:4px;overflow:hidden}
 .find-door-feature img{display:block;width:100%;max-width:none;height:auto;object-fit:cover;aspect-ratio:16/10}
 .find-door-hint{margin:10px 0 0;color:#3a4448;font-size:14px;line-height:1.4}
 .find-door-photo{display:block;width:min(100%,420px);max-height:180px;margin:12px 0;object-fit:contain;background:#e9f0f1}
 .find-door-file{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .find-door-upload{position:relative;cursor:pointer}
-.find-door-actions.builder-actions,.find-door-question .builder-actions{max-width:none;margin-top:18px;padding-top:0;border-top:0;gap:10px;justify-content:flex-start;flex-wrap:wrap}
+.find-door-actions.builder-actions,.find-door-question .builder-actions{max-width:none;margin-top:14px;padding-top:0;border-top:0;gap:10px;justify-content:flex-start;flex-wrap:wrap}
+.find-door-question .find-door-actions{justify-content:space-between;width:100%}
 .find-door-actions .next,.find-door-actions .back,.find-door-actions .find-door-quiet{margin-left:0}
 .find-door-upload.next,.find-door-upload.back,.find-door-actions .next,.find-door-actions .back,.find-door-quiet{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;height:46px;padding:0 18px;border-radius:4px;font-size:14px;font-weight:700;text-decoration:none}
 .find-door-upload.next,.find-door-actions .next{border:0;background:var(--peacock);color:#fff}
@@ -35,22 +40,24 @@
 .find-door-quiet{border:1px solid var(--peacock);background:#fff;color:var(--peacock)}
 .find-door-actions .next:disabled,.find-door-quiet:disabled{opacity:.55;cursor:wait}
 .find-door-text{min-height:44px;border:0;background:transparent;color:var(--peacock);font-size:14px;font-weight:700;padding:0}
-.find-door-gallery{margin-top:28px;min-width:0;max-width:100%;overflow:hidden}
-.find-door-gallery h2{margin:0 0 12px;font-size:22px;line-height:1.2}
-.find-door-marquee{position:relative;overflow:hidden;width:100%;max-width:100%;min-width:0;height:240px}
+.find-door-gallery{margin-top:18px;min-width:0;max-width:100%;overflow:hidden}
+.find-door-gallery h2{margin:0 0 10px;font-size:22px;line-height:1.2}
+.find-door-marquee{position:relative;overflow:hidden;width:100%;max-width:100%;min-width:0;height:200px}
 .find-door-marquee-track{position:absolute;top:0;left:0;display:flex;width:max-content;height:100%;animation:find-door-marquee 90s linear infinite}
 .find-door-marquee:hover .find-door-marquee-track{animation-play-state:paused}
 .find-door-marquee-set{display:flex;flex:0 0 auto;height:100%}
-.find-door-marquee-item{flex:0 0 auto;width:360px;height:240px;margin:0 14px 0 0}
+.find-door-marquee-item{flex:0 0 auto;width:300px;height:200px;margin:0 12px 0 0}
 .find-door-marquee-item img{display:block;width:100%;height:100%;object-fit:cover;background:#e9f0f1}
 @keyframes find-door-marquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-.find-door-question{width:min(720px,100%)}
+.find-door-question{width:min(960px,100%);margin-inline:auto}
 .find-door-choices{display:grid;gap:8px}
-.find-door-choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:72px;padding:14px 16px;border:1px solid #dfe3e8;border-radius:7px;background:#fff;color:var(--black);text-align:left;box-shadow:0 3px 12px #05040b08}
+.find-door-choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:64px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--black);text-align:left;box-shadow:0 3px 12px #05040b08}
 .find-door-choice strong{font-size:16px;font-weight:700}
-.find-door-choice span{color:#555b61;font-size:14px;line-height:1.4;font-weight:500}
-.find-door-choice.selected{border:3px solid var(--gold);box-shadow:inset 5px 0 0 var(--peacock),0 10px 28px #0d666c20;outline:none}
-.find-door-fields{display:grid;gap:12px;margin-top:8px}
+.find-door-choice span{color:#555b61;font-size:14px;line-height:1.35;font-weight:500}
+.find-door-choice.selected{border-color:var(--dealer-accent,var(--gold));box-shadow:inset 4px 0 0 var(--peacock);outline:2px solid var(--dealer-accent,var(--gold));outline-offset:-2px}
+.find-door-confirm{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.find-door-confirm h2,.find-door-confirm .find-door-lead,.find-door-confirm .find-door-text{grid-column:1 / -1}
+.find-door-fields{display:grid;gap:12px;margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:4px;background:#fff;box-shadow:0 4px 12px #05040b0d}
 .find-door-fields label{display:grid;gap:6px;color:#243034;font-size:16px;font-weight:600}
 .find-door-fields input{width:100%;min-height:48px;padding:0 12px;border:1px solid #dfe3e8;border-radius:4px;background:#fff;font-size:16px;font-weight:400}
 .find-door-fields input:focus{border-color:var(--peacock);outline:3px solid #0d666c55;outline-offset:1px}
@@ -60,11 +67,11 @@
 .find-door-note-error{color:#9d3f31}
 .find-my-door-app,.find-my-door-main,.find-door-results,.find-door-stage,.find-door-options,.find-door-actions,.find-door-details{max-width:100%;min-width:0}
 .find-door-results{display:grid;grid-template-columns:minmax(340px,.92fr) minmax(0,1.2fr);align-items:stretch;width:100%}
-.find-door-options{padding:28px clamp(20px,3vw,40px) 36px;background:#fff}
-.find-door-stage{position:sticky;top:0;display:flex;flex-direction:column;align-items:stretch;width:100%;min-height:calc(100dvh - 164px);padding:16px 16px 20px;background:#e9f0f1}
+.find-door-options{padding:16px clamp(16px,3vw,32px) 28px;background:#fff}
+.find-door-stage{position:sticky;top:0;display:flex;flex-direction:column;align-items:stretch;width:100%;min-height:0;padding:12px;background:#e9f0f1}
 .find-door-options .find-door-actions.builder-actions{display:flex;flex-wrap:wrap;align-items:center;width:100%;margin-top:22px;padding-top:22px;border-top:1px solid #dfe3e8;background:transparent}
 .find-door-details{margin-top:16px}
-.find-door-reason{margin:0;padding:0 12px 12px;color:#243034;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.find-door-reason{margin:0;padding:0 12px 12px;color:#243034;font-size:14px;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .find-door-read{margin:0 0 8px;color:#3a4448;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 .find-door-sent{margin:4px 0 0;color:#5c676c;font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 .find-door-stage .preview-view-toggle{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;max-width:none;margin:0 0 12px;padding:4px;gap:4px;border:2px solid var(--gold);border-radius:4px;background:#05040b;box-shadow:0 7px 20px #05040b45}
@@ -78,7 +85,7 @@
 .find-my-door-app .find-door-stage .preview-view-toggle button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .find-my-door-app .find-door-stage .preview-view-toggle button.active:focus-visible{outline:2px solid #05040b;outline-offset:2px}
 .find-door-stage .aside-preview-area{position:relative;display:flex;flex-direction:column;width:100%;min-height:0;overflow:visible}
-.find-door-stage .preview-scene{width:100%;max-width:100%;height:min(860px,calc(100dvh - 250px));min-height:520px;object-fit:contain;background:transparent;overflow:hidden}
+.find-door-stage .preview-scene{width:100%;max-width:100%;height:min(680px,calc(100dvh - 280px));min-height:420px;object-fit:contain;background:transparent;overflow:hidden}
 .find-door-comparison{--find-door-photo-ratio:3/2;width:100%;max-width:100%}
 .find-door-stage .find-door-comparison .cleanup-comparison-editor{display:flex;align-items:center;justify-content:center;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:var(--find-door-photo-ratio);overflow:visible;background:#e9f0f1}
 .find-door-stage .find-door-comparison .visualizer-zoom-controls{right:16px;bottom:16px}
@@ -90,7 +97,7 @@
 @keyframes find-door-progress{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
 .find-door-picks{display:grid;gap:10px;min-width:0}
 .find-door-pick{min-width:0;border:1px solid #dfe3e8;border-radius:7px;background:#fff;box-shadow:0 3px 12px #05040b08;overflow:hidden}
-.find-door-pick.selected{border:3px solid var(--gold);box-shadow:inset 5px 0 0 var(--peacock),0 10px 28px #0d666c20;outline:none}
+.find-door-pick.selected{border-color:var(--dealer-accent,var(--gold));box-shadow:inset 4px 0 0 var(--peacock);outline:2px solid var(--dealer-accent,var(--gold));outline-offset:-2px}
 .find-door-picks .option-card{display:grid;grid-template-columns:108px minmax(0,1fr);height:auto;min-height:112px;max-height:none;width:100%;border:0;border-radius:0;box-shadow:none}
 .find-door-picks .option-card.selected{outline:none;box-shadow:none}
 .find-door-picks .option-visual{height:112px;min-height:0;overflow:hidden;background:#e9f0f1}
@@ -117,11 +124,14 @@
 @media (min-width:901px){
   .find-door-results{height:auto;max-height:none}
   .find-door-stage{height:auto;overflow:visible}
-  .find-door-stage .preview-scene{height:min(980px,calc(100dvh - 250px));min-height:640px;max-height:none}
+  .find-door-stage .preview-scene{height:min(720px,calc(100dvh - 260px));min-height:460px;max-height:none}
+}
+@media (min-width:700px){
+  .find-door-choices{grid-template-columns:1fr 1fr}
 }
 @media (min-width:801px){
   .find-door-open{grid-template-columns:minmax(0,1.05fr) minmax(260px,.85fr);align-items:center}
-  .find-door-feature{min-height:0;padding:16px 20px}
+  .find-door-feature{min-height:0;padding:0}
   .find-door-feature img{max-height:380px;aspect-ratio:16/10}
 }
 @media (max-width:800px){
@@ -129,18 +139,20 @@
   .find-door-feature{order:-1;width:100%;padding:0}
   .find-door-feature img{width:100%;height:210px;max-height:none;aspect-ratio:auto;object-fit:cover}
   .find-door-open .find-door-upload.next{width:100%}
-  .find-door-marquee{height:168px}
-  .find-door-marquee-item{width:252px;height:168px;margin-right:12px}
+  .find-door-marquee{height:148px}
+  .find-door-marquee-item{width:220px;height:148px;margin-right:10px}
 }
-@media (max-width:900px){
+@media (max-width:1100px){
   .find-door-results{display:flex;flex-direction:column;gap:0}
-  .find-door-stage{position:static;order:1;width:100%;min-height:0;padding:16px}
-  .find-door-options{order:2}
-  .find-door-picks{display:flex;gap:10px;max-width:100%;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;scrollbar-width:none}
-  .find-door-picks::-webkit-scrollbar{display:none}
-  .find-door-pick{flex:0 0 min(240px,78%);scroll-snap-align:start}
+  .find-door-stage{position:static;order:1;width:100%;min-height:0;padding:12px}
+  .find-door-options{order:2;padding:16px 16px 28px}
+  .find-door-picks{display:grid;grid-template-columns:1fr;gap:8px}
+  .find-door-pick{min-width:0}
   .find-door-picks .option-card{height:auto}
-  .find-door-stage .preview-scene{height:55dvh;min-height:280px}
+  .find-door-stage .preview-scene{height:46dvh;min-height:260px}
+}
+@media (min-width:700px) and (max-width:1100px){
+  .find-door-picks{grid-template-columns:1fr 1fr}
 }
 @media (max-width:560px){
   .find-my-door-app>header.find-my-door-header{height:72px;min-height:72px}
