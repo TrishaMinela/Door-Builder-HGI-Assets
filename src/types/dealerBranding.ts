@@ -6,6 +6,8 @@ export type DealerLogoVariant = 'original' | 'black' | 'white'
 export type PublicDealerBrand = {
   slug: string
   companyName: string
+  /** The root Door Builder's own saved branding (Main HGI Branding Studio). Never set for a dealer. */
+  mainHgi?: true
   logoUrl: string | null
   logoLightUrl: string | null
   logoGeneratedLightUrl: string | null
