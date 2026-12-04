@@ -1,6 +1,6 @@
 # Find My Door master matrix (catalog validated)
 
-Version 1. Configuration lives in `src/features/find-my-door/findMyDoorDesignMatrix.v1.ts` (`DESIGN_MATRIX_VERSION = 1`). The owner workbook is stored unchanged in `docs/find-my-door-master-design-matrix-source.md`. The live catalog and the detected entrance still win over any row in the workbook.
+Version 1. Configuration lives in `src/features/find-my-door/findMyDoorDesignMatrix.v1.ts` (`DESIGN_MATRIX_VERSION = 1`). The owner workbook is stored unchanged in `docs/find-my-door-master-design-matrix-source.md`. The canonical design reference is `docs/HGI_Find_My_Door_Master_Design_Matrix_validated.xlsx`. The live catalog and the detected entrance still win over any row in the workbook.
 
 The engine builds a pool of complete entrances (door, line, grain, finish, glass, grid, sidelite, hardware, jamb) and then draws three with a seeded random choice. A better match is more likely. The same seed and the same inputs always return the same three doors.
 
