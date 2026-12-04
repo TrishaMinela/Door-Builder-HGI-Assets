@@ -1,0 +1,7 @@
+/* Root Door Builder with saved Main HGI branding (.main-hgi-branded is only ever set on the root). It uses the same
+   co-branded layout as a dealer link; these rules keep the root's "Find a Dealer" call to action readable on the
+   saved header color. The pill follows the Accent Color (which follows the Button color by default). */
+.main-hgi-branded>header .header-dealer-cta{color:inherit}
+.main-hgi-branded>header .header-dealer-cta strong{color:inherit}
+.main-hgi-branded>header .header-dealer-cta a{border-color:var(--dealer-accent,var(--gold));background:var(--dealer-accent,var(--gold));color:var(--dealer-accent-foreground,var(--black))}
+.main-hgi-branded>.shared-site-footer .hgi-attribution--main>a{display:block}
