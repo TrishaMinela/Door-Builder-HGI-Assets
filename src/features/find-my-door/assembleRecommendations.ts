@@ -1,4 +1,5 @@
 import { configurationMatchesStructure, type KnownStructure } from './entranceStructure.js'
+import { recommendEntrances } from './recommendEntrance.js'
 import { RECIPES, recipeById, type Recipe } from './recipes.js'
 import { chooseFinish, finishContrast } from './selectRecipes.js'
 import { consistentReason, recommendationSubtitle, resolveRecommendation, type ResolvedRecommendation } from './resolveRecommendation.js'
@@ -78,6 +79,9 @@ export function assembleRecommendations(input: {
   structure?: KnownStructure
 }) {
   const { mood, light, house } = input
+  if (input.structure) {
+    return recommendEntrances({ mood, light, house, structure: input.structure, picks: input.picks })
+  }
   const cache = new Map<string, ResolvedRecommendation | null>()
   const resolveDoor = (recipe: Recipe, finishId: string, reason: string) => {
     const key = `${recipe.id}\n${finishId}`
