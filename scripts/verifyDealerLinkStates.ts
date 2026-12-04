@@ -124,7 +124,7 @@ try {
     await page.goto(`${origin}/`)
     await start(page).waitFor()
     assert.equal(await page.locator('.dealer-link-state').count(), 0)
-    assert.equal(lookups.length, 0, 'The root never asks for a dealer')
+    assert.deepEqual(lookups.filter((url) => !url.endsWith('/api/dealer-context?main=1')), [], 'The root never asks for a dealer (only for the saved Main HGI branding)')
     assert.equal(await page.locator('.dealer-cobranded').count(), 0)
     assert.match(await page.locator('.site-footer-actions button.site-feedback-trigger').evaluate((element) => getComputedStyle(element).backgroundColor), /^rgb\((24[0-9]|25[0-5]), 2[01][0-9], \d{1,2}\)$/, 'Root keeps HGI yellow')
     await page.close()
