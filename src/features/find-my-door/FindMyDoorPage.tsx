@@ -15,7 +15,8 @@ import { defaultContactGate, FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH, findMyDoorShows
 import { prepareAiHousePhoto } from '../home-visualizer/aiVisualization'
 import { normalizePhoto } from '../home-visualizer/HomeVisualizer'
 import { HouseRender, type HouseRenderHandle } from './HouseRender'
-import { hasHouseImage, houseImages, modeAfterOptionChange } from './houseImageCache'
+import { houseImages, resetHouseImages } from './houseImageCache'
+import { bindHouseSession, clearFinderSession, loadFinderPhoto, readFinderProgress, saveFinderPhoto, tabForDoor, writeFinderProgress, type DoorTab } from './findMyDoorPersistence'
 import { FEATURED_DOOR, INSPIRATION } from './inspiration'
 import { launchBuilder } from './launch'
 import { loadRecommendationDraw } from './recommendationSession'
@@ -27,10 +28,11 @@ import './FindMyDoor.css'
 
 const popularDoors = INSPIRATION.filter((door) => door.id !== FEATURED_DOOR.id)
 
-type Step = 'photo' | 'style' | 'glass' | 'details' | 'results'
+type Step = 'photo' | 'style' | 'glass' | 'results'
 const emptyContact: ContactForm = { fullName: '', email: '', phone: '', zip: '', notes: '' }
 const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif'])
-const STEP_LABEL: Record<Step, string> = { photo: 'Photo', style: 'Style', glass: 'Glass', details: 'Details', results: 'Door' }
+const STEP_LABEL: Record<Step, string> = { photo: 'Photo', style: 'Style', glass: 'Glass', results: 'Door' }
+const flow: Step[] = ['photo', 'style', 'glass', 'results']
 
 function oneLine(reason: string) {
   const sentence = reason.split(/(?<=\.)\s/)[0] || reason
@@ -73,7 +75,7 @@ export function FindMyDoorPage() {
   const dealerMode = dealerSession.active
   const [gate, setGate] = useState(defaultContactGate)
   const [publicSetting, setPublicSetting] = useState<ContactFormSetting>(readPublicContactSetting)
-  const viewDoorFirst = useRef(false)
+  const [viewedDoors, setViewedDoors] = useState(false)
   const testerSkip = skipFindMyDoorContact(gate, publicSetting)
   const presentAsDealer = presentFindMyDoorAsDealer(dealerMode, gate, publicSetting)
   const showContact = findMyDoorShowsContactForm(dealerMode, gate, publicSetting)
@@ -95,7 +97,8 @@ export function FindMyDoorPage() {
   const [analysisAttempt, setAnalysisAttempt] = useState(0)
   const [recommendations, setRecommendations] = useState<ResolvedRecommendation[]>([])
   const [selected, setSelected] = useState(0)
-  const [previewMode, setPreviewMode] = useState<'door' | 'house'>('door')
+  const [doorTabs, setDoorTabs] = useState<Record<string, DoorTab>>({})
+  const [previewMode, setPreviewMode] = useState<DoorTab>('door')
   const [renderStatus, setRenderStatus] = useState<'idle' | 'working' | 'ready' | 'error'>('idle')
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
@@ -103,6 +106,9 @@ export function FindMyDoorPage() {
   const analysisSession = useRef(new EntranceAnalysisSession())
   const leadRef = useRef<{ id: string; signature: string } | null>(null)
   const photoRef = useRef('')
+  const seenPhoto = useRef('')
+  const progressReady = useRef(false)
+  const userActed = useRef(false)
   photoRef.current = photoUrl
   const homeHref = dealerSlug ? `/${dealerSlug}` : '/'
   const current = recommendations[selected] ?? null
@@ -139,37 +145,63 @@ export function FindMyDoorPage() {
     return () => controller.abort()
   }, [dealerMode])
 
-  useEffect(() => {
-    if (showContact || step !== 'details') return
-    setStep('results')
-  }, [showContact, step])
-
-  useEffect(() => {
-    if (step !== 'results' || sent || viewDoorFirst.current) return
-    const controller = new AbortController()
-    void loadContactGate(controller.signal).then((latest) => {
-      if (controller.signal.aborted || !findMyDoorShowsContactForm(dealerMode, latest, readPublicContactSetting())) return
-      setGate(latest)
-      setStep('details')
-    })
-    return () => controller.abort()
-  }, [step, sent, dealerMode, publicSetting])
-
   useEffect(() => { window.scrollTo({ top: 0 }) }, [step])
 
-  useEffect(() => { houseImages(photoUrl) }, [photoUrl])
+  useEffect(() => { if (photoUrl) houseImages(photoUrl) }, [photoUrl])
+
+  useEffect(() => {
+    if (!photoUrl || !photoKey) return
+    void bindHouseSession(photoUrl, photoKey)
+  }, [photoUrl, photoKey])
+
+  useEffect(() => {
+    let cancel = false
+    void (async () => {
+      const saved = readFinderProgress()
+      const photo = saved?.photoKey ? await loadFinderPhoto(saved.photoKey) : null
+      if (cancel) return
+      if (saved && photo && !userActed.current) {
+        const url = URL.createObjectURL(photo)
+        await bindHouseSession(url, saved.photoKey)
+        if (cancel) { URL.revokeObjectURL(url); return }
+        setPhotoName(saved.photoName)
+        setPhotoUrl(url)
+        setPhotoKey(saved.photoKey)
+        setMood(saved.mood)
+        setLight(saved.light)
+        setStep(saved.step)
+        setSelected(saved.selected)
+        setDoorTabs(saved.tabs)
+        setConfirmation(saved.confirmation)
+        setContact(saved.contact)
+        setSent(saved.sent)
+        leadRef.current = saved.lead
+      }
+      progressReady.current = true
+    })()
+    return () => { cancel = true }
+  }, [])
+
+  useEffect(() => {
+    if (!progressReady.current || !photoKey) return
+    writeFinderProgress({
+      photoKey, photoName, step, mood, light, selected, tabs: doorTabs, confirmation, contact, sent, lead: leadRef.current,
+    })
+  }, [photoKey, photoName, step, mood, light, selected, doorTabs, confirmation, contact, sent])
 
   useEffect(() => {
     const url = photoRef.current
     if (!photoKey || !url) return
     const session = analysisSession.current
     let active = true
+    const changedPhoto = seenPhoto.current !== '' && seenPhoto.current !== photoKey
+    seenPhoto.current = photoKey
+    if (changedPhoto) {
+      setConfirmation(null)
+      setRecommendations([])
+      setSelected(0)
+    }
     setReading(true)
-    setAnalysis(null)
-    setConfirmation(null)
-    setRecommendations([])
-    setSent(false)
-    leadRef.current = null
     void session.start(photoKey, (signal) => requestEntranceAnalysis(url, signal)).then((next) => {
       if (active) setAnalysis(next)
     }).catch((error: unknown) => {
@@ -187,10 +219,19 @@ export function FindMyDoorPage() {
     setPhotoRead(true)
     const next = loadRecommendationDraw({ photoKey: photoKey || 'session', mood, light, house: decision.house, structure: decision.structure })
     setRecommendations(next)
-    setSelected(0)
+    const saved = readFinderProgress()
+    const sameVisit = saved?.photoKey === photoKey && saved.mood === mood && saved.light === light
+    setSelected(sameVisit ? Math.min(saved.selected, Math.max(next.length - 1, 0)) : 0)
   }, [mood, light, analysis, confirmation, photoKey])
 
+  useEffect(() => {
+    const door = recommendations[selected]
+    if (!door) return
+    setPreviewMode(tabForDoor(doorTabs, door.cacheKey))
+  }, [recommendations, selected, doorTabs])
+
   const onPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
+    userActed.current = true
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
@@ -206,7 +247,9 @@ export function FindMyDoorPage() {
     try {
       const prepared = await normalizePhoto(file)
       const key = await photoCacheKey(await prepared.arrayBuffer())
+      await saveFinderPhoto(key, prepared)
       const nextUrl = URL.createObjectURL(prepared)
+      await bindHouseSession(nextUrl, key)
       setPhotoUrl((currentUrl) => { if (currentUrl) URL.revokeObjectURL(currentUrl); return nextUrl })
       setPhotoName(file.name)
       setPhotoKey((current) => current === key ? current : key)
@@ -219,7 +262,7 @@ export function FindMyDoorPage() {
     setConfirmation(analysisFromConfirmation(choice, analysis))
     setPageError('')
     if (!light) return
-    setStep(showContact ? 'details' : 'results')
+    setStep('results')
   }
 
   const submitLead = async (event?: FormEvent) => {
@@ -228,10 +271,10 @@ export function FindMyDoorPage() {
     const nextErrors = contactErrors(contact)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
+    if (sent) return
     const signature = `${contact.email.trim().toLowerCase()}|${contact.phone.trim()}|${current.cacheKey}`
     const attempt = nextLeadSubmission(leadRef.current, signature, () => crypto.randomUUID())
-    if (sent && attempt.repeat) { setStep('results'); return }
-    leadRef.current = { id: attempt.id, signature }
+    if (attempt.repeat) return
     setSending(true)
     setPageError('')
     const notes = `HGI Door Finder: ${current.title}. ${current.reason}`
@@ -240,8 +283,8 @@ export function FindMyDoorPage() {
       const payload = buildDoorBuilderSubmissionPayload({ contact: lead, configuration: current.configuration })
       await submitQuote({ ...payload, submissionId: attempt.id, doorConfiguration: { schemaVersion: 1, configuration: current.configuration }, dealerSlug })
       setContact(lead)
+      leadRef.current = { id: attempt.id, signature }
       setSent(true)
-      setStep('results')
     } catch {
       setPageError('We couldn’t send that. Try again, or view the door first.')
     } finally {
@@ -259,7 +302,7 @@ export function FindMyDoorPage() {
   const chooseGate = (contactForm: ContactFormSetting) => {
     writePublicContactSetting(contactForm)
     setPublicSetting(FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH ? contactForm : 'required')
-    if (findMyDoorShowsContactForm(dealerMode, gate, contactForm)) viewDoorFirst.current = false
+    if (findMyDoorShowsContactForm(dealerMode, gate, contactForm)) setViewedDoors(false)
   }
 
   const decision = decideStructure(confirmation ?? analysis)
@@ -283,21 +326,47 @@ export function FindMyDoorPage() {
     const setting = readPublicContactSetting()
     setGate(latest)
     setPublicSetting(setting)
-    const skip = !findMyDoorShowsContactForm(dealerMode, latest, setting)
-    if (!skip) viewDoorFirst.current = false
-    setStep(skip ? 'results' : 'details')
+    setStep('results')
   }
 
-  const seeHouse = () => {
-    setPreviewMode('house')
-    houseRef.current?.seeOnHouse()
-  }
+  const seeHouse = () => rememberTab('house')
 
   const chooseRecommendation = (index: number) => {
-    const next = recommendations[index]
     setSelected(index)
-    if (!next || previewMode !== 'house') return
-    setPreviewMode(modeAfterOptionChange(true, hasHouseImage(photoUrl, next.cacheKey)))
+  }
+
+  const rememberTab = (mode: DoorTab) => {
+    const door = recommendations[selected]
+    if (!door) return
+    setDoorTabs((currentTabs) => ({ ...currentTabs, [door.cacheKey]: mode }))
+    setPreviewMode(mode)
+    if (mode === 'house') houseRef.current?.seeOnHouse()
+  }
+
+  const startOver = () => {
+    void clearFinderSession()
+    resetHouseImages()
+    analysisSession.current.invalidate()
+    if (photoUrl) URL.revokeObjectURL(photoUrl)
+    setPhotoUrl('')
+    setPhotoKey('')
+    setPhotoName('')
+    setMood('')
+    setLight('')
+    setConfirmation(null)
+    setAnalysis(null)
+    setRecommendations([])
+    setSelected(0)
+    setDoorTabs({})
+    setPreviewMode('door')
+    setContact(emptyContact)
+    setErrors({})
+    setSent(false)
+    setViewedDoors(false)
+    setPageError('')
+    leadRef.current = null
+    seenPhoto.current = ''
+    setStep('photo')
   }
 
   const touch = (key: keyof ContactForm) => {
@@ -305,7 +374,6 @@ export function FindMyDoorPage() {
     setErrors((currentErrors) => ({ ...currentErrors, [key]: next[key] }))
   }
 
-  const flow: Step[] = showContact ? ['photo', 'style', 'glass', 'details', 'results'] : ['photo', 'style', 'glass', 'results']
   const stepIndex = Math.max(0, flow.indexOf(step))
   const houseReady = previewMode === 'house' && renderStatus === 'ready'
   const upload = (primary: boolean) => <label className={primary ? 'next find-door-upload' : 'back find-door-upload'}>
@@ -403,7 +471,7 @@ export function FindMyDoorPage() {
         </div>
         {light && confirmPanel}
       </section>}
-      {step === 'details' && <form className="find-door-question" onSubmit={(event) => void submitLead(event)}>
+      {step === 'results' && showContact && !sent && !viewedDoors && <form className="find-door-question" onSubmit={(event) => void submitLead(event)}>
         <h1>Where should we send it?</h1>
         <p className="find-door-lead">A dealer follows up from here. Your ZIP stays with the quote.</p>
         <div className="find-door-fields">
@@ -419,17 +487,18 @@ export function FindMyDoorPage() {
         <div className="builder-actions find-door-actions">
           <button type="button" className="back" onClick={() => setStep('glass')}><ArrowLeft size={16} /> Back</button>
           <button type="submit" className="next" disabled={sending || reading || !current || decision.status === 'confirm'}>{sending ? 'Sending…' : 'Show my door'}</button>
-          {pageError && current && <button type="button" className="find-door-quiet" onClick={() => { viewDoorFirst.current = true; setStep('results') }}>View the door first</button>}
+          {pageError && current && <button type="button" className="find-door-quiet" onClick={() => setViewedDoors(true)}>View the door first</button>}
+          <button type="button" className="find-door-text" onClick={startOver}>Start over</button>
         </div>
       </form>}
-      {step === 'results' && !current && <section className="find-door-question" aria-live="polite">
+      {step === 'results' && !current && (!showContact || sent || viewedDoors) && <section className="find-door-question" aria-live="polite">
         <h1>{pageError ? 'No door yet.' : reading ? 'Choosing doors.' : decision.status === 'confirm' ? 'Confirm the entrance.' : 'No matching door.'}</h1>
         {confirmPanel}
         {reading && <div aria-hidden="true"><div className="find-door-skeleton" /><div className="find-door-skeleton" /><div className="find-door-skeleton-stage find-door-skeleton" /></div>}
         {pageError && <p className="find-door-note find-door-note-error" role="alert">{pageError}</p>}
         {pageError && <button type="button" className="next" onClick={() => setAnalysisAttempt((value) => value + 1)}>Try again</button>}
       </section>}
-      {step === 'results' && current && photoUrl && <div className="find-door-results">
+      {step === 'results' && current && photoUrl && (!showContact || sent || viewedDoors) && <div className="find-door-results">
         <div className="find-door-options">
           {!photoRead && <p className="find-door-read">These follow your style and glass choices.</p>}
           <div className="find-door-picks" role="group" aria-label="Recommended doors">
@@ -445,8 +514,9 @@ export function FindMyDoorPage() {
             </div>
           </section>
           <div className="builder-actions find-door-actions">
+            <button type="button" className="back" onClick={() => setStep('glass')}><ArrowLeft size={16} /> Back</button>
             <button type="button" className="next" onClick={customize}>Customize this door <ArrowRight size={16} /></button>
-            <button type="button" className="find-door-text" onClick={() => { setStep('photo'); setPageError('') }}>Try another photo</button>
+            <button type="button" className="find-door-text" onClick={startOver}>Start over</button>
             {sent && showContact && <p className="find-door-sent">Your details were sent.</p>}
             {presentAsDealer && <p className="find-door-sent">Dealer Mode skips the contact form.</p>}
             {dealerBrand && <p className="find-door-sent">Shared with {dealerBrand.companyName}</p>}
@@ -454,7 +524,7 @@ export function FindMyDoorPage() {
         </div>
         <aside className="find-door-stage">
           <div className="preview-view-toggle" role="group" aria-label="Preview">
-            <button type="button" className={previewMode === 'door' ? 'active' : ''} aria-pressed={previewMode === 'door'} onClick={() => setPreviewMode('door')}>Door</button>
+            <button type="button" className={previewMode === 'door' ? 'active' : ''} aria-pressed={previewMode === 'door'} onClick={() => rememberTab('door')}>Door</button>
             <button type="button" className={previewMode === 'house' ? 'active' : ''} aria-pressed={previewMode === 'house'} onClick={seeHouse}>On my house</button>
           </div>
           <div className="aside-preview-area">

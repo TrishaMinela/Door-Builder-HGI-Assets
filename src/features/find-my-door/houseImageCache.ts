@@ -21,6 +21,7 @@ export function createHouseImageCache(): HouseImageCache {
     fulfill(doorKey, image) {
       pending.delete(doorKey)
       images.set(doorKey, image)
+      persistImage?.(doorKey, image)
     },
     fail(doorKey) {
       pending.delete(doorKey)
@@ -31,6 +32,12 @@ export function createHouseImageCache(): HouseImageCache {
 let boundPhoto = ''
 let generation = 0
 let cache = createHouseImageCache()
+let persistImage: ((doorKey: string, image: string) => void) | null = null
+
+/** Remember a generated picture beyond this page view. The page sets this for the current photo hash. */
+export function setHouseImagePersist(save: ((doorKey: string, image: string) => void) | null) {
+  persistImage = save
+}
 
 /** One cache for the current house photo. A different photo drops every door image. */
 export function houseImages(photo: string) {
