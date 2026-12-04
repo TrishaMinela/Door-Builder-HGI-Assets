@@ -52,27 +52,27 @@ Checked 864 configurations.
 
 ### Timeless on white clapboard
 
-- best: F48, Smooth Steel, Black, Clear Glass with Grids, Baldwin Adirondack - Dark Bronze
-- alternative: S, Smooth Steel, Black, Clear Glass with Grids, Baldwin Adirondack - Dark Bronze
-- complementary: S2, Smooth Steel, Black, Clear Glass - Standard, Baldwin Adirondack - Dark Bronze
+- best: F, Signature Series Fiberglass Grained, Navy, Clear Glass with No Grids, Schlage Camelot Handleset - Matte Black
+- alternative: F48, Signature Series Fiberglass Grained, Tobacco Road, Clear Glass with Grids, Schlage Georgian Knob with Deadbolt - Matte Black
+- complementary: F848, Smooth Steel, Eggshell, Cadence, Schlage Plymouth Handleset - Satin Nickel
 
 ### Bold on white clapboard
 
-- best: F, Smooth Steel, Black, Clear Glass with No Grids, Schlage Camelot Handleset - Matte Black
-- alternative: F848, Smooth Steel, Black, Clear Glass - Standard, Schlage Camelot Handleset - Matte Black
-- complementary: 3STEP, Smooth Steel, Black, Clear Glass - Standard, Schlage Camelot Handleset - Matte Black
+- best: F848, Smooth Steel, Black, Cadence, Schlage Camelot Handleset - Matte Black
+- alternative: F, Smooth Steel, Pewter, Clear Glass with Grids, Schlage Century Handleset - Satin Nickel
+- complementary: F48, Signature Series Fiberglass Grained, Black Cherry, Clear Glass, Baldwin Santa Cruz - Matte Black
 
 ### Warm on natural wood
 
-- best: CR14, Signature Series Fiberglass Grained, Nutmeg, Clear Glass - Standard, Schlage Camelot Handleset - Satin Nickel
-- alternative: F482, Signature Series Fiberglass Grained, Nutmeg, Clear Glass with Grids, Schlage Camelot Handleset - Satin Nickel
-- complementary: S, Signature Series Fiberglass Grained, Nutmeg, Clear Glass with Grids, Schlage Camelot Handleset - Satin Nickel
+- best: S, Paintable and Stainable Steel, Nutmeg, Clear Glass with Grids, Schlage Camelot Handleset - Matte Black
+- alternative: CR14, Signature Series Fiberglass Grained, Eggshell, Cobblestone, Schlage Plymouth Handleset - Satin Nickel
+- complementary: F48, Paintable and Stainable Steel, Coastal Plain, Clear Glass, Schlage Georgian Knob with Deadbolt - Satin Nickel
 
 ### Coastal on red brick
 
-- best: F, Smooth Steel, Coastal Plain, Clear Glass with No Grids, Schlage Latitude Lever with Deadbolt - Satin Nickel
-- alternative: F48, Smooth Steel, Coastal Plain, Clear Glass, Schlage Latitude Lever with Deadbolt - Satin Nickel
-- complementary: F482, Smooth Steel, Coastal Plain, Clear Glass, Schlage Latitude Lever with Deadbolt - Satin Nickel
+- best: F48, Signature Series Fiberglass Grained, Coastal Plain, Clear Glass, Schlage Plymouth Handleset - Satin Nickel
+- alternative: F, Signature Series Fiberglass Grained, White, Clear Glass with Grids, Schlage Latitude Lever with Deadbolt - Satin Nickel
+- complementary: F848, Smooth Steel, Navy, Cadence, Schlage Century Handleset - Matte Black
 
 ## Full grid
 
