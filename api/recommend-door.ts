@@ -1,43 +1,39 @@
 import { randomUUID } from 'node:crypto'
 import { AiInputError, objectValue, prepareHouseAndMask } from '../server/aiImagePreprocessing.js'
 import { AI_MAX_REQUEST_BYTES } from '../src/features/home-visualizer/aiImagePreparation.js'
-import { assembleRecommendations, type RawDoorPick } from '../src/features/find-my-door/assembleRecommendations.js'
-import { recipeMenu, RECIPES } from '../src/features/find-my-door/recipes.js'
-import { LIGHT_CHOICES, STYLE_CHOICES, type HouseReading, type LightPreference, type OpeningHint, type StyleMood } from '../src/features/find-my-door/types.js'
+import { assembleRecommendations } from '../src/features/find-my-door/assembleRecommendations.js'
+import { decideStructure, type EntranceAnalysis } from '../src/features/find-my-door/entranceStructure.js'
+import { LIGHT_CHOICES, STYLE_CHOICES, type LightPreference, type StyleMood } from '../src/features/find-my-door/types.js'
+import { allowFindMyDoorAnalysis } from '../server/findMyDoorAnalysisLimit.js'
+import { findMyDoorSafeModeEnabled, safeEntranceAnalysis } from '../server/findMyDoorSafeMode.js'
 
-type ApiRequest = { method?: string; body?: unknown }
+type ApiRequest = { method?: string; body?: unknown; headers?: Record<string, string | string[] | undefined> }
 type ApiResponse = { status: (code: number) => ApiResponse; json: (body: unknown) => void; setHeader: (name: string, value: string) => void }
 
 const MODEL = process.env.OPENAI_DOOR_RECOMMENDATION_MODEL || process.env.OPENAI_ENTRANCE_DETECTION_MODEL || 'gpt-5.4-mini'
 const moods = new Set<StyleMood>(STYLE_CHOICES.map((choice) => choice.id))
 const lights = new Set<LightPreference>(LIGHT_CHOICES.map((choice) => choice.id))
-const openings = new Set<OpeningHint>(['single', 'double', 'sidelites', 'unknown'])
+const counts = new Set(['single', 'double', 'unknown'])
+const sidelights = new Set(['none', 'left', 'right', 'both', 'unknown'])
+const shapes = new Set(['rectangular', 'arched', 'unknown'])
 
+// Compatible results prefer minItems: 3 visually distinct doors. Hardware finish and door swing do not make a door different.
 const schema = {
   type: 'object', additionalProperties: false,
   properties: {
     photoUsable: { type: 'boolean' },
+    confidence: { type: 'number' },
+    doorStructure: { type: 'string', enum: ['single', 'double', 'unknown'] },
+    sidelites: { type: 'string', enum: ['none', 'left', 'right', 'both', 'unknown'] },
+    transom: { type: ['boolean', 'null'] },
+    shape: { type: 'string', enum: ['rectangular', 'arched', 'unknown'] },
     architecture: { type: 'string' },
     siding: { type: 'string' },
     trim: { type: 'string' },
-    opening: { type: 'string', enum: ['single', 'double', 'sidelites', 'unknown'] },
-    picks: {
-      type: 'array',
-      minItems: 3,
-      maxItems: 3,
-      description: 'Exactly 3 visually distinct doors. Matching style, opening, finish, and glass are the same door. Hardware finish and swing do not count. Prefer different style and finish combinations.',
-      items: {
-        type: 'object', additionalProperties: false,
-        properties: {
-          recipeId: { type: 'string' },
-          finishId: { type: 'string' },
-          reason: { type: 'string' },
-        },
-        required: ['recipeId', 'finishId', 'reason'],
-      },
-    },
+    existingDoor: { type: 'string' },
+    summary: { type: 'string' },
   },
-  required: ['photoUsable', 'architecture', 'siding', 'trim', 'opening', 'picks'],
+  required: ['photoUsable', 'confidence', 'doorStructure', 'sidelites', 'transom', 'shape', 'architecture', 'siding', 'trim', 'existingDoor', 'summary'],
 } as const
 
 function text(value: unknown, max = 80) {
@@ -57,31 +53,43 @@ function outputText(result: Record<string, unknown>) {
   return ''
 }
 
-function reading(source: Record<string, unknown> | null): HouseReading {
-  const opening = text(source?.opening, 20)
+function choice<T extends string>(value: unknown, allowed: Set<string>, fallback: T) {
+  const cleaned = text(value, 20)
+  return allowed.has(cleaned) ? cleaned as T : fallback
+}
+
+function analysisFromModel(source: Record<string, unknown> | null): EntranceAnalysis {
+  const confidence = typeof source?.confidence === 'number' && Number.isFinite(source.confidence) ? Math.max(0, Math.min(1, source.confidence)) : 0
   return {
+    photoUsable: source?.photoUsable !== false,
+    confidence,
+    doorStructure: choice(source?.doorStructure, counts, 'unknown'),
+    sidelites: choice(source?.sidelites, sidelights, 'unknown'),
+    transom: typeof source?.transom === 'boolean' ? source.transom : null,
+    shape: choice(source?.shape, shapes, 'unknown'),
     architecture: text(source?.architecture),
     siding: text(source?.siding),
     trim: text(source?.trim),
-    opening: openings.has(opening as OpeningHint) ? opening as OpeningHint : 'unknown',
+    existingDoor: text(source?.existingDoor, 120),
+    summary: text(source?.summary, 240),
   }
 }
 
-function modelPicks(value: unknown): RawDoorPick[] {
-  if (!Array.isArray(value)) return []
-  return value.flatMap((item) => {
-    const source = objectValue(item)
-    if (!source) return []
-    return [{ recipeId: text(source.recipeId, 80), finishId: text(source.finishId, 80), reason: text(source.reason, 280) }]
-  })
+function unreadAnalysis(): EntranceAnalysis {
+  return { photoUsable: true, confidence: 0, doorStructure: 'unknown', sidelites: 'unknown', transom: null, shape: 'unknown', architecture: '', siding: '', trim: '', existingDoor: '', summary: 'We couldn’t read that photo clearly.' }
 }
 
-function recommendationPayload(mood: StyleMood, light: LightPreference, house: HouseReading, picks?: readonly RawDoorPick[]) {
-  return assembleRecommendations({ mood, light, house, picks }).map((item) => ({
-    id: item.id,
-    finishId: item.finish.id,
-    reason: item.reason,
-  }))
+function analysisResponse(analysis: EntranceAnalysis, mood: string, light: string) {
+  const decision = decideStructure(analysis)
+  const recommendations = decision.status === 'ready' && moods.has(mood as StyleMood) && lights.has(light as LightPreference)
+    ? assembleRecommendations({ mood: mood as StyleMood, light: light as LightPreference, house: decision.house, structure: decision.structure }).map((item) => ({ id: item.id, finishId: item.finish.id, reason: item.reason }))
+    : undefined
+  return {
+    photoRead: decision.status === 'ready',
+    analysis,
+    house: decision.status === 'ready' ? decision.house : { architecture: analysis.architecture, siding: analysis.siding, trim: analysis.trim, opening: 'unknown' as const },
+    ...(recommendations ? { recommendations } : {}),
+  }
 }
 
 function respond(response: ApiResponse, status: number, body: unknown) {
@@ -107,18 +115,29 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     const source = objectValue(JSON.parse(serialized))
     const mood = text(source?.mood, 20)
     const light = text(source?.light, 20)
-    if (!source || !moods.has(mood as StyleMood) || !lights.has(light as LightPreference) || typeof source.photo !== 'string') {
+    const moodSet = Boolean(mood)
+    const lightSet = Boolean(light)
+    if (!source || typeof source.photo !== 'string' || moodSet !== lightSet || (moodSet && !moods.has(mood as StyleMood)) || (lightSet && !lights.has(light as LightPreference))) {
       respond(response, 400, { error: 'Choose a style and a light preference, then try the photo again.' })
+      return
+    }
+    if (findMyDoorSafeModeEnabled()) {
+      response.setHeader('X-Find-My-Door-Safe-Mode', '1')
+      respond(response, 200, { ...analysisResponse(safeEntranceAnalysis(), mood, light), safeMode: true, request_id: requestId })
+      return
+    }
+    const forwarded = request.headers?.['x-vercel-forwarded-for']
+    const ip = Array.isArray(forwarded) ? forwarded[0] ?? '' : forwarded ?? ''
+    if (!allowFindMyDoorAnalysis(ip)) {
+      respond(response, 429, { error: 'Please wait a few minutes and try that photo again.', request_id: requestId })
       return
     }
     const prepared = await prepareHouseAndMask(source.photo, null)
     const apiKey = process.env.OPENAI_API_KEY
     if (!apiKey) {
-      respond(response, 200, { photoRead: false, house: reading(null), recommendations: recommendationPayload(mood as StyleMood, light as LightPreference, reading(null)), request_id: requestId })
+      respond(response, 200, { ...analysisResponse(unreadAnalysis(), mood, light), request_id: requestId })
       return
     }
-    const styleName = STYLE_CHOICES.find((choice) => choice.id === mood)?.name
-    const lightName = LIGHT_CHOICES.find((choice) => choice.id === light)?.name
     let upstream: Response
     try {
       upstream = await fetch('https://api.openai.com/v1/responses', {
@@ -130,42 +149,36 @@ export default async function handler(request: ApiRequest, response: ApiResponse
           store: false,
           input: [{ role: 'user', content: [
             { type: 'input_text', text: [
-              'You are recommending entry doors for Home Guard Industries from the menu below. Use only those recipe ids and finish ids.',
-              `The homeowner wants: ${styleName}. Glass preference: ${lightName}.`,
-              'Look at the house photo. Describe the architecture in a few words, the siding or masonry color, and the trim color. Set opening to single, double, or sidelites from the existing front door. Use unknown when the opening is unclear.',
-              'Set photoUsable to false only when the image is not a house entrance.',
-              'Return exactly 3 picks. Prefer recipes whose light tag matches the glass preference, whose moods include the requested style, and whose opening matches the photo. Choose a finish id from that recipe to improve the house: contrast a light wall with a deeper door, or complement brick and dark siding with a lighter door. Stay inside the listed finishes.',
-              'The 3 doors must be visually distinct. A door is the same when the style, opening (single, sidelites, or French double doors), finish color, and glass or grids match. Never repeat a door. Hardware finish and door swing do not make a door different. Prefer 3 different style-and-finish combinations when the menu allows, so the homeowner sees different colors and door styles.',
-              'Each reason is one or two sentences about this specific house. Mention a color or material you can see. Do not invent products, glass, or colors that are not in the chosen recipe.',
-              'Menu:',
-              recipeMenu(),
-              `Known recipe ids: ${RECIPES.map((recipe) => recipe.id).join(', ')}`,
+              'Describe the existing front entrance in this house photo. Do not recommend a product.',
+              'doorStructure is single or double from the main door slabs. sidelites is none, left, right, or both, viewed from outside. A sidelite is a glazed panel in the same door assembly. A nearby house window is not a sidelite, even if it flanks the door.',
+              'transom is true only for a glazed panel directly above the door. shape is rectangular or arched. Use unknown or null when that part is unclear. confidence is 0 to 1 for the whole reading.',
+              'architecture, siding, trim, and existingDoor are short descriptions of what you can see. summary is one sentence. Set photoUsable to false only when the image is not a house entrance.',
+              'Hardware finish and door swing do not make a door different.',
             ].join('\n') },
             { type: 'input_image', image_url: `data:image/webp;base64,${prepared.photo.toString('base64')}`, detail: 'high' },
           ] }],
-          text: { format: { type: 'json_schema', name: 'door_recommendations', strict: true, schema } },
+          text: { format: { type: 'json_schema', name: 'entrance_analysis', strict: true, schema } },
         }),
       })
     } catch (error) {
       console.error('[find-my-door:provider]', { request_id: requestId, timeout: error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError') })
-      respond(response, 200, { photoRead: false, house: reading(null), recommendations: recommendationPayload(mood as StyleMood, light as LightPreference, reading(null)), request_id: requestId })
+      respond(response, 200, { ...analysisResponse(unreadAnalysis(), mood, light), request_id: requestId })
       return
     }
     const result = await upstream.json().catch(() => null) as Record<string, unknown> | null
     if (!upstream.ok || !result) {
       console.error('[find-my-door:provider-status]', { request_id: requestId, status: upstream.status })
-      respond(response, 200, { photoRead: false, house: reading(null), recommendations: recommendationPayload(mood as StyleMood, light as LightPreference, reading(null)), request_id: requestId })
+      respond(response, 200, { ...analysisResponse(unreadAnalysis(), mood, light), request_id: requestId })
       return
     }
     let parsed: Record<string, unknown> | null = null
     try { parsed = objectValue(JSON.parse(outputText(result))) } catch { parsed = null }
-    const house = reading(parsed)
+    const analysis = analysisFromModel(parsed)
     if (parsed?.photoUsable === false) {
       respond(response, 422, { error: 'We couldn’t find a front door in that photo. Try a daylight photo with the whole entry in the frame.', request_id: requestId })
       return
     }
-    const recommendations = recommendationPayload(mood as StyleMood, light as LightPreference, house, modelPicks(parsed?.picks))
-    respond(response, 200, { photoRead: Boolean(parsed), house, recommendations, request_id: requestId })
+    respond(response, 200, { ...analysisResponse(parsed ? analysis : unreadAnalysis(), mood, light), request_id: requestId })
   } catch (error) {
     const status = error instanceof AiInputError ? error.status : 400
     const message = error instanceof AiInputError && status === 413

@@ -113,7 +113,7 @@ export function recommendationSubtitle(finishName: string, glassName: string) {
 /** Title from the finish that will actually be built, not the recipe's default name. */
 export function recommendationTitle(finishName: string, styleName: string, openingLabel: string) {
   const style = styleName.trim().toLowerCase()
-  if (/french/i.test(openingLabel)) return `${finishName} French doors`
+  if (/french/i.test(openingLabel)) return /sidelite/i.test(openingLabel) ? `${finishName} French doors with sidelites` : `${finishName} French doors`
   if (/sidelite/i.test(openingLabel)) return `${finishName} ${style} with sidelites`
   return `${finishName} ${style}`
 }
@@ -170,8 +170,9 @@ export function resolveRecommendation(recipe: Recipe, finishId: string, reason: 
   const overlay = glass && painted.gridPathId === 'sdl' && pattern ? sdlOverlay(previewCode, pattern) : null
   const previewGlass = glass && overlay ? { ...glass, overlaysByDoorStyle: { ...glass.overlaysByDoorStyle, [previewCode]: overlay } } : glass
   const family = sideliteAssetFamilyForSlab({ doorLineId: line.id, grain, doorStyleCode: recipe.styleCode })
-  const wantsSidelites = painted.sidelites === 'both-sides'
-  if (painted.sidelites !== 'none' && painted.sidelites !== 'both-sides') return null
+  const sideliteMode = painted.sidelites === 'both-sides' ? 'both' : painted.sidelites === 'left' ? 'left' : painted.sidelites === 'right' ? 'right' : painted.sidelites === 'none' ? 'none' : null
+  if (!sideliteMode) return null
+  const wantsSidelites = sideliteMode !== 'none'
   const sideliteId = painted.sideliteStyleId as SideliteStyleId
   const sideliteReady = wantsSidelites && family && sideliteStylesForFamily(family).includes(sideliteId) && sideliteId in sideliteCatalogs
   if (wantsSidelites && !sideliteReady) return null
@@ -210,8 +211,8 @@ export function resolveRecommendation(recipe: Recipe, finishId: string, reason: 
     grid,
     hardware,
     doorSwing,
-    sidelites: wantsSidelites ? 'both-sides' : 'none',
-    sidelitePlacement: wantsSidelites ? 'both-sides' : 'none',
+    sidelites: sideliteMode === 'both' ? 'both-sides' : sideliteMode,
+    sidelitePlacement: sideliteMode === 'both' ? 'both-sides' : sideliteMode,
     ...(wantsSidelites ? { sideliteStyle: 'F48SL', sideliteSlab: sideliteId } : {}),
     ...(sideliteGlass ? {
       sideliteGlass: {
@@ -241,7 +242,7 @@ export function resolveRecommendation(recipe: Recipe, finishId: string, reason: 
     applyFinish: true,
     gridMatchesFinish: Boolean(overlay),
     showViewToggle: false,
-    sidelites: wantsSidelites ? 'both-sides' : 'none',
+    sidelites: sideliteMode === 'both' ? 'both-sides' : sideliteMode,
     sideliteAssetSrc: sideliteAsset,
     sideliteMaskSrc: sideliteMask,
     sideliteGlassSrc,
@@ -256,7 +257,12 @@ export function resolveRecommendation(recipe: Recipe, finishId: string, reason: 
   const styleName = doorStyleDisplayName(style)
   const glassName = glass?.name ?? 'No glass'
   const hardwareName = hardwareDisplayName(hardware)
-  const openingLabel = configurationType === 'french' ? 'French double doors' : wantsSidelites ? 'Single door with sidelites' : 'Single door'
+  const openingLabel = configurationType === 'french'
+    ? (wantsSidelites ? 'French double doors with sidelites' : 'French double doors')
+    : sideliteMode === 'left' ? 'Single door with a left sidelite'
+    : sideliteMode === 'right' ? 'Single door with a right sidelite'
+    : sideliteMode === 'both' ? 'Single door with sidelites'
+    : 'Single door'
   const summary = [finish.name, styleName, glassName !== 'No glass' ? glassName : '', openingLabel].filter(Boolean).join(' · ')
   return {
     id: recipe.id,

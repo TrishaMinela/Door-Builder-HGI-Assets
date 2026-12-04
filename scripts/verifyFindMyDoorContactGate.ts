@@ -134,7 +134,7 @@ try {
   await page.route('**/api/**', (route) => route.fulfill({ status: 404, json: { error: 'blocked' } }))
   await page.route('**/api/recommend-door', (route) => {
     recommendations += 1
-    return route.fulfill({ json: { photoRead: true, house: { architecture: 'Colonial', siding: 'white clapboard', trim: 'white', opening: 'single' }, recommendations: [] } })
+    return route.fulfill({ json: { photoRead: true, analysis: { photoUsable: true, confidence: 0.96, doorStructure: 'single', sidelites: 'none', transom: false, shape: 'rectangular', architecture: 'Colonial', siding: 'white clapboard', trim: 'white', existingDoor: 'one door', summary: 'Single door.' } } })
   })
   await page.route('**/api/submit-door-builder', (route) => { leads += 1; return route.fulfill({ status: 500, json: { error: 'Lead must not be sent' } }) })
   await page.route('**/api/dealer-session', async (route) => {

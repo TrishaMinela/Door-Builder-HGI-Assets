@@ -1,3 +1,4 @@
+import { configurationMatchesStructure, type KnownStructure } from './entranceStructure.js'
 import { RECIPES, recipeById, type Recipe } from './recipes.js'
 import { chooseFinish, finishContrast } from './selectRecipes.js'
 import { consistentReason, recommendationSubtitle, resolveRecommendation, type ResolvedRecommendation } from './resolveRecommendation.js'
@@ -73,6 +74,8 @@ export function assembleRecommendations(input: {
   light: LightPreference
   house: HouseReading
   picks?: readonly RawDoorPick[]
+  /** When set, only doors that fit this entrance are eligible. Fewer than three is allowed. */
+  structure?: KnownStructure
 }) {
   const { mood, light, house } = input
   const cache = new Map<string, ResolvedRecommendation | null>()
@@ -116,19 +119,22 @@ export function assembleRecommendations(input: {
   for (const recipe of RECIPES) {
     for (const finishId of recipe.allowedFinishIds) {
       const candidate = candidateFor(recipe, finishId, '')
-      if (candidate) catalog.push(candidate)
+      if (!candidate) continue
+      if (input.structure && !configurationMatchesStructure(candidate.resolved.configuration, input.structure)) continue
+      catalog.push(candidate)
     }
   }
+  if (input.structure && catalog.length === 0) return []
   const inLight = catalog.filter((item) => item.recipe.light === light)
-  const pool = new Set(inLight.map((item) => visualDoorKey(item.resolved))).size >= RECOMMENDATION_COUNT ? inLight : catalog
-  const lightCanFill = pool === inLight
+  const pool = input.structure ? catalog : new Set(inLight.map((item) => visualDoorKey(item.resolved))).size >= RECOMMENDATION_COUNT ? inLight : catalog
+  const lightCanFill = !input.structure && pool === inLight
 
   const primary: Candidate[] = []
   for (const pick of (input.picks ?? []).slice(0, 8)) {
     const recipe = recipeById(clean(pick?.id || pick?.recipeId, 80))
     if (!recipe || (lightCanFill && recipe.light !== light)) continue
     const candidate = clampPick(recipe, clean(pick?.finishId, 80), clean(pick?.reason, 280))
-    if (candidate) primary.push(candidate)
+    if (candidate && (!input.structure || configurationMatchesStructure(candidate.resolved.configuration, input.structure))) primary.push(candidate)
   }
 
   const ranked = [...pool].sort(compareScore)
@@ -136,25 +142,36 @@ export function assembleRecommendations(input: {
   const visuals = new Set<string>()
   const cards = new Set<string>()
   const pairs = new Set<string>()
-  const take = (candidates: readonly Candidate[], allowRepeatedPair: boolean) => {
+  const styles = new Set<string>()
+  const take = (candidates: readonly Candidate[], allowRepeatedPair: boolean, allowRepeatedStyle: boolean) => {
     for (const candidate of candidates) {
       if (picked.length >= RECOMMENDATION_COUNT) return
       const visual = visualDoorKey(candidate.resolved)
       const card = cardTitleSubtitleKey(candidate.resolved)
       const pair = styleFinishPairKey(candidate.resolved)
+      const styleId = candidate.resolved.configuration.style.id
       if (visuals.has(visual) || cards.has(card)) continue
       if (!allowRepeatedPair && pairs.has(pair)) continue
+      if (!allowRepeatedStyle && styles.has(styleId)) continue
       visuals.add(visual)
       cards.add(card)
       pairs.add(pair)
+      styles.add(styleId)
       picked.push(candidate)
     }
   }
   // Keep photo-based picks that are already distinct, then fill from the highest-scoring catalog doors.
-  // A repeated style-and-finish pair is used only when the catalog cannot supply three different pairs.
-  take(primary, false)
-  take(ranked, false)
-  take(primary, true)
-  take(ranked, true)
-  return picked.map((item) => item.resolved)
+  // A repeated style is used only when the compatible catalog cannot supply three different door styles.
+  // A repeated style-and-finish pair is used only when even that cannot fill the list.
+  if (input.structure) {
+    take(primary, false, false)
+    take(ranked, false, false)
+  }
+  take(primary, false, true)
+  take(ranked, false, true)
+  take(primary, true, true)
+  take(ranked, true, true)
+  return picked
+    .map((item) => item.resolved)
+    .filter((item) => !input.structure || configurationMatchesStructure(item.configuration, input.structure))
 }

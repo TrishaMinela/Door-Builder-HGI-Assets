@@ -11,6 +11,8 @@ type Props = {
   photoUrl: string
   resolved: ResolvedRecommendation
   showHouse: boolean
+  /** Pass null while Find My Door is still reading the photo. Omit it only for the old detect-on-mount path. */
+  entranceDetection?: EntranceDetection | null
   onProgress?: (status: 'idle' | 'working' | 'ready' | 'error') => void
 }
 
@@ -54,7 +56,7 @@ function waitForDoorSource(doorKey: string, sourceDoorRef: { current: string }, 
   })
 }
 
-export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRender({ photoUrl, resolved, showHouse, onProgress }, ref) {
+export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRender({ photoUrl, resolved, showHouse, entranceDetection, onProgress }, ref) {
   const [doorSource, setDoorSource] = useState<DoorSourceState>(emptySource)
   const [live, setLive] = useState<{ key: string; status: 'idle' | 'working' | 'ready' | 'error'; message: string }>({ key: '', status: 'idle', message: '' })
   const [photoRatio, setPhotoRatio] = useState('3 / 2')
@@ -77,11 +79,15 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
   const message = !cached && live.key === key ? live.message : ''
 
   useEffect(() => {
+    if (entranceDetection !== undefined) {
+      detection.current = entranceDetection
+      return
+    }
     const controller = new AbortController()
     detection.current = null
     void detectEntranceStructure(photoUrl, controller.signal).then((found) => { detection.current = found }).catch(() => undefined)
     return () => controller.abort()
-  }, [photoUrl])
+  }, [photoUrl, entranceDetection])
 
   useEffect(() => {
     const image = new Image()
@@ -133,7 +139,7 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
           jambFinish: finish,
           glassFrameFinish,
           entranceDetection,
-          fitStrategy: 'use-selected-product',
+          fitStrategy: 'preserve-opening',
           signal: controller.signal,
         })
         if (houseImageGeneration() !== started) return

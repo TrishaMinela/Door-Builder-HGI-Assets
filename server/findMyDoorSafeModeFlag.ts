@@ -1,0 +1,34 @@
+/**
+ * Server-only opt-in for Find My Door testing.
+ * A request cannot turn this on: the check reads the process environment only.
+ * Production ignores the flag even if the variable is copied onto that environment.
+ */
+export function findMyDoorSafeModeEnabled(env: { VERCEL_ENV?: string; FIND_MY_DOOR_SAFE_MODE?: string } = process.env) {
+  if (env.VERCEL_ENV === 'production') return false
+  return env.FIND_MY_DOOR_SAFE_MODE === '1'
+}
+
+export const SAFE_MODE_BLOCKED_DESTINATIONS = {
+  supabase: 'blocked',
+  zapier: 'blocked',
+  personify: 'blocked',
+  dealerWebhook: 'blocked',
+  crm: 'blocked',
+} as const
+
+export function safeEntranceDetection() {
+  return {
+    safeMode: true as const,
+    workflow_completion_token: 'safe-mode',
+    detection: {
+      doorStructure: 'single' as const,
+      sidelites: 'none' as const,
+      transom: false,
+      widthClass: 'standard' as const,
+      approximateWidthRatio: 0.36,
+      structurallyWide: false,
+      confidence: 0.96,
+      summary: 'Single door centered on a colonial entry, with no sidelites or transom.',
+    },
+  }
+}

@@ -5,7 +5,7 @@ export type DetectedDoorStructure = 'single' | 'double' | 'unknown'
 export type DetectedSidelites = 'none' | 'left' | 'right' | 'both' | 'unknown'
 export type EntranceWidthClass = 'narrow' | 'standard' | 'wide' | 'unknown'
 export type ExistingEntranceStructure = 'single' | 'single-left-sidelite' | 'single-right-sidelite' | 'single-both-sidelites' | 'single-both-sidelites-transom' | 'double' | 'double-sidelites' | 'double-transom' | 'double-sidelites-transom' | 'unknown'
-export type EntranceFitStrategy = 'use-selected-product' | 'preserve-sidelites' | 'preserve-sidelites-and-transom' | 'single-with-matching-sidelites' | 'matching-double-doors' | 'convert-opening-to-double' | 'rebuild-opening'
+export type EntranceFitStrategy = 'use-selected-product' | 'preserve-sidelites' | 'preserve-sidelites-and-transom' | 'single-with-matching-sidelites' | 'matching-double-doors' | 'convert-opening-to-double' | 'rebuild-opening' | 'preserve-opening'
 export type CompatibilityStatus = 'good-fit' | 'caution' | 'not-recommended' | 'unsupported'
 export type VisualizerOpeningFamily = 'A' | 'B' | 'C' | 'D' | 'E'
 

@@ -37,7 +37,7 @@ export { AI_MAX_REQUEST_BYTES } from '../src/features/home-visualizer/aiImagePre
 export const AI_MAX_REFERENCE_EDGE = 1536
 export const AI_MAX_PRODUCT_REFERENCE_BYTES = 5 * 1024 * 1024
 
-const fitStrategies = new Set<EntranceFitStrategy>(['use-selected-product', 'preserve-sidelites', 'preserve-sidelites-and-transom', 'single-with-matching-sidelites', 'matching-double-doors', 'convert-opening-to-double', 'rebuild-opening'])
+const fitStrategies = new Set<EntranceFitStrategy>(['use-selected-product', 'preserve-sidelites', 'preserve-sidelites-and-transom', 'single-with-matching-sidelites', 'matching-double-doors', 'convert-opening-to-double', 'rebuild-opening', 'preserve-opening'])
 
 export function entranceFitContext(detectionValue: unknown, strategyValue: unknown) {
   const strategy: EntranceFitStrategy = typeof strategyValue === 'string' && fitStrategies.has(strategyValue as EntranceFitStrategy) ? strategyValue as EntranceFitStrategy : 'use-selected-product'
@@ -308,6 +308,7 @@ export function aiEntranceFitInstructionBlock(context?: ReturnType<typeof entran
     'matching-double-doors': 'Create two normally proportioned matching door leaves using the selected configured product design. Preserve any detected transom or surrounding sidelites indicated by the existing entrance structure.',
     'convert-opening-to-double': 'Convert the opening to two normally proportioned matching door leaves using the selected configured product design. Expand only the minimum surrounding architecture required.',
     'rebuild-opening': 'Keep the selected configured product structure exact and rebuild the minimum surrounding opening architecture needed for a natural fit.',
+    'preserve-opening': 'The selected door already matches this opening. Keep the photographed door count, sidelite count, and sidelite side. Do not widen a single opening into French doors or any other double-door opening. Do not add, remove, or move a sidelite. Preserve an existing transom, porch, walls, columns, and nearby windows. A nearby window is not a sidelite. Replace only the existing door with the selected product at normal proportions.',
   }
   return ['ENTRANCE FIT STRATEGY — AUTHORITATIVE FOR ARCHITECTURAL FIT', `Detected existing entrance: ${detected}`, `Selected strategy: ${context.strategy}`, `- ${rules[context.strategy]}`, '- Product configuration remains authoritative for each slab’s style, panels, glass, grids, finish, material and hardware details. Fit strategy controls the architectural arrangement: effective slab count, retained existing sidelites/transom, and reconstruction of unused opening space.', '- If a configured door_structure or sidelite_structure statement conflicts with this explicitly selected fit strategy, the FIT STRATEGY wins for structure only. Never use that exception to redesign the product details.', '- Do not silently choose a different fit strategy. Do not stretch door slabs to consume leftover opening width.'].join('\n')
 }
