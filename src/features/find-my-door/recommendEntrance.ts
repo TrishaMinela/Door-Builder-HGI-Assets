@@ -230,7 +230,13 @@ function consider(
   const glassIds = needsGlass ? orderedGlass(code, light, mood) : ['']
   if (needsGlass && glassIds.length === 0) return
   const slab = SIDELITE_FOR_DOOR[code]
-  const sideliteMode = structure.sidelites === 'both' ? 'both-sides' : structure.sidelites === 'none' ? 'none' : structure.sidelites
+  const sideliteMode = structure.sidelites === 'both'
+    ? 'both-sides'
+    : structure.sidelites === 'none'
+      ? 'none'
+      : structure.doorStructure === 'double'
+        ? (structure.sidelites === 'left' ? 'hinge-side' : 'lock-side')
+        : structure.sidelites
   for (const lineId of [...LINES].sort((a, b) => lineWeight(mood, b) - lineWeight(mood, a))) {
     if (!style.variants.some((variant) => (lineId === 'signature-series' ? variant.lineId.startsWith('signature-') : variant.lineId === lineId) && variant.code === code)) continue
     for (const grain of grainsFor(code, lineId, style.id)) {

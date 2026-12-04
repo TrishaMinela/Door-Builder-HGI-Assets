@@ -6,6 +6,7 @@ import { recommendEntrances, type RankedRecommendation } from '../src/features/f
 import type { HouseReading, LightPreference, StyleMood } from '../src/features/find-my-door/types.ts'
 import { LIGHT_CHOICES, STYLE_CHOICES } from '../src/features/find-my-door/types.ts'
 import { sidelitePlacement } from '../src/data/sideliteConfigurations.ts'
+import { DOOR_BUILDER_DRAFT_VERSION, isDoorBuilderDraftVisualizerReady, sanitizeDoorBuilderDraft } from '../src/utils/doorBuilderDraft.ts'
 
 const moods = STYLE_CHOICES.map((choice) => choice.id)
 const lights = LIGHT_CHOICES.map((choice) => choice.id)
@@ -65,6 +66,12 @@ for (const mood of moods) {
       for (const door of doors) {
         checked += 1
         assert.equal(configurationMatchesStructure(door.configuration, entrance.structure), true, door.id)
+        const loaded = sanitizeDoorBuilderDraft({ version: DOOR_BUILDER_DRAFT_VERSION, configuration: door.draft })
+        assert.ok(loaded && isDoorBuilderDraftVisualizerReady(loaded, true), door.id)
+        for (const field of ['selectedDoorConfigurationType', 'styleId', 'doorLineId', 'grainId', 'sidelites', 'sideliteStyleId', 'sideliteGlassId', 'selectedFinishType', 'selectedPaint', 'selectedStain', 'jambFinishColor', 'glassId', 'gridPattern', 'hardwareId', 'doubleDoorLockPrep', 'doorSwingId', 'glassFrameFinishId'] as const) {
+          assert.equal(loaded[field], door.draft[field], `${door.id} ${field}`)
+        }
+        assert.equal(sidelitePlacement(loaded.sidelites, loaded.doorSwingId, loaded.selectedDoorConfigurationType), entrance.structure.sidelites, `${door.id} loaded side`)
         assert.ok(codeOf(door), door.id)
         assert.equal(door.configuration.jambFinishColor, door.finish.name, door.id)
         if (door.configuration.glass) assert.equal(door.configuration.glassFrameFinishColor, door.finish.name, door.id)

@@ -5,6 +5,7 @@ import { isCustomerSelectableGlass, isHiddenDecorativeGlass } from '../../data/c
 import { isGlassFamilyCompatible } from '../../data/glassFamilyCompatibility.js'
 import { doorStyleDisplayName } from '../../data/productDisplayNames.js'
 import { doorSwingDisplayName } from '../../data/doorHanding.js'
+import { sidelitePlacement } from '../../data/sideliteConfigurations.js'
 import { cr14slGlassOptions } from '../../data/cr14slGlass.js'
 import { f48slGlassOptions, f48slGridAsset } from '../../data/f48slGlass.js'
 import { fslGlassOptions } from '../../data/fslGlass.js'
@@ -184,7 +185,8 @@ export function resolveRecommendation(recipe: Recipe, finishId: string, reason: 
   const overlay = glass && painted.gridPathId === 'sdl' && pattern ? sdlOverlay(previewCode, pattern) : null
   const previewGlass = glass && overlay ? { ...glass, overlaysByDoorStyle: { ...glass.overlaysByDoorStyle, [previewCode]: overlay } } : glass
   const family = sideliteAssetFamilyForSlab({ doorLineId: line.id, grain, doorStyleCode: recipe.styleCode })
-  const sideliteMode = painted.sidelites === 'both-sides' ? 'both' : painted.sidelites === 'left' ? 'left' : painted.sidelites === 'right' ? 'right' : painted.sidelites === 'none' ? 'none' : null
+  const physicalSide = sidelitePlacement(painted.sidelites, swing.id, configurationType === 'french' ? 'french' : 'single')
+  const sideliteMode = physicalSide === 'both' ? 'both' : physicalSide === 'left' ? 'left' : physicalSide === 'right' ? 'right' : physicalSide === 'none' ? 'none' : null
   if (!sideliteMode) return null
   const wantsSidelites = sideliteMode !== 'none'
   const sideliteId = painted.sideliteStyleId as SideliteStyleId
