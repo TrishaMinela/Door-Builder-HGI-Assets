@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { assembleRecommendations } from '../src/features/find-my-door/assembleRecommendations.ts'
 import { EntranceAnalysisSession, nextLeadSubmission, photoCacheKey } from '../src/features/find-my-door/entranceSession.ts'
 import { analysisFromConfirmation, configurationMatchesStructure, decideStructure, type EntranceAnalysis, type KnownStructure } from '../src/features/find-my-door/entranceStructure.ts'
-import { recipeById, RECIPES } from '../src/features/find-my-door/recipes.ts'
+import { RECIPES } from '../src/features/find-my-door/recipes.ts'
 import { resolveRecommendation } from '../src/features/find-my-door/resolveRecommendation.ts'
 import { aiEntranceFitInstructionBlock, entranceFitContext } from '../server/aiDoorVisualization.ts'
 import { allowFindMyDoorAnalysis, resetFindMyDoorAnalysisLimit } from '../server/findMyDoorAnalysisLimit.ts'
@@ -21,10 +21,6 @@ function shown(analysis: EntranceAnalysis | null, mood: 'timeless' | 'bold' | 'm
   const decision = decideStructure(analysis)
   if (decision.status !== 'ready') return { decision, doors: [] }
   return { decision, doors: assembleRecommendations({ mood, light, house: decision.house, structure: decision.structure }) }
-}
-
-function recipeLight(door: ReturnType<typeof assembleRecommendations>[number]) {
-  return recipeById(door.id)?.light
 }
 
 function sides(doors: ReturnType<typeof assembleRecommendations>) {
@@ -68,7 +64,7 @@ assert.ok(doubleTransom.doors.length > 0)
 assert.equal(doubleTransom.doors.every((door) => door.configuration.doorConfigurationType === 'french'), true)
 const varied = shown(base({}), 'timeless', 'lots')
 assert.equal(new Set(varied.doors.map((door) => door.configuration.style.id)).size, varied.doors.length)
-assert.equal(varied.doors[0] && recipeLight(varied.doors[0]), 'lots')
+assert.equal(varied.doors[0]?.configuration.style.code, 'F48', 'timeless has no full lite, so the closest glass in that aesthetic is the 3/4 lite')
 
 const windows = shown(base({ sidelites: 'none', summary: 'Single door. The tall windows beside it are house windows.' }), 'rustic', 'some')
 assert.equal(windows.doors.every((door) => sidelitePlacement(door.configuration.sidelites, door.configuration.doorSwing.id, 'single') === 'none'), true)

@@ -5,7 +5,11 @@ import { isCustomerSelectableGlass, isHiddenDecorativeGlass } from '../../data/c
 import { isGlassFamilyCompatible } from '../../data/glassFamilyCompatibility.js'
 import { doorStyleDisplayName } from '../../data/productDisplayNames.js'
 import { doorSwingDisplayName } from '../../data/doorHanding.js'
+import { cr14slGlassOptions } from '../../data/cr14slGlass.js'
 import { f48slGlassOptions, f48slGridAsset } from '../../data/f48slGlass.js'
+import { fslGlassOptions } from '../../data/fslGlass.js'
+import { s2slGlassOptions } from '../../data/s2slGlass.js'
+import { sslGlassOptions } from '../../data/sslGlass.js'
 import { sideliteAssetFamilyForSlab, sideliteGlassMask, sideliteSlabAsset, sideliteStylesForFamily, type SideliteStyleId } from '../../data/sideliteAssets.js'
 import type { DoorPreviewProps } from '../../components/DoorPreview.js'
 import type { DoorBuilderDraftConfiguration } from '../../utils/doorBuilderDraft.js'
@@ -30,7 +34,13 @@ const GRID_PATTERN_CODE: Partial<Record<GridPattern, string>> = {
   '4 Lite': '4L', '6 Lite': '6L', '8 Lite': '8L', '12 Lite': '12L', '15 Lite': '15L',
 }
 
-const sideliteCatalogs = { f48sl: f48slGlassOptions }
+const sideliteCatalogs: Record<SideliteStyleId, { id: string; name: string; asset?: string; category?: string }[]> = {
+  fsl: fslGlassOptions,
+  f48sl: f48slGlassOptions,
+  ssl: sslGlassOptions,
+  s2sl: s2slGlassOptions,
+  cr14sl: cr14slGlassOptions,
+}
 
 export type ResolvedRecommendation = {
   id: string
@@ -47,6 +57,10 @@ export type ResolvedRecommendation = {
   configuration: DoorConfiguration
   preview: DoorPreviewProps
   finish: Finish
+  /** Internal rank label. The page does not show it. */
+  matchRole?: 'best' | 'alternative' | 'complementary'
+  /** True only when this card repeats a main door style because no other style fit. */
+  finishOnlyFallback?: boolean
 }
 
 function styleFor(code: string, doorLineId: string) {
@@ -176,7 +190,7 @@ export function resolveRecommendation(recipe: Recipe, finishId: string, reason: 
   const sideliteId = painted.sideliteStyleId as SideliteStyleId
   const sideliteReady = wantsSidelites && family && sideliteStylesForFamily(family).includes(sideliteId) && sideliteId in sideliteCatalogs
   if (wantsSidelites && !sideliteReady) return null
-  const sideliteGlass = sideliteReady && sideliteId === 'f48sl' ? sideliteCatalogs.f48sl.find((item) => item.id === painted.sideliteGlassId) : undefined
+  const sideliteGlass = sideliteReady ? sideliteCatalogs[sideliteId].find((item) => item.id === painted.sideliteGlassId) : undefined
   if (wantsSidelites && (!sideliteGlass || !isCustomerSelectableGlass(sideliteGlass))) return null
   const sideliteAsset = sideliteReady ? sideliteSlabAsset(family, sideliteId) : undefined
   const sideliteMask = sideliteReady ? sideliteGlassMask(family, sideliteId) : undefined
@@ -213,7 +227,7 @@ export function resolveRecommendation(recipe: Recipe, finishId: string, reason: 
     doorSwing,
     sidelites: sideliteMode === 'both' ? 'both-sides' : sideliteMode,
     sidelitePlacement: sideliteMode === 'both' ? 'both-sides' : sideliteMode,
-    ...(wantsSidelites ? { sideliteStyle: 'F48SL', sideliteSlab: sideliteId } : {}),
+    ...(wantsSidelites ? { sideliteStyle: sideliteId.toUpperCase(), sideliteSlab: sideliteId } : {}),
     ...(sideliteGlass ? {
       sideliteGlass: {
         glass: sideliteGlass.name,

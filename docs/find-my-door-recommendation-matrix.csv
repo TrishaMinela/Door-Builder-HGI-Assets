@@ -1,0 +1,865 @@
+aesthetic,glass,entrance,sidelites,transom,role,door_code,line,grain,finish,glass_id,grid,sidelite,sidelite_glass,sidelite_grid,hardware,jamb_finish,frame_finish,finish_only_fallback
+timeless,lots,single,none,false,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,none,false,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,none,false,complementary,S2,Smooth Steel,,paint-black,clear,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,none,true,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,none,true,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,none,true,complementary,S2,Smooth Steel,,paint-black,clear,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,left,false,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,f48sl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,left,false,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,ssl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,left,false,complementary,S2,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,left,true,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,f48sl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,left,true,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,ssl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,left,true,complementary,S2,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,right,false,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,f48sl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,right,false,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,ssl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,right,false,complementary,S2,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,right,true,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,f48sl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,right,true,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,ssl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,right,true,complementary,S2,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,both,false,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,f48sl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,both,false,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,ssl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,both,false,complementary,S2,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,both,true,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,f48sl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,both,true,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,ssl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,single,both,true,complementary,S2,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,none,false,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,none,false,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,none,false,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,none,true,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,none,true,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,none,true,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,left,false,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,left,false,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,left,false,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,left,true,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,left,true,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,left,true,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,right,false,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,right,false,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,right,false,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,right,true,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,right,true,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,right,true,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,both,false,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,both,false,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,both,false,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,both,true,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,both,true,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,lots,double,both,true,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,none,false,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,none,false,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,none,false,complementary,S2,Smooth Steel,,paint-black,clear,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,none,true,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,none,true,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,none,true,complementary,S2,Smooth Steel,,paint-black,clear,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,left,false,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,f48sl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,left,false,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,ssl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,left,false,complementary,S2,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,left,true,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,f48sl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,left,true,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,ssl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,left,true,complementary,S2,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,right,false,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,f48sl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,right,false,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,ssl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,right,false,complementary,S2,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,right,true,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,f48sl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,right,true,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,ssl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,right,true,complementary,S2,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,both,false,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,f48sl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,both,false,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,ssl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,both,false,complementary,S2,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,both,true,best,F48,Smooth Steel,,paint-black,f48-clear-grids,6 Lite,f48sl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,both,true,alternative,S,Smooth Steel,,paint-black,s-clear-grids,6 Lite,ssl,Clear Glass with Grids,6 Lite,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,single,both,true,complementary,S2,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,none,false,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,none,false,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,none,false,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,none,true,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,none,true,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,none,true,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,left,false,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,left,false,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,left,false,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,left,true,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,left,true,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,left,true,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,right,false,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,right,false,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,right,false,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,right,true,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,right,true,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,right,true,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,both,false,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,both,false,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,both,false,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,both,true,best,F48,Smooth Steel,,paint-black,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,both,true,alternative,S,Smooth Steel,,paint-black,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,some,double,both,true,complementary,S2,Textured Fiberglass,Oak,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,none,false,best,S1,Smooth Steel,,paint-black,none,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,none,false,alternative,E1,Smooth Steel,,paint-black,none,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,none,false,complementary,N1,Smooth Steel,,paint-black,none,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,none,true,best,S1,Smooth Steel,,paint-black,none,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,none,true,alternative,E1,Smooth Steel,,paint-black,none,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,none,true,complementary,N1,Smooth Steel,,paint-black,none,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,left,false,best,S1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,left,false,alternative,E1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,left,false,complementary,N1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,left,true,best,S1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,left,true,alternative,E1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,left,true,complementary,N1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,right,false,best,S1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,right,false,alternative,E1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,right,false,complementary,N1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,right,true,best,S1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,right,true,alternative,E1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,right,true,complementary,N1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,both,false,best,S1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,both,false,alternative,E1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,both,false,complementary,N1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,both,true,best,S1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,both,true,alternative,E1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,single,both,true,complementary,N1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,none,false,best,S1,Textured Fiberglass,Oak,paint-black,none,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,none,false,alternative,N1,Textured Fiberglass,Oak,paint-black,none,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,none,false,complementary,E1,Paintable and Stainable Steel,Oak,paint-black,none,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,none,true,best,S1,Textured Fiberglass,Oak,paint-black,none,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,none,true,alternative,N1,Textured Fiberglass,Oak,paint-black,none,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,none,true,complementary,E1,Paintable and Stainable Steel,Oak,paint-black,none,none,none,none,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,left,false,best,S1,Textured Fiberglass,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,left,false,alternative,N1,Textured Fiberglass,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,left,false,complementary,E1,Paintable and Stainable Steel,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,left,true,best,S1,Textured Fiberglass,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,left,true,alternative,N1,Textured Fiberglass,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,left,true,complementary,E1,Paintable and Stainable Steel,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,right,false,best,S1,Textured Fiberglass,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,right,false,alternative,N1,Textured Fiberglass,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,right,false,complementary,E1,Paintable and Stainable Steel,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,right,true,best,S1,Textured Fiberglass,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,right,true,alternative,N1,Textured Fiberglass,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,right,true,complementary,E1,Paintable and Stainable Steel,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,both,false,best,S1,Textured Fiberglass,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,both,false,alternative,N1,Textured Fiberglass,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,both,false,complementary,E1,Paintable and Stainable Steel,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,both,true,best,S1,Textured Fiberglass,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,both,true,alternative,N1,Textured Fiberglass,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+timeless,privacy,double,both,true,complementary,E1,Paintable and Stainable Steel,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Adirondack - Dark Bronze,Black,Black,false
+warm,lots,single,none,false,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,none,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,none,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,none,true,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,none,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,none,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,left,false,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,left,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,left,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,left,true,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,left,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,left,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,right,false,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,right,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,right,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,right,true,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,right,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,right,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,both,false,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,both,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,both,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,both,true,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,both,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,single,both,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,none,false,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,none,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,none,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,none,true,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,none,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,none,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,left,false,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,left,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,left,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,left,true,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,left,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,left,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,right,false,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,right,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,right,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,right,true,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,right,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,right,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,both,false,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,both,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,both,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,both,true,best,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,both,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,lots,double,both,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,none,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,none,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,none,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,none,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,none,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,none,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,left,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,left,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,left,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,left,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,left,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,left,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,right,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,right,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,right,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,right,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,right,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,right,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,both,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,both,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,both,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,both,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,both,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,single,both,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,none,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,none,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,none,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,none,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,none,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,none,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,left,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,left,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,left,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,left,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,left,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,left,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,right,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,right,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,right,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,right,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,right,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,right,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,both,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,both,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,both,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,both,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,both,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,some,double,both,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,none,false,best,2PPLSS,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,none,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,none,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,rain,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,none,false,complementary,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,none,true,best,2PPLSS,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,none,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,none,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,rain,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,none,true,complementary,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,left,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,rain,none,cr14sl,Rain,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,left,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,f48sl,Chinchilla,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,left,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,ssl,Chinchilla,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,left,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,rain,none,cr14sl,Rain,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,left,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,f48sl,Chinchilla,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,left,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,ssl,Chinchilla,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,right,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,rain,none,cr14sl,Rain,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,right,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,f48sl,Chinchilla,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,right,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,ssl,Chinchilla,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,right,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,rain,none,cr14sl,Rain,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,right,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,f48sl,Chinchilla,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,right,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,ssl,Chinchilla,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,both,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,rain,none,cr14sl,Rain,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,both,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,f48sl,Chinchilla,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,both,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,ssl,Chinchilla,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,both,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,rain,none,cr14sl,Rain,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,both,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,f48sl,Chinchilla,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,single,both,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,chinchilla,none,ssl,Chinchilla,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,none,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,none,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,none,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,none,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,none,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,none,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,none,none,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,left,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,left,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,left,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,left,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,left,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,left,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,right,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,right,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,right,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,right,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,right,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,right,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,both,false,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,both,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,both,false,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,both,true,best,CR14,Signature Series Fiberglass Grained,Fir,stain-black-cherry,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,both,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+warm,privacy,double,both,true,complementary,S,Signature Series Fiberglass Grained,Cherry,stain-black-cherry,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Baldwin Napa - Venetian Bronze,Black Cherry,Black Cherry,false
+bold,lots,single,none,false,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,none,false,alternative,F848,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,none,false,complementary,3STEP,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,none,true,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,none,true,alternative,F848,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,none,true,complementary,3STEP,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,left,false,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,left,false,alternative,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,left,false,complementary,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,left,true,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,left,true,alternative,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,left,true,complementary,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,right,false,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,right,false,alternative,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,right,false,complementary,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,right,true,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,right,true,alternative,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,right,true,complementary,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,both,false,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,both,false,alternative,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,both,false,complementary,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,both,true,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,both,true,alternative,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,single,both,true,complementary,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,none,false,best,F,Smooth Steel,,paint-black,f-clear-grids,8 Lite,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,none,false,alternative,F848,Smooth Steel,,paint-black,cadence,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,none,false,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,none,true,best,F,Smooth Steel,,paint-black,f-clear-grids,8 Lite,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,none,true,alternative,F848,Smooth Steel,,paint-black,cadence,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,none,true,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,left,false,best,F,Smooth Steel,,paint-black,f-clear-grids,8 Lite,fsl,Clear Glass with Grids,8 Lite,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,left,false,alternative,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,left,false,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,left,true,best,F,Smooth Steel,,paint-black,f-clear-grids,8 Lite,fsl,Clear Glass with Grids,8 Lite,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,left,true,alternative,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,left,true,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,right,false,best,F,Smooth Steel,,paint-black,f-clear-grids,8 Lite,fsl,Clear Glass with Grids,8 Lite,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,right,false,alternative,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,right,false,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,right,true,best,F,Smooth Steel,,paint-black,f-clear-grids,8 Lite,fsl,Clear Glass with Grids,8 Lite,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,right,true,alternative,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,right,true,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,both,false,best,F,Smooth Steel,,paint-black,f-clear-grids,8 Lite,fsl,Clear Glass with Grids,8 Lite,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,both,false,alternative,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,both,false,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,both,true,best,F,Smooth Steel,,paint-black,f-clear-grids,8 Lite,fsl,Clear Glass with Grids,8 Lite,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,both,true,alternative,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,lots,double,both,true,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,none,false,best,3STEP,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,none,false,alternative,F4,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,none,false,complementary,F848,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,none,true,best,3STEP,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,none,true,alternative,F4,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,none,true,complementary,F848,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,left,false,best,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,left,false,alternative,F4,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,left,false,complementary,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,left,true,best,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,left,true,alternative,F4,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,left,true,complementary,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,right,false,best,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,right,false,alternative,F4,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,right,false,complementary,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,right,true,best,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,right,true,alternative,F4,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,right,true,complementary,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,both,false,best,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,both,false,alternative,F4,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,both,false,complementary,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,both,true,best,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,both,true,alternative,F4,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,single,both,true,complementary,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,none,false,best,3STEP,Smooth Steel,,paint-black,cubed,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,none,false,alternative,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,none,false,complementary,F848,Smooth Steel,,paint-black,cadence,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,none,true,best,3STEP,Smooth Steel,,paint-black,cubed,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,none,true,alternative,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,none,true,complementary,F848,Smooth Steel,,paint-black,cadence,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,left,false,best,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,left,false,alternative,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,left,false,complementary,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,left,true,best,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,left,true,alternative,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,left,true,complementary,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,right,false,best,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,right,false,alternative,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,right,false,complementary,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,right,true,best,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,right,true,alternative,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,right,true,complementary,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,both,false,best,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,both,false,alternative,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,both,false,complementary,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,both,true,best,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,both,true,alternative,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,some,double,both,true,complementary,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,none,false,best,F1,Smooth Steel,,paint-black,none,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,none,false,alternative,3STEP,Smooth Steel,,paint-black,chinchilla,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,none,false,complementary,F4,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,none,true,best,F1,Smooth Steel,,paint-black,none,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,none,true,alternative,3STEP,Smooth Steel,,paint-black,chinchilla,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,none,true,complementary,F4,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,left,false,best,F1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,left,false,alternative,3STEP,Smooth Steel,,paint-black,chinchilla,none,f48sl,Chinchilla,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,left,false,complementary,F4,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,left,true,best,F1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,left,true,alternative,3STEP,Smooth Steel,,paint-black,chinchilla,none,f48sl,Chinchilla,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,left,true,complementary,F4,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,right,false,best,F1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,right,false,alternative,3STEP,Smooth Steel,,paint-black,chinchilla,none,f48sl,Chinchilla,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,right,false,complementary,F4,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,right,true,best,F1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,right,true,alternative,3STEP,Smooth Steel,,paint-black,chinchilla,none,f48sl,Chinchilla,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,right,true,complementary,F4,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,both,false,best,F1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,both,false,alternative,3STEP,Smooth Steel,,paint-black,chinchilla,none,f48sl,Chinchilla,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,both,false,complementary,F4,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,both,true,best,F1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,both,true,alternative,3STEP,Smooth Steel,,paint-black,chinchilla,none,f48sl,Chinchilla,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,single,both,true,complementary,F4,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,none,false,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,none,false,alternative,3STEP,Smooth Steel,,paint-black,cubed,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,none,false,complementary,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,none,true,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,none,true,alternative,3STEP,Smooth Steel,,paint-black,cubed,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,none,true,complementary,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,none,none,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,left,false,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,left,false,alternative,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,left,false,complementary,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,left,true,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,left,true,alternative,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,left,true,complementary,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,right,false,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,right,false,alternative,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,right,false,complementary,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,right,true,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,right,true,alternative,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,right,true,complementary,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,both,false,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,both,false,alternative,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,both,false,complementary,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,both,true,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,both,true,alternative,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+bold,privacy,double,both,true,complementary,F4,Brushed Smooth Fiberglass,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Camelot Handleset - Matte Black,Black,Black,false
+modern,lots,single,none,false,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,none,false,alternative,F848,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,none,false,complementary,S836,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,none,true,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,none,true,alternative,F848,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,none,true,complementary,S836,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,left,false,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,left,false,alternative,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,left,false,complementary,S836,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,left,true,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,left,true,alternative,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,left,true,complementary,S836,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,right,false,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,right,false,alternative,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,right,false,complementary,S836,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,right,true,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,right,true,alternative,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,right,true,complementary,S836,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,both,false,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,both,false,alternative,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,both,false,complementary,S836,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,both,true,best,F,Smooth Steel,,paint-black,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,both,true,alternative,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,single,both,true,complementary,S836,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,none,false,best,F,Smooth Steel,,paint-black,f-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,none,false,alternative,F848,Smooth Steel,,paint-black,cadence,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,none,false,complementary,S836,Smooth Steel,,paint-black,cumulus,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,none,true,best,F,Smooth Steel,,paint-black,f-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,none,true,alternative,F848,Smooth Steel,,paint-black,cadence,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,none,true,complementary,S836,Smooth Steel,,paint-black,cumulus,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,left,false,best,F,Smooth Steel,,paint-black,f-clear-grids,4 Lite,fsl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,left,false,alternative,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,left,false,complementary,S836,Smooth Steel,,paint-black,cumulus,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,left,true,best,F,Smooth Steel,,paint-black,f-clear-grids,4 Lite,fsl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,left,true,alternative,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,left,true,complementary,S836,Smooth Steel,,paint-black,cumulus,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,right,false,best,F,Smooth Steel,,paint-black,f-clear-grids,4 Lite,fsl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,right,false,alternative,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,right,false,complementary,S836,Smooth Steel,,paint-black,cumulus,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,right,true,best,F,Smooth Steel,,paint-black,f-clear-grids,4 Lite,fsl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,right,true,alternative,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,right,true,complementary,S836,Smooth Steel,,paint-black,cumulus,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,both,false,best,F,Smooth Steel,,paint-black,f-clear-grids,4 Lite,fsl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,both,false,alternative,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,both,false,complementary,S836,Smooth Steel,,paint-black,cumulus,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,both,true,best,F,Smooth Steel,,paint-black,f-clear-grids,4 Lite,fsl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,both,true,alternative,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,lots,double,both,true,complementary,S836,Smooth Steel,,paint-black,cumulus,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,none,false,best,F848,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,none,false,alternative,S836,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,none,false,complementary,3STEP,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,none,true,best,F848,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,none,true,alternative,S836,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,none,true,complementary,3STEP,Smooth Steel,,paint-black,clear,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,left,false,best,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,left,false,alternative,S836,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,left,false,complementary,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,left,true,best,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,left,true,alternative,S836,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,left,true,complementary,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,right,false,best,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,right,false,alternative,S836,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,right,false,complementary,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,right,true,best,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,right,true,alternative,S836,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,right,true,complementary,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,both,false,best,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,both,false,alternative,S836,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,both,false,complementary,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,both,true,best,F848,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,both,true,alternative,S836,Smooth Steel,,paint-black,clear,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,single,both,true,complementary,3STEP,Smooth Steel,,paint-black,clear,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,none,false,best,F848,Smooth Steel,,paint-black,cadence,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,none,false,alternative,S836,Smooth Steel,,paint-black,cumulus,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,none,false,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,none,true,best,F848,Smooth Steel,,paint-black,cadence,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,none,true,alternative,S836,Smooth Steel,,paint-black,cumulus,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,none,true,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,left,false,best,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,left,false,alternative,S836,Smooth Steel,,paint-black,cumulus,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,left,false,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,left,true,best,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,left,true,alternative,S836,Smooth Steel,,paint-black,cumulus,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,left,true,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,right,false,best,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,right,false,alternative,S836,Smooth Steel,,paint-black,cumulus,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,right,false,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,right,true,best,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,right,true,alternative,S836,Smooth Steel,,paint-black,cumulus,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,right,true,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,both,false,best,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,both,false,alternative,S836,Smooth Steel,,paint-black,cumulus,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,both,false,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,both,true,best,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,both,true,alternative,S836,Smooth Steel,,paint-black,cumulus,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,some,double,both,true,complementary,3STEP,Smooth Steel,,paint-black,cubed,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,none,false,best,SHAK2,Smooth Steel,,paint-black,none,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,none,false,alternative,F1,Smooth Steel,,paint-black,none,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,none,false,complementary,F848,Smooth Steel,,paint-black,chinchilla,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,none,true,best,SHAK2,Smooth Steel,,paint-black,none,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,none,true,alternative,F1,Smooth Steel,,paint-black,none,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,none,true,complementary,F848,Smooth Steel,,paint-black,chinchilla,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,left,false,best,SHAK2,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,left,false,alternative,F1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,left,false,complementary,F848,Smooth Steel,,paint-black,chinchilla,none,f48sl,Chinchilla,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,left,true,best,SHAK2,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,left,true,alternative,F1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,left,true,complementary,F848,Smooth Steel,,paint-black,chinchilla,none,f48sl,Chinchilla,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,right,false,best,SHAK2,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,right,false,alternative,F1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,right,false,complementary,F848,Smooth Steel,,paint-black,chinchilla,none,f48sl,Chinchilla,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,right,true,best,SHAK2,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,right,true,alternative,F1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,right,true,complementary,F848,Smooth Steel,,paint-black,chinchilla,none,f48sl,Chinchilla,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,both,false,best,SHAK2,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,both,false,alternative,F1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,both,false,complementary,F848,Smooth Steel,,paint-black,chinchilla,none,f48sl,Chinchilla,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,both,true,best,SHAK2,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,both,true,alternative,F1,Smooth Steel,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,single,both,true,complementary,F848,Smooth Steel,,paint-black,chinchilla,none,f48sl,Chinchilla,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,none,false,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,none,false,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-black,none,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,none,false,complementary,F848,Smooth Steel,,paint-black,cadence,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,none,true,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,none,true,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-black,none,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,none,true,complementary,F848,Smooth Steel,,paint-black,cadence,none,none,none,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,left,false,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,left,false,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,left,false,complementary,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,left,true,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,left,true,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,left,true,complementary,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,right,false,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,right,false,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,right,false,complementary,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,right,true,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,right,true,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,right,true,complementary,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,both,false,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,both,false,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,both,false,complementary,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,both,true,best,F1,Brushed Smooth Fiberglass,,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,both,true,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-black,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+modern,privacy,double,both,true,complementary,F848,Smooth Steel,,paint-black,cadence,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Black,Black,false
+rustic,lots,single,none,false,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,none,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,none,false,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,none,true,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,none,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,none,true,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,left,false,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,left,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,left,false,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,left,true,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,left,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,left,true,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,right,false,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,right,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,right,false,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,right,true,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,right,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,right,true,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,both,false,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,both,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,both,false,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,both,true,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,both,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,single,both,true,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,none,false,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,none,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,none,false,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,none,true,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,none,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,none,true,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,left,false,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,left,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,left,false,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,left,true,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,left,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,left,true,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,right,false,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,right,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,right,false,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,right,true,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,right,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,right,true,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,both,false,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,both,false,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,both,false,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,both,true,best,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,both,true,alternative,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,lots,double,both,true,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,none,false,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,none,false,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,none,false,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,none,true,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,none,true,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,none,true,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,left,false,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,left,false,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,left,false,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,left,true,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,left,true,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,left,true,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,right,false,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,right,false,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,right,false,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,right,true,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,right,true,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,right,true,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,both,false,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,both,false,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,both,false,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,both,true,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,clear,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,both,true,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,single,both,true,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,none,false,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,none,false,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,none,false,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,none,true,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,none,true,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,none,true,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,left,false,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,left,false,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,left,false,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,left,true,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,left,true,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,left,true,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,right,false,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,right,false,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,right,false,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,right,true,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,right,true,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,right,true,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,both,false,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,both,false,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,both,false,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,both,true,best,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,both,true,alternative,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,some,double,both,true,complementary,F482,Signature Series Fiberglass Grained,Cherry,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,none,false,best,2PPLSS,Signature Series Fiberglass Grained,Cherry,paint-forest,none,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,none,false,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-forest,none,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,none,false,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,rain,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,none,true,best,2PPLSS,Signature Series Fiberglass Grained,Cherry,paint-forest,none,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,none,true,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-forest,none,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,none,true,complementary,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,rain,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,left,false,best,SHAK2,Paintable and Stainable Steel,Oak,paint-forest,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,left,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,rain,none,cr14sl,Rain,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,left,false,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,chinchilla,none,f48sl,Chinchilla,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,left,true,best,SHAK2,Paintable and Stainable Steel,Oak,paint-forest,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,left,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,rain,none,cr14sl,Rain,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,left,true,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,chinchilla,none,f48sl,Chinchilla,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,right,false,best,SHAK2,Paintable and Stainable Steel,Oak,paint-forest,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,right,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,rain,none,cr14sl,Rain,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,right,false,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,chinchilla,none,f48sl,Chinchilla,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,right,true,best,SHAK2,Paintable and Stainable Steel,Oak,paint-forest,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,right,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,rain,none,cr14sl,Rain,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,right,true,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,chinchilla,none,f48sl,Chinchilla,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,both,false,best,SHAK2,Paintable and Stainable Steel,Oak,paint-forest,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,both,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,rain,none,cr14sl,Rain,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,both,false,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,chinchilla,none,f48sl,Chinchilla,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,both,true,best,SHAK2,Paintable and Stainable Steel,Oak,paint-forest,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,both,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,rain,none,cr14sl,Rain,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,single,both,true,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,chinchilla,none,f48sl,Chinchilla,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,none,false,best,SHAK2,Smooth Steel,,paint-forest,none,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,none,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,none,false,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,none,true,best,SHAK2,Smooth Steel,,paint-forest,none,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,none,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,none,true,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,none,none,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,left,false,best,SHAK2,Smooth Steel,,paint-forest,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,left,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,left,false,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,left,true,best,SHAK2,Smooth Steel,,paint-forest,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,left,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,left,true,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,right,false,best,SHAK2,Smooth Steel,,paint-forest,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,right,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,right,false,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,right,true,best,SHAK2,Smooth Steel,,paint-forest,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,right,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,right,true,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,both,false,best,SHAK2,Smooth Steel,,paint-forest,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,both,false,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,both,false,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,both,true,best,SHAK2,Smooth Steel,,paint-forest,none,none,s2sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,both,true,alternative,CR14,Signature Series Fiberglass Grained,Fir,paint-forest,cobblestone,none,cr14sl,Clear Glass - Standard,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+rustic,privacy,double,both,true,complementary,F48,Signature Series Fiberglass Grained,Mahogany,paint-forest,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Baldwin Longview - Dark Bronze,Forest,Forest,false
+coastal,lots,single,none,false,best,F,Smooth Steel,,paint-navy,f-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,none,false,alternative,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,none,false,complementary,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,none,true,best,F,Smooth Steel,,paint-navy,f-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,none,true,alternative,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,none,true,complementary,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,left,false,best,F,Smooth Steel,,paint-navy,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,left,false,alternative,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,left,false,complementary,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,left,true,best,F,Smooth Steel,,paint-navy,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,left,true,alternative,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,left,true,complementary,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,right,false,best,F,Smooth Steel,,paint-navy,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,right,false,alternative,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,right,false,complementary,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,right,true,best,F,Smooth Steel,,paint-navy,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,right,true,alternative,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,right,true,complementary,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,both,false,best,F,Smooth Steel,,paint-navy,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,both,false,alternative,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,both,false,complementary,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,both,true,best,F,Smooth Steel,,paint-navy,f-clear-no-grids,none,fsl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,both,true,alternative,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,single,both,true,complementary,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,none,false,best,F,Smooth Steel,,paint-navy,f-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,none,false,alternative,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,none,false,complementary,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,none,true,best,F,Smooth Steel,,paint-navy,f-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,none,true,alternative,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,none,true,complementary,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,left,false,best,F,Smooth Steel,,paint-navy,f-clear-grids,4 Lite,fsl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,left,false,alternative,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,left,false,complementary,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,left,true,best,F,Smooth Steel,,paint-navy,f-clear-grids,4 Lite,fsl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,left,true,alternative,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,left,true,complementary,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,right,false,best,F,Smooth Steel,,paint-navy,f-clear-grids,4 Lite,fsl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,right,false,alternative,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,right,false,complementary,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,right,true,best,F,Smooth Steel,,paint-navy,f-clear-grids,4 Lite,fsl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,right,true,alternative,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,right,true,complementary,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,both,false,best,F,Smooth Steel,,paint-navy,f-clear-grids,4 Lite,fsl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,both,false,alternative,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,both,false,complementary,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,both,true,best,F,Smooth Steel,,paint-navy,f-clear-grids,4 Lite,fsl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,both,true,alternative,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,lots,double,both,true,complementary,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,none,false,best,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,none,false,alternative,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,none,false,complementary,S,Smooth Steel,,paint-navy,s-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,none,true,best,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,none,true,alternative,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,none,true,complementary,S,Smooth Steel,,paint-navy,s-clear-no-grids,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,left,false,best,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,left,false,alternative,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,left,false,complementary,S,Smooth Steel,,paint-navy,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,left,true,best,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,left,true,alternative,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,left,true,complementary,S,Smooth Steel,,paint-navy,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,right,false,best,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,right,false,alternative,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,right,false,complementary,S,Smooth Steel,,paint-navy,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,right,true,best,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,right,true,alternative,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,right,true,complementary,S,Smooth Steel,,paint-navy,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,both,false,best,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,both,false,alternative,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,both,false,complementary,S,Smooth Steel,,paint-navy,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,both,true,best,F48,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,both,true,alternative,F482,Smooth Steel,,paint-navy,f48-clear-no-grids,none,f48sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,single,both,true,complementary,S,Smooth Steel,,paint-navy,s-clear-no-grids,none,ssl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,none,false,best,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,none,false,alternative,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,none,false,complementary,S,Smooth Steel,,paint-navy,s-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,none,true,best,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,none,true,alternative,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,none,true,complementary,S,Smooth Steel,,paint-navy,s-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,left,false,best,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,left,false,alternative,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,left,false,complementary,S,Smooth Steel,,paint-navy,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,left,true,best,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,left,true,alternative,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,left,true,complementary,S,Smooth Steel,,paint-navy,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,right,false,best,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,right,false,alternative,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,right,false,complementary,S,Smooth Steel,,paint-navy,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,right,true,best,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,right,true,alternative,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,right,true,complementary,S,Smooth Steel,,paint-navy,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,both,false,best,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,both,false,alternative,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,both,false,complementary,S,Smooth Steel,,paint-navy,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,both,true,best,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,both,true,alternative,F482,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,some,double,both,true,complementary,S,Smooth Steel,,paint-navy,s-clear-grids,4 Lite,ssl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,none,false,best,S1,Smooth Steel,,paint-navy,none,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,none,false,alternative,SHAK2,Smooth Steel,,paint-navy,none,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,none,false,complementary,F48,Smooth Steel,,paint-navy,chinchilla,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,none,true,best,S1,Smooth Steel,,paint-navy,none,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,none,true,alternative,SHAK2,Smooth Steel,,paint-navy,none,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,none,true,complementary,F48,Smooth Steel,,paint-navy,chinchilla,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,left,false,best,S1,Smooth Steel,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,left,false,alternative,SHAK2,Smooth Steel,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,left,false,complementary,F48,Smooth Steel,,paint-navy,chinchilla,none,f48sl,Chinchilla,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,left,true,best,S1,Smooth Steel,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,left,true,alternative,SHAK2,Smooth Steel,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,left,true,complementary,F48,Smooth Steel,,paint-navy,chinchilla,none,f48sl,Chinchilla,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,right,false,best,S1,Smooth Steel,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,right,false,alternative,SHAK2,Smooth Steel,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,right,false,complementary,F48,Smooth Steel,,paint-navy,chinchilla,none,f48sl,Chinchilla,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,right,true,best,S1,Smooth Steel,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,right,true,alternative,SHAK2,Smooth Steel,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,right,true,complementary,F48,Smooth Steel,,paint-navy,chinchilla,none,f48sl,Chinchilla,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,both,false,best,S1,Smooth Steel,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,both,false,alternative,SHAK2,Smooth Steel,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,both,false,complementary,F48,Smooth Steel,,paint-navy,chinchilla,none,f48sl,Chinchilla,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,both,true,best,S1,Smooth Steel,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,both,true,alternative,SHAK2,Smooth Steel,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,single,both,true,complementary,F48,Smooth Steel,,paint-navy,chinchilla,none,f48sl,Chinchilla,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,none,false,best,S1,Brushed Smooth Fiberglass,,paint-navy,none,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,none,false,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-navy,none,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,none,false,complementary,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,none,true,best,S1,Brushed Smooth Fiberglass,,paint-navy,none,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,none,true,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-navy,none,none,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,none,true,complementary,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,none,none,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,left,false,best,S1,Brushed Smooth Fiberglass,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,left,false,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,left,false,complementary,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,left,true,best,S1,Brushed Smooth Fiberglass,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,left,true,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,left,true,complementary,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,right,false,best,S1,Brushed Smooth Fiberglass,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,right,false,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,right,false,complementary,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,right,true,best,S1,Brushed Smooth Fiberglass,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,right,true,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,right,true,complementary,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,both,false,best,S1,Brushed Smooth Fiberglass,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,both,false,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,both,false,complementary,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,both,true,best,S1,Brushed Smooth Fiberglass,,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,both,true,alternative,SHAK2,Paintable and Stainable Steel,Oak,paint-navy,none,none,s2sl,Clear Glass with No Grids,none,Schlage Century Handleset - Matte Black,Navy,Navy,false
+coastal,privacy,double,both,true,complementary,F48,Smooth Steel,,paint-navy,f48-clear-grids,4 Lite,f48sl,Clear Glass with Grids,4 Lite,Schlage Century Handleset - Matte Black,Navy,Navy,false
