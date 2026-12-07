@@ -307,6 +307,7 @@ export function FindMyDoorPage() {
   }
 
   const decision = decideStructure(confirmation ?? analysis)
+  const rejection = decision.status === 'unsupported' || decision.status === 'failed' ? decision.summary : ''
   const knownDetection = decision.status === 'ready' ? toEntranceDetection(decision.structure, (confirmation ?? analysis)?.summary || decision.house.architecture) : null
   const confirmPanel = decision.status === 'confirm' ? <div className="find-door-choices find-door-confirm" role="group" aria-label="Confirm the entrance">
     <h2>What is in the photo?</h2>
@@ -422,7 +423,7 @@ export function FindMyDoorPage() {
             <h1>Find the right front door for your home.</h1>
             <p className="find-door-lead">{presentAsDealer ? 'Upload a photo of the customer’s house. We’ll suggest Home Guard doors that fit its style, then show you one on their home.' : 'Upload a photo of your house. We’ll suggest Home Guard doors that fit its style, then show you one on your home.'}</p>
             {photoUrl && <img className="find-door-photo" src={photoUrl} alt={photoName ? `Uploaded photo ${photoName}` : 'Uploaded entry'} />}
-            {pageError && <p className="find-door-note find-door-note-error" role="alert">{pageError}</p>}
+            {(rejection || pageError) && <p className="find-door-note find-door-note-error" role="alert">{rejection || pageError}</p>}
             <div className="find-door-actions builder-actions">
               {upload(!photoUrl)}
               {photoUrl && <button type="button" className="next" onClick={() => { setPageError(''); setStep('style') }}>Continue <ArrowRight size={16} /></button>}
@@ -456,6 +457,7 @@ export function FindMyDoorPage() {
         <div className="find-door-choices" role="group" aria-label="Door style">
           {STYLE_CHOICES.map((choice) => <button type="button" key={choice.id} className={mood === choice.id ? 'find-door-choice selected' : 'find-door-choice'} aria-pressed={mood === choice.id} onClick={() => setMood(choice.id)}><strong>{choice.name}</strong><span>{choice.description}</span></button>)}
         </div>
+        {rejection && <p className="find-door-note find-door-note-error" role="alert">{rejection}</p>}
         <div className="builder-actions find-door-actions">
           <button type="button" className="back" onClick={() => setStep('photo')}><ArrowLeft size={16} /> Back</button>
           <button type="button" className="next" disabled={!mood} onClick={() => setStep('glass')}>Next <ArrowRight size={16} /></button>
@@ -466,11 +468,15 @@ export function FindMyDoorPage() {
         <div className="find-door-choices" role="group" aria-label="Glass and privacy">
           {LIGHT_CHOICES.map((choice) => <button type="button" key={choice.id} className={light === choice.id ? 'find-door-choice selected' : 'find-door-choice'} aria-pressed={light === choice.id} onClick={() => setLight(choice.id)}><strong>{choice.name}</strong><span>{choice.description}</span></button>)}
         </div>
+        {rejection && <p className="find-door-note find-door-note-error" role="alert">{rejection}</p>}
         <div className="builder-actions find-door-actions">
           <button type="button" className="back" onClick={() => setStep('style')}><ArrowLeft size={16} /> Back</button>
-          <button type="button" className="next" disabled={!light || decision.status === 'confirm'} onClick={() => void continueFromGlass()}>See my door <ArrowRight size={16} /></button>
+          {rejection ? <>
+            <button type="button" className="next" onClick={() => { setPageError(''); setStep('photo') }}>Use a clearer photo</button>
+            <button type="button" className="find-door-text" onClick={startOver}>Start over</button>
+          </> : <button type="button" className="next" disabled={!light || decision.status === 'confirm'} onClick={() => void continueFromGlass()}>See my door <ArrowRight size={16} /></button>}
         </div>
-        {light && confirmPanel}
+        {light && !rejection && confirmPanel}
       </section>}
       {step === 'results' && showContact && !sent && !viewedDoors && <form className="find-door-question" onSubmit={(event) => void submitLead(event)}>
         <h1>Where should we send it?</h1>
@@ -482,8 +488,9 @@ export function FindMyDoorPage() {
           <label htmlFor="find-door-zip">ZIP code<input id="find-door-zip" name="zip" autoComplete="postal-code" inputMode="numeric" value={contact.zip} aria-invalid={!!errors.zip} aria-describedby={errors.zip ? 'find-door-zip-error' : undefined} onBlur={() => touch('zip')} onChange={(event) => setContact({ ...contact, zip: event.target.value })} />{errors.zip && <small id="find-door-zip-error">{errors.zip}</small>}</label>
         </div>
         {reading && <div aria-hidden="true"><div className="find-door-skeleton" /><div className="find-door-skeleton" /></div>}
-        {confirmPanel}
-        <p className="find-door-note" role="status">{decision.status === 'confirm' ? 'Confirm the entrance to continue.' : reading ? 'Choosing doors.' : current ? 'Your door is ready.' : analysis ? 'We don’t have a door that keeps this entrance as it is.' : 'Choose a photo and a style to continue.'}</p>
+        {!rejection && confirmPanel}
+        {!rejection && <p className="find-door-note" role="status">{decision.status === 'confirm' ? 'Confirm the entrance to continue.' : reading ? 'Choosing doors.' : current ? 'Your door is ready.' : analysis ? 'We don’t have a door that keeps this entrance as it is.' : 'Choose a photo and a style to continue.'}</p>}
+        {rejection && <p className="find-door-note find-door-note-error" role="alert">{rejection}</p>}
         {pageError && <p className="find-door-note find-door-note-error" role="alert">{pageError}</p>}
         <div className="builder-actions find-door-actions">
           <button type="button" className="back" onClick={() => setStep('glass')}><ArrowLeft size={16} /> Back</button>
@@ -493,11 +500,13 @@ export function FindMyDoorPage() {
         </div>
       </form>}
       {step === 'results' && !current && (!showContact || sent || viewedDoors) && <section className="find-door-question" aria-live="polite">
-        <h1>{pageError ? 'No door yet.' : reading ? 'Choosing doors.' : decision.status === 'confirm' ? 'Confirm the entrance.' : 'No matching door.'}</h1>
-        {confirmPanel}
+        <h1>{rejection || pageError ? 'No door yet.' : reading ? 'Choosing doors.' : decision.status === 'confirm' ? 'Confirm the entrance.' : 'No matching door.'}</h1>
+        {!rejection && confirmPanel}
         {reading && <div aria-hidden="true"><div className="find-door-skeleton" /><div className="find-door-skeleton" /><div className="find-door-skeleton-stage find-door-skeleton" /></div>}
+        {rejection && <p className="find-door-note find-door-note-error" role="alert">{rejection}</p>}
         {pageError && <p className="find-door-note find-door-note-error" role="alert">{pageError}</p>}
-        {pageError && <button type="button" className="next" onClick={() => setAnalysisAttempt((value) => value + 1)}>Try again</button>}
+        {rejection && <div className="builder-actions find-door-actions"><button type="button" className="next" onClick={() => { setPageError(''); setStep('photo') }}>Use a clearer photo</button><button type="button" className="find-door-text" onClick={startOver}>Start over</button></div>}
+        {!rejection && pageError && <button type="button" className="next" onClick={() => setAnalysisAttempt((value) => value + 1)}>Try again</button>}
       </section>}
       {step === 'results' && current && photoUrl && (!showContact || sent || viewedDoors) && <div className="find-door-results">
         <div className="find-door-options">
