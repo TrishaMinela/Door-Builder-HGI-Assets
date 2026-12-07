@@ -170,6 +170,8 @@ assert.notEqual(await photoCacheKey(sameBytes), await photoCacheKey(otherBytes))
 assert.match(houseRender, /entranceDetection !== undefined/)
 assert.match(houseRender, /fitStrategy: 'preserve-opening'/)
 assert.match(houseRender, /generateAiVisualization/)
+assert.match(houseRender, /onStateChange=\{onDoorSource\}/)
+assert.equal(houseRender.includes('onStateChange={(state)'), false)
 for (const recipe of RECIPES) {
   const resolved = resolveRecommendation(recipe, recipe.defaultFinishId, '', house, recipe.moods[0])
   assert.ok(resolved, `${recipe.id} does not resolve`)

@@ -66,6 +66,11 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
   const resolvedRef = useRef(resolved)
   const photoRef = useRef(photoUrl)
   const onProgressRef = useRef(onProgress)
+  // A new callback every render restarts the door snapshot and can abandon it before the picture is ready.
+  const onDoorSource = useCallback((state: DoorSourceState) => {
+    sourceDoorRef.current = resolvedRef.current.cacheKey
+    setDoorSource((current) => current.url === state.url && current.error === state.error && current.ready === state.ready && current.width === state.width && current.height === state.height ? current : state)
+  }, [])
   sourceRef.current = doorSource
   resolvedRef.current = resolved
   photoRef.current = photoUrl
@@ -158,7 +163,7 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
   useImperativeHandle(ref, () => ({ seeOnHouse }), [seeOnHouse])
 
   return <>
-    <ConfiguredDoorSource configurationKey={doorKey} previewProps={resolved.preview} onStateChange={(state) => { sourceDoorRef.current = resolvedRef.current.cacheKey; setDoorSource(state) }} />
+    <ConfiguredDoorSource configurationKey={doorKey} previewProps={resolved.preview} onStateChange={onDoorSource} />
     {showHouse && status === 'ready' && cached && <div className="find-door-comparison" style={{ '--find-door-photo-ratio': photoRatio } as CSSProperties}><CleanupComparisonSlider originalSrc={photoUrl} cleanupSrc={cached} imageAlt={`${resolved.title} on your house`} originalLabel="Before" resultLabel="After" ariaLabel="Before and after comparison of your house and this door" visible /></div>}
     {showHouse && status === 'working' && <div className="find-door-house-status" role="status"><span className="find-door-progress" /><p>Placing this door on your photo.</p></div>}
     {showHouse && status === 'error' && <div className="find-door-house-status" role="alert"><p className="find-door-note find-door-note-error">{message}</p><button type="button" className="find-door-quiet" onClick={seeOnHouse}>Try again</button></div>}
