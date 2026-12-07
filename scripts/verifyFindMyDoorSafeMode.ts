@@ -8,11 +8,11 @@ import generateVisualization from '../api/generate-door-visualization'
 import submitDoorBuilder from '../api/submit-door-builder'
 import { assembleRecommendations } from '../src/features/find-my-door/assembleRecommendations'
 import { buildDoorBuilderSubmissionPayload } from '../src/utils/submission'
-import { findMyDoorSafeModeEnabled, SAFE_MODE_BLOCKED_DESTINATIONS } from '../server/findMyDoorSafeModeFlag'
+import { findMyDoorLeadDeliveryBlocked, findMyDoorSafeModeEnabled, SAFE_MODE_BLOCKED_DESTINATIONS } from '../server/findMyDoorSafeModeFlag'
 import { SAFE_HOUSE_READING, safeRecommendations } from '../server/findMyDoorSafeMode'
 
 const savedEnv = [
-  'FIND_MY_DOOR_SAFE_MODE', 'VERCEL_ENV', 'OPENAI_API_KEY', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY',
+  'FIND_MY_DOOR_SAFE_MODE', 'FIND_MY_DOOR_BLOCK_LEADS', 'VERCEL_ENV', 'OPENAI_API_KEY', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY',
   'ZAPIER_DOOR_BUILDER_WEBHOOK_URL', 'ZAPIER_AB_DOOR_BUILDER_WEBHOOK_URL', 'ZAPIER_WDM_DOOR_BUILDER_WEBHOOK_URL', 'ZAPIER_UHR_DOOR_BUILDER_WEBHOOK_URL',
   'PERSONIFY_FIELD_WORKING_WITH_DEALER', 'PERSONIFY_FIELD_DEALER_NAME', 'CRM_DELIVERY_TRIGGER_SECRET',
 ] as const
@@ -104,6 +104,7 @@ try {
     if (!/\.(ts|tsx)$/.test(file)) continue
     const text = readFileSync(file, 'utf8')
     assert.equal(text.includes('FIND_MY_DOOR_SAFE_MODE'), false, file)
+    assert.equal(text.includes('FIND_MY_DOOR_BLOCK_LEADS'), false, file)
     assert.equal(text.includes('local-dealer'), false, file)
   }
 
@@ -217,7 +218,9 @@ try {
     assert.equal(leadCalls.some((url) => url.includes('crm-delivery-trigger')), false)
   } finally { live.restore() }
 
-  setEnv({ ...armed, FIND_MY_DOOR_SAFE_MODE: '1', VERCEL_ENV: 'production' })
+  setEnv({ ...armed, FIND_MY_DOOR_SAFE_MODE: '1', FIND_MY_DOOR_BLOCK_LEADS: '1', VERCEL_ENV: 'production' })
+  assert.equal(findMyDoorSafeModeEnabled(), false)
+  assert.equal(findMyDoorLeadDeliveryBlocked(), false)
   const production = installFetch(async (url) => {
     if (url.includes('supabase.co')) return new Response(null, { status: 201 })
     if (url.includes('hooks.zapier.com')) return new Response('ok', { status: 200 })
@@ -232,7 +235,29 @@ try {
     assert.equal(production.calls.some((url) => url.startsWith('https://hooks.zapier.com/')), true)
   } finally { production.restore() }
 
-  console.info('Find My Door safe mode blocks leads and AI calls when on, and stays off unless FIND_MY_DOOR_SAFE_MODE is exactly 1 outside production.')
+  setEnv({ ...armed, FIND_MY_DOOR_SAFE_MODE: undefined, FIND_MY_DOOR_BLOCK_LEADS: '1', VERCEL_ENV: 'preview' })
+  assert.equal(findMyDoorSafeModeEnabled(), false)
+  assert.equal(findMyDoorLeadDeliveryBlocked(), true)
+  const held = installFetch(async (url) => {
+    if (url.startsWith('https://api.openai.com/')) return new Response(JSON.stringify({ error: { code: 'invalid_api_key' } }), { status: 401, headers: { 'Content-Type': 'application/json' } })
+    throw new Error(`lead path should not call ${url}`)
+  })
+  try {
+    const submitted = reply()
+    await submitDoorBuilder({ method: 'POST', body: { ...submission, dealerSlug: null } }, submitted.response)
+    assert.equal(held.calls.length, 0)
+    assert.equal(submitted.result.status, 200)
+    assert.equal(submitted.result.headers['X-Find-My-Door-Leads'], 'blocked')
+    assert.deepEqual(submitted.result.body, { ok: true, safeMode: false, leadsBlocked: true, destinations: SAFE_MODE_BLOCKED_DESTINATIONS })
+    const recommended = reply()
+    await recommendDoor({ method: 'POST', body: { photo, mood: 'timeless', light: 'some' } }, recommended.response)
+    assert.equal(recommended.result.headers['X-Find-My-Door-Leads'], 'blocked')
+    assert.notEqual((recommended.result.body as { safeMode?: boolean }).safeMode, true)
+    assert.equal(held.calls.some((url) => url.startsWith('https://api.openai.com/')), true)
+    assert.equal(held.calls.some((url) => url.includes('supabase.co') || url.includes('zapier.com') || url.includes('leadconnectorhq.com')), false)
+  } finally { held.restore() }
+
+  console.info('Find My Door safe mode blocks leads and AI calls when on, and stays off unless FIND_MY_DOOR_SAFE_MODE is exactly 1 outside production. A preview can block leads while the photo and image calls stay real.')
 } finally {
   restoreEnv()
 }

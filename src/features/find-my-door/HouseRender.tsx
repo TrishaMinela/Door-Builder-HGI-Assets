@@ -143,7 +143,7 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
           signal: controller.signal,
         })
         if (houseImageGeneration() !== started) return
-        houseImages(photo).fulfill(activeDoor, result.image)
+        houseImages(photo).fulfill(activeDoor, result.image, result.sessionMode)
         if (photoRef.current === photo && resolvedRef.current.cacheKey === activeDoor) setLive({ key: activeKey, status: 'ready', message: '' })
       } catch (error) {
         if (houseImageGeneration() === started) houseImages(photo).fail(activeDoor)

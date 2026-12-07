@@ -1,8 +1,10 @@
+import type { FinderSessionMode } from './finderSessionMode'
+
 export type HouseImageCache = {
   has: (doorKey: string) => boolean
   get: (doorKey: string) => string | undefined
   begin: (doorKey: string) => 'cached' | 'inflight' | 'start'
-  fulfill: (doorKey: string, image: string) => void
+  fulfill: (doorKey: string, image: string, mode?: FinderSessionMode) => void
   fail: (doorKey: string) => void
 }
 
@@ -18,10 +20,10 @@ export function createHouseImageCache(): HouseImageCache {
       pending.add(doorKey)
       return 'start'
     },
-    fulfill(doorKey, image) {
+    fulfill(doorKey, image, mode) {
       pending.delete(doorKey)
       images.set(doorKey, image)
-      persistImage?.(doorKey, image)
+      persistImage?.(doorKey, image, mode)
     },
     fail(doorKey) {
       pending.delete(doorKey)
@@ -32,10 +34,10 @@ export function createHouseImageCache(): HouseImageCache {
 let boundPhoto = ''
 let generation = 0
 let cache = createHouseImageCache()
-let persistImage: ((doorKey: string, image: string) => void) | null = null
+let persistImage: ((doorKey: string, image: string, mode?: FinderSessionMode) => void) | null = null
 
 /** Remember a generated picture beyond this page view. The page sets this for the current photo hash. */
-export function setHouseImagePersist(save: ((doorKey: string, image: string) => void) | null) {
+export function setHouseImagePersist(save: ((doorKey: string, image: string, mode?: FinderSessionMode) => void) | null) {
   persistImage = save
 }
 

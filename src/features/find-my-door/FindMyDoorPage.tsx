@@ -16,6 +16,7 @@ import { prepareAiHousePhoto } from '../home-visualizer/aiVisualization'
 import { normalizePhoto } from '../home-visualizer/HomeVisualizer'
 import { HouseRender, type HouseRenderHandle } from './HouseRender'
 import { houseImages, resetHouseImages } from './houseImageCache'
+import { finderBuildStamp } from './finderSessionMode'
 import { bindHouseSession, clearFinderSession, loadFinderPhoto, readFinderProgress, saveFinderPhoto, tabForDoor, writeFinderProgress, type DoorTab } from './findMyDoorPersistence'
 import { FEATURED_DOOR, INSPIRATION } from './inspiration'
 import { launchBuilder } from './launch'
@@ -53,7 +54,7 @@ function contactErrors(contact: ContactForm) {
   return errors
 }
 
-async function requestEntranceAnalysis(photoUrl: string, signal: AbortSignal): Promise<EntranceAnalysis> {
+async function requestEntranceAnalysis(photoUrl: string, signal: AbortSignal) {
   const prepared = await prepareAiHousePhoto(photoUrl)
   const response = await fetch('/api/recommend-door', {
     method: 'POST',
@@ -61,12 +62,12 @@ async function requestEntranceAnalysis(photoUrl: string, signal: AbortSignal): P
     body: JSON.stringify({ photo: prepared.photo }),
     signal,
   })
-  const body = await response.json().catch(() => null) as { analysis?: EntranceAnalysis; error?: string } | null
+  const body = await response.json().catch(() => null) as { analysis?: EntranceAnalysis; error?: string; safeMode?: boolean } | null
   if (response.status === 422 || response.status === 413 || response.status === 400 || response.status === 429) {
     throw new Error(body?.error || 'We couldn’t use that photo. Please try another one.')
   }
   if (!response.ok || !body?.analysis) throw new Error('unavailable')
-  return body.analysis
+  return { analysis: body.analysis, mode: body.safeMode === true ? 'safe' as const : 'live' as const }
 }
 
 export function FindMyDoorPage() {
@@ -382,7 +383,7 @@ export function FindMyDoorPage() {
     <input className="find-door-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" onChange={(event) => void onPhoto(event)} />
   </label>
 
-  return <div className={`shared-footer-shell find-my-door-app builder-typography${dealerBrand ? ' dealer-cobranded' : ''}`} data-appearance-mode={dealerBrand ? appearanceMode(dealerBrand.appearance) : undefined} style={dealerBrand ? dealerBrandStyle(dealerBrand) : undefined}>
+  return <div className={`shared-footer-shell find-my-door-app builder-typography${dealerBrand ? ' dealer-cobranded' : ''}`} data-finder-session={finderBuildStamp} data-appearance-mode={dealerBrand ? appearanceMode(dealerBrand.appearance) : undefined} style={dealerBrand ? dealerBrandStyle(dealerBrand) : undefined}>
     <div ref={setBannerTarget} className="dealer-mode-banner-slot" />
     <header className="find-my-door-header">
       {dealerBrand && logo && logosLinked ? (
