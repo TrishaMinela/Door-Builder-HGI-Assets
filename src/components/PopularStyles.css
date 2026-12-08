@@ -20,20 +20,18 @@
   width: 100%;
   margin: 0;
   padding: 12px 16px 12px 12px;
-  border: 1px solid #d7dee1;
-  border-left: 4px solid var(--gold);
-  border-radius: 8px;
+  border: 1px solid #dfe3e8;
+  border-radius: 7px;
   background: #fff;
   color: var(--black);
   text-align: left;
-  box-shadow: 0 8px 20px #05040b0d;
+  box-shadow: 0 3px 12px #05040b08;
   transition: border-color .18s ease, box-shadow .18s ease;
 }
 
 .popular-styles-launch:hover,
 .popular-styles-launch.open {
   border-color: var(--peacock);
-  border-left-color: var(--gold);
 }
 
 .popular-styles-launch:focus-visible {
@@ -52,7 +50,6 @@
   padding: 8px 10px 0;
   border-radius: 6px;
   background: #eef3f4;
-  border-bottom: 3px solid var(--gold);
 }
 
 .popular-styles-launch-thumbs img {
