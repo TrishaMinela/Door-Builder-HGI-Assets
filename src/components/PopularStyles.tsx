@@ -7,15 +7,18 @@ type Props = {
   onSelect: (id: string) => void
 }
 
+const promptThumbIds = ['modern-farmhouse', 'craftsman', 'stacked-3-lite']
+
 export function PopularStyles({ selectedId, onSelect }: Props) {
   const [open, setOpen] = useState(Boolean(selectedId))
+  const promptThumbs = promptThumbIds.map((id) => POPULAR_STYLES.find((style) => style.id === id)).filter((style) => style != null)
 
   useEffect(() => {
     if (selectedId) setOpen(true)
   }, [selectedId])
 
   return (
-    <section className="popular-styles" aria-labelledby="popular-styles-launch">
+    <section className="popular-styles">
       <button
         id="popular-styles-launch"
         type="button"
@@ -24,7 +27,15 @@ export function PopularStyles({ selectedId, onSelect }: Props) {
         aria-controls="popular-styles-library"
         onClick={() => setOpen((current) => !current)}
       >
-        Not sure where to start? Click here to view many of our popular styles.
+        <span className="popular-styles-launch-thumbs" aria-hidden="true">
+          {promptThumbs.map((style) => (
+            <img key={style.id} src={style.thumbnail} alt="" />
+          ))}
+        </span>
+        <span className="popular-styles-launch-copy">
+          <strong>Not sure where to start?</strong>
+          <span className="popular-styles-launch-cta">View many of our popular styles</span>
+        </span>
       </button>
       {open && (
         <div id="popular-styles-library" className="popular-styles-library">
