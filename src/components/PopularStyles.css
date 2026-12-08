@@ -1,16 +1,7 @@
 .popular-styles {
   width: 100%;
   min-width: 0;
-  margin: 4px 0 8px;
-}
-
-.popular-styles h2 {
-  margin: 0 0 14px;
-  color: var(--black);
-  font-size: clamp(22px, 2.2vw, 30px);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  margin: 22px 0 8px;
 }
 
 .popular-styles h2:after {
@@ -20,6 +11,45 @@
   height: 4px;
   margin-top: 12px;
   background: var(--gold);
+}
+
+.popular-styles-launch {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid #d7dee1;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--black);
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 700;
+  box-shadow: 0 8px 20px #05040b0d;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.popular-styles-launch:hover,
+.popular-styles-launch.open {
+  border-color: var(--peacock);
+}
+
+.popular-styles-launch:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.popular-styles-library {
+  margin-top: 16px;
+}
+
+.popular-styles-note {
+  margin: 0 0 12px;
+  color: #596166;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
 }
 
 .popular-styles-row {
@@ -96,28 +126,32 @@
   font-weight: 600;
 }
 
-.popular-styles-or {
-  margin: 12px 0 2px;
-  color: var(--peacock);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .02em;
-}
-
 @media (max-width: 1100px) {
   .popular-styles-row {
-    display: flex;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    gap: 10px;
-    padding-bottom: 6px;
-    scrollbar-width: thin;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .configuration-step .builder-options-scroll:has(.popular-styles) {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 
+  .popular-styles-launch,
+  .popular-styles-library,
   .popular-styles-row button {
-    flex: 0 0 168px;
-    scroll-snap-align: start;
+    scroll-margin-bottom: 110px;
+  }
+}
+
+@media (max-width: 640px) {
+  .popular-styles-launch {
+    padding: 14px 14px;
+    font-size: 14px;
+  }
+
+  .popular-styles-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .popular-styles-visual {
