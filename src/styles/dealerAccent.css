@@ -105,7 +105,9 @@
   outline: 2px solid var(--dealer-accent-ring);
 }
 
-.dealer-cobranded[style*="--dealer-accent"] .popular-styles-row button:hover {
+.dealer-cobranded[style*="--dealer-accent"] .popular-styles-row button:hover,
+.dealer-cobranded[style*="--dealer-accent"] .popular-styles-launch:hover,
+.dealer-cobranded[style*="--dealer-accent"] .popular-styles-launch.open {
   border-color: var(--dealer-accent);
 }
 

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { POPULAR_STYLES } from '../data/popularStyles'
 import './PopularStyles.css'
 
@@ -6,34 +7,64 @@ type Props = {
   onSelect: (id: string) => void
 }
 
+const promptThumbIds = ['modern-farmhouse', 'craftsman', 'stacked-3-lite']
+
 export function PopularStyles({ selectedId, onSelect }: Props) {
+  const [open, setOpen] = useState(Boolean(selectedId))
+  const promptThumbs = promptThumbIds.map((id) => POPULAR_STYLES.find((style) => style.id === id)).filter((style) => style != null)
+
+  useEffect(() => {
+    if (selectedId) setOpen(true)
+  }, [selectedId])
+
   return (
-    <section className="popular-styles" aria-labelledby="popular-styles-heading">
-      <h2 id="popular-styles-heading">Don&apos;t know which door to choose? Start with a popular style.</h2>
-      <div className="popular-styles-row">
-        {POPULAR_STYLES.map((style) => {
-          const selected = selectedId === style.id
-          return (
-            <button
-              key={style.id}
-              type="button"
-              className={selected ? 'selected' : undefined}
-              aria-pressed={selected}
-              data-popular-style={style.id}
-              onClick={() => onSelect(style.id)}
-            >
-              <span className="popular-styles-visual">
-                <img src={style.thumbnail} alt="" />
-              </span>
-              <span className="popular-styles-copy">
-                <strong>{style.name}</strong>
-                <span>{style.detail}</span>
-              </span>
-            </button>
-          )
-        })}
-      </div>
-      <p className="popular-styles-or">or start from scratch below</p>
+    <section className="popular-styles">
+      <button
+        id="popular-styles-launch"
+        type="button"
+        className={`popular-styles-launch${open ? ' open' : ''}`}
+        aria-expanded={open}
+        aria-controls="popular-styles-library"
+        onClick={() => setOpen((current) => !current)}
+      >
+        <span className="popular-styles-launch-thumbs" aria-hidden="true">
+          {promptThumbs.map((style) => (
+            <img key={style.id} src={style.thumbnail} alt="" />
+          ))}
+        </span>
+        <span className="popular-styles-launch-copy">
+          <strong>Not sure where to start?</strong>
+          <span className="popular-styles-launch-cta">View many of our popular styles</span>
+        </span>
+      </button>
+      {open && (
+        <div id="popular-styles-library" className="popular-styles-library">
+          <p className="popular-styles-note">These are not all the doors we offer. This is just a selection.</p>
+          <div className="popular-styles-row">
+            {POPULAR_STYLES.map((style) => {
+              const selected = selectedId === style.id
+              return (
+                <button
+                  key={style.id}
+                  type="button"
+                  className={selected ? 'selected' : undefined}
+                  aria-pressed={selected}
+                  data-popular-style={style.id}
+                  onClick={() => onSelect(style.id)}
+                >
+                  <span className="popular-styles-visual">
+                    <img src={style.thumbnail} alt="" />
+                  </span>
+                  <span className="popular-styles-copy">
+                    <strong>{style.name}</strong>
+                    <span>{style.detail}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
     </section>
   )
 }

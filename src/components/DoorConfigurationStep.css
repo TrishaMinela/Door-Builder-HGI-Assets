@@ -27,9 +27,9 @@
   overflow:visible;padding-block:2px;
   scroll-margin-top:calc(var(--mobile-header-height,0px) + var(--mobile-progress-height,0px) + 12px);
 }
-/* Popular styles live in the fixed intro row. On a short desktop panel that
-   row consumes the grid, the options track collapses, and the action bar
-   covers the configuration cards. Scroll the intro and options together
+/* The popular-styles library sits under the configuration cards. On a short
+   desktop panel that block consumes the grid, the options track collapses,
+   and the action bar covers the cards. Scroll the intro and options together
    above the bar. Other steps keep the pinned heading via display:contents. */
 @media(min-width:901px){
   .app:not(.home-app) .builder-panel.configuration-step .builder-step-body{display:contents}
