@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:find-my-door": "FIND_MY_DOOR_SAFE_MODE=1 vite",
-    "test:find-my-door": "node --import tsx scripts/verifyFindMyDoor.ts && node --import tsx scripts/verifyFindMyDoorSafeMode.ts && node --import tsx scripts/verifyFindMyDoorStructure.ts && node --import tsx scripts/verifyFindMyDoorDiversity.ts && node --import tsx scripts/verifyFindMyDoorSession.ts && node --import tsx scripts/verifyFindMyDoorParallel.ts",
+    "test:find-my-door": "node --import tsx scripts/verifyFindMyDoor.ts && node --import tsx scripts/verifyFindMyDoorSafeMode.ts && node --import tsx scripts/verifyFindMyDoorStructure.ts && node --import tsx scripts/verifyFindMyDoorDiversity.ts && node --import tsx scripts/verifyFindMyDoorSession.ts && node --import tsx scripts/verifyFindMyDoorParallel.ts && node --import tsx scripts/verifyPopularStyles.ts && node --import tsx scripts/verifyPopularStylesUi.ts",
     "build": "tsc -b && vite build",
     "test:ai-visualizer": "node --import tsx scripts/verifyAiVisualizer.ts",
     "test:ai-customer-errors": "node --import tsx scripts/verifyAiCustomerSafeErrors.ts",

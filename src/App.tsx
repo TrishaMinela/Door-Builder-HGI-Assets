@@ -4,6 +4,7 @@ import { DoorPreview, type DoorPreviewProps } from './components/DoorPreview'
 import { DoorStyleCard } from './components/DoorStyleCard'
 import { FindMyDoorLink } from './features/find-my-door/FindMyDoorLink'
 import { clearFindMyDoorLaunch, readFindMyDoorLaunch } from './features/find-my-door/launch'
+import { loadFinderPhoto, markFinderLeadSent } from './features/find-my-door/findMyDoorPersistence'
 import { sidelitePreviewLabel } from './utils/sidelitePreviewLabel'
 import { HardwareOptionCard } from './components/HardwareOptionCard'
 import { OptionCard } from './components/OptionCard'
@@ -437,6 +438,8 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
   const freshDoorStyleId = doorStyles.find(item => item.code === 'F')?.id ?? ''
   const [initialDraft] = useState(loadDoorBuilderDraft)
   const [findMyDoorLaunch] = useState(readFindMyDoorLaunch)
+  const visualizeLaunch = findMyDoorLaunch?.mode === 'visualize'
+  const visualizeSkipsForm = Boolean(visualizeLaunch && findMyDoorLaunch.sent)
   useEffect(() => { if (findMyDoorLaunch) clearFindMyDoorLaunch() }, [findMyDoorLaunch])
   const restoredDoorFinishId = initialDraft?.selectedFinishType === 'stain' ? initialDraft.selectedStain : initialDraft?.selectedFinishType === 'paint' ? initialDraft.selectedPaint : ''
   const lastJambDoorFinishId = useRef(restoredDoorFinishId)
@@ -445,8 +448,9 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
   const [editReturnTo, setEditReturnTo] = useState<'summary' | 'visualizer' | null>(null)
   const [editPageId, setEditPageId] = useState<BuilderPage | null>(null)
   const [editReturnError, setEditReturnError] = useState('')
-  const [visualizerSessionStarted, setVisualizerSessionStarted] = useState(false)
-  const [screen, setScreen] = useState<'home' | 'builder' | 'customer-form' | 'visualizer'>(findMyDoorLaunch ? 'builder' : 'home')
+  const [visualizerSessionStarted, setVisualizerSessionStarted] = useState(visualizeSkipsForm)
+  const [visualizePhoto, setVisualizePhoto] = useState<File | null>(null)
+  const [screen, setScreen] = useState<'home' | 'builder' | 'customer-form' | 'visualizer'>(visualizeLaunch ? (visualizeSkipsForm ? 'visualizer' : 'customer-form') : findMyDoorLaunch ? 'builder' : 'home')
 
   useEffect(() => {
     if (!dealerBrand) return
@@ -511,14 +515,38 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
   const [doorSwingId, setDoorSwingId] = useState(initialDraft?.doorSwingId ?? '')
   const [contact, setContact] = useState(findMyDoorLaunch?.contact ?? initialContact)
   const [errors, setErrors] = useState<Partial<Record<keyof ContactForm, string>>>({})
-  const [submitted, setSubmitted] = useState(false)
+  const [submitted, setSubmitted] = useState(visualizeSkipsForm)
   const [submitting, setSubmitting] = useState(false)
   const submissionAttemptRef = useRef<{ fingerprint: string; submissionId: string; succeeded?: boolean } | null>(null)
   const [submitError, setSubmitError] = useState('')
-  const [pendingCustomerAction, setPendingCustomerAction] = useState<null | 'download-pdf' | 'open-visualizer'>(null)
+  const [pendingCustomerAction, setPendingCustomerAction] = useState<null | 'download-pdf' | 'open-visualizer'>(visualizeLaunch && !visualizeSkipsForm ? 'open-visualizer' : null)
   const [completedCustomerAction, setCompletedCustomerAction] = useState<null | 'download-pdf' | 'open-visualizer'>(null)
-  const [customerFormCompleted, setCustomerFormCompleted] = useState(false)
+  const [customerFormCompleted, setCustomerFormCompleted] = useState(visualizeSkipsForm)
   const dealerSession = useDealerSession()
+  const visualizeDealerOpened = useRef(false)
+  useEffect(() => {
+    if (!visualizeLaunch || !findMyDoorLaunch?.photoKey) return
+    let cancel = false
+    void loadFinderPhoto(findMyDoorLaunch.photoKey).then((blob) => {
+      if (cancel || !blob) return
+      setVisualizePhoto(new File([blob], findMyDoorLaunch.photoName || 'house.jpg', { type: blob.type || 'image/jpeg' }))
+    })
+    return () => { cancel = true }
+  }, [visualizeLaunch, findMyDoorLaunch])
+  useEffect(() => {
+    if (!visualizeLaunch || visualizeSkipsForm || visualizeDealerOpened.current) return
+    let cancel = false
+    // verify() can lose the race with the session's own check. Run again once that check marks Dealer Mode active.
+    void dealerSession.verify().then((active) => {
+      if (cancel || !active || visualizeDealerOpened.current) return
+      visualizeDealerOpened.current = true
+      setCustomerFormCompleted(true)
+      setPendingCustomerAction(null)
+      setVisualizerSessionStarted(true)
+      setScreen('visualizer')
+    })
+    return () => { cancel = true }
+  }, [visualizeLaunch, visualizeSkipsForm, dealerSession.active])
   const dealerMode = dealerSession.active
   const [dealerBannerTarget, setDealerBannerTarget] = useState<HTMLDivElement | null>(null)
   const wasDealer = useRef(false)
@@ -1957,6 +1985,9 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
         dealerSlug,
       })
       submissionAttemptRef.current = { fingerprint: submissionFingerprint, submissionId, succeeded: true }
+      if (findMyDoorLaunch?.mode === 'visualize' && findMyDoorLaunch.popularStyleId) {
+        markFinderLeadSent({ id: submissionId, signature: `${contact.email.trim().toLowerCase()}|${contact.phone.trim()}|${findMyDoorLaunch.popularStyleId}` })
+      }
       const completedAction = pendingCustomerAction
       setCustomerFormCompleted(true)
       setPendingCustomerAction(null)
@@ -1966,6 +1997,10 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
         setSubmitted(true)
       } else if (completedAction === 'open-visualizer') {
         setSubmitted(true)
+        if (findMyDoorLaunch?.mode === 'visualize') {
+          setVisualizerSessionStarted(true)
+          setScreen('visualizer')
+        }
       } else {
         setSubmitted(true)
       }
@@ -2393,6 +2428,9 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
         configuredDoorPreview={configuredDoorPreview}
         configurationKey={configuredDoorKey}
         doorConfiguration={currentDoorConfiguration}
+        initialPhoto={visualizePhoto}
+        initialDetection={findMyDoorLaunch?.mode === 'visualize' ? findMyDoorLaunch.detection : null}
+        skipEntranceDetection={visualizeLaunch}
       />}
       <SiteFooter currentStep={feedbackStep} configuration={feedbackConfiguration} dealerBrand={dealerBrand} mainBrand={dealerBrand ? null : mainBrand} dealerAccess={<DealerMode session={dealerSession} bannerTarget={dealerBannerTarget} onExit={() => { setCustomerFormCompleted(false); setSubmitted(false); setCompletedCustomerAction(null); setPendingCustomerAction(null); void showScreen('builder') }}/>} />
     </div>

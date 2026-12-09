@@ -13,7 +13,7 @@ const DB_STORE = 'blobs'
 const SESSION_VERSION = 1
 
 export type DoorTab = 'door' | 'house'
-export type FinderStep = 'photo' | 'style' | 'glass' | 'results'
+export type FinderStep = 'photo' | 'style' | 'glass' | 'results' | 'popular'
 
 export type FinderProgress = {
   version?: number
@@ -29,6 +29,8 @@ export type FinderProgress = {
   contact: ContactForm
   sent: boolean
   lead: { id: string; signature: string } | null
+  /** Selected card on the popular-styles view. Not the dropped gallery id. */
+  popularStyleId?: string
   /**
    * Reserved for the featured gallery. This build never sets it.
    * A later write keeps the id when it is already stored on the session.
@@ -83,7 +85,9 @@ export function readFinderProgress(mode: FinderSessionMode = currentFinderSessio
     return null
   }
   if (progress.step === ('details' as FinderStep)) progress.step = 'results'
+  if (progress.step !== 'photo' && progress.step !== 'style' && progress.step !== 'glass' && progress.step !== 'results' && progress.step !== 'popular') progress.step = 'photo'
   progress.tabs = progress.tabs && typeof progress.tabs === 'object' ? progress.tabs : {}
+  if (typeof progress.popularStyleId !== 'string') progress.popularStyleId = ''
   return progress
 }
 
@@ -244,6 +248,12 @@ export async function bindHouseSession(photoUrl: string, photoKey: string) {
   }
   rememberInFlightPhoto(photoKey)
   noteInterruptedHouseJobs((doorKey) => cache.has(doorKey))
+}
+
+export function markFinderLeadSent(lead: { id: string; signature: string }) {
+  const current = readFinderProgress()
+  if (!current) return
+  writeFinderProgress({ ...current, sent: true, lead })
 }
 
 export async function clearFinderSession() {
