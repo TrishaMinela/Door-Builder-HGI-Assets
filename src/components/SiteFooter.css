@@ -12,10 +12,10 @@ html:has(.shared-site-footer),body:has(.shared-site-footer){height:auto;min-heig
 .shared-site-footer .site-footer-branding{display:grid;align-items:center;gap:16px;min-width:0}
 .dealer-cobranded>.shared-site-footer.site-footer{background:var(--dealer-secondary);border-top:3px solid var(--dealer-primary)}
 .dealer-cobranded>.shared-site-footer .site-footer-contact a svg,
-.dealer-cobranded>.shared-site-footer .site-footer-feedback small span{color:var(--dealer-secondary-foreground)}
+.dealer-cobranded>.shared-site-footer .site-footer-feedback small span{color:var(--dealer-footer-foreground,var(--dealer-secondary-foreground))}
 .dealer-cobranded>.shared-site-footer .site-footer-actions button.site-feedback-trigger{border-color:var(--dealer-primary);background:var(--dealer-primary);color:var(--dealer-primary-foreground)}
 .dealer-cobranded>.shared-site-footer.site-footer,
-.dealer-cobranded>.shared-site-footer :is(a,.site-footer-feedback small){color:var(--dealer-secondary-foreground)}
+.dealer-cobranded>.shared-site-footer :is(a,.site-footer-feedback small){color:var(--dealer-footer-foreground,var(--dealer-secondary-foreground))}
 .dealer-cobranded>.shared-site-footer .hgi-attribution{padding-left:0;border-left:0;opacity:1}
 .dealer-cobranded>.shared-site-footer .hgi-attribution{gap:16px}
 .dealer-cobranded>.shared-site-footer .hgi-attribution>span{display:block;min-width:190px;max-width:none;font-size:12px;line-height:1.5}
