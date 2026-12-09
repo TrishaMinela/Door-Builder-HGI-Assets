@@ -11,6 +11,7 @@ import { dealerBrandStyle, dealerLocationLogos, dealerLogoAnchor, dealerLogoLoca
 import { appearanceMode } from '../../utils/doorBuilderAppearance'
 import { isValidDealerSlug, normalizeDealerSlug } from '../../utils/dealerSlug'
 import { buildDoorBuilderSubmissionPayload, submitQuote } from '../../utils/submission'
+import type { DoorBuilderDraftConfiguration } from '../../utils/doorBuilderDraft'
 import { defaultContactGate, FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH, findMyDoorShowsContactForm, loadContactGate, presentFindMyDoorAsDealer, readPublicContactSetting, skipFindMyDoorContact, writePublicContactSetting, type ContactFormSetting } from './contactFormGate'
 import { prepareAiHousePhoto } from '../home-visualizer/aiVisualization'
 import { normalizePhoto } from '../home-visualizer/HomeVisualizer'
@@ -19,8 +20,11 @@ import { houseImages, resetHouseImages } from './houseImageCache'
 import { houseJob, subscribeHouseJobs } from './houseGeneration'
 import { finderBuildStamp } from './finderSessionMode'
 import { bindHouseSession, clearFinderSession, loadFinderPhoto, readFinderProgress, saveFinderPhoto, tabForDoor, writeFinderProgress, type DoorTab } from './findMyDoorPersistence'
+import { POPULAR_STYLES } from '../../data/popularStyles'
 import { FEATURED_DOOR, INSPIRATION } from './inspiration'
-import { launchBuilder } from './launch'
+import { launchBuilder, launchVisualizer } from './launch'
+import { PopularStylesView } from './PopularStylesView'
+import { analysisToEntranceDetection } from './popularFit'
 import { loadRecommendationDraw } from './recommendationSession'
 import { EntranceAnalysisSession, nextLeadSubmission, photoCacheKey } from './entranceSession'
 import { analysisFromConfirmation, CONFIRM_CHOICES, decideStructure, toEntranceDetection, type ConfirmChoice, type EntranceAnalysis } from './entranceStructure'
@@ -30,11 +34,12 @@ import './FindMyDoor.css'
 
 const popularDoors = INSPIRATION.filter((door) => door.id !== FEATURED_DOOR.id)
 
-type Step = 'photo' | 'style' | 'glass' | 'results'
+type JourneyStep = 'photo' | 'style' | 'glass' | 'results'
+type Step = JourneyStep | 'popular'
 const emptyContact: ContactForm = { fullName: '', email: '', phone: '', zip: '', notes: '' }
 const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif'])
-const STEP_LABEL: Record<Step, string> = { photo: 'Photo', style: 'Style', glass: 'Glass', results: 'Door' }
-const flow: Step[] = ['photo', 'style', 'glass', 'results']
+const STEP_LABEL: Record<JourneyStep, string> = { photo: 'Photo', style: 'Style', glass: 'Glass', results: 'Door' }
+const flow: JourneyStep[] = ['photo', 'style', 'glass', 'results']
 
 function CardGeneration({ doorKey }: { doorKey: string }) {
   const [, refresh] = useState(0)
@@ -111,6 +116,9 @@ export function FindMyDoorPage() {
   const [renderStatus, setRenderStatus] = useState<'idle' | 'working' | 'ready' | 'error'>('idle')
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
+  const [popularStyleId, setPopularStyleId] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
+  const exploreAfterUpload = useRef(false)
   const houseRef = useRef<HouseRenderHandle>(null)
   const analysisSession = useRef(new EntranceAnalysisSession())
   const leadRef = useRef<{ id: string; signature: string } | null>(null)
@@ -184,6 +192,7 @@ export function FindMyDoorPage() {
         setConfirmation(saved.confirmation)
         setContact(saved.contact)
         setSent(saved.sent)
+        setPopularStyleId(saved.popularStyleId ?? '')
         leadRef.current = saved.lead
       }
       progressReady.current = true
@@ -194,9 +203,9 @@ export function FindMyDoorPage() {
   useEffect(() => {
     if (!progressReady.current || !photoKey) return
     writeFinderProgress({
-      photoKey, photoName, step, mood, light, selected, tabs: doorTabs, confirmation, contact, sent, lead: leadRef.current,
+      photoKey, photoName, step, mood, light, selected, tabs: doorTabs, confirmation, contact, sent, lead: leadRef.current, popularStyleId,
     })
-  }, [photoKey, photoName, step, mood, light, selected, doorTabs, confirmation, contact, sent])
+  }, [photoKey, photoName, step, mood, light, selected, doorTabs, confirmation, contact, sent, popularStyleId])
 
   useEffect(() => {
     const url = photoRef.current
@@ -262,6 +271,7 @@ export function FindMyDoorPage() {
       setPhotoUrl((currentUrl) => { if (currentUrl) URL.revokeObjectURL(currentUrl); return nextUrl })
       setPhotoName(file.name)
       setPhotoKey((current) => current === key ? current : key)
+      if (exploreAfterUpload.current) { exploreAfterUpload.current = false; setStep('popular') }
     } catch {
       setPageError('We couldn’t open that photo. Please try a different one.')
     }
@@ -270,7 +280,7 @@ export function FindMyDoorPage() {
   const confirmEntrance = (choice: ConfirmChoice) => {
     setConfirmation(analysisFromConfirmation(choice, analysis))
     setPageError('')
-    if (!light) return
+    if (step === 'popular' || !light) return
     setStep('results')
   }
 
@@ -374,9 +384,26 @@ export function FindMyDoorPage() {
     setSent(false)
     setViewedDoors(false)
     setPageError('')
+    setPopularStyleId('')
+    exploreAfterUpload.current = false
     leadRef.current = null
     seenPhoto.current = ''
     setStep('photo')
+  }
+
+  const explorePopular = () => {
+    setPageError('')
+    if (!photoUrl) { exploreAfterUpload.current = true; fileRef.current?.click(); return }
+    setStep('popular')
+  }
+
+  const visualizePopular = (draft: DoorBuilderDraftConfiguration) => {
+    const detection = analysisToEntranceDetection(confirmation ?? analysis)
+    if (!detection || !photoKey) return
+    const popularStyleIdForLaunch = POPULAR_STYLES.find((style) => style.configuration === draft)?.id || popularStyleId
+    launchVisualizer(draft, showContact ? contact : { ...emptyContact, notes: contact.notes }, dealerSlug, {
+      photoKey, photoName, detection, sent, lead: leadRef.current, popularStyleId: popularStyleIdForLaunch,
+    })
   }
 
   const touch = (key: keyof ContactForm) => {
@@ -384,12 +411,12 @@ export function FindMyDoorPage() {
     setErrors((currentErrors) => ({ ...currentErrors, [key]: next[key] }))
   }
 
-  const stepIndex = Math.max(0, flow.indexOf(step))
+  const stepIndex = step === 'popular' ? -1 : flow.indexOf(step)
   const houseReady = previewMode === 'house' && renderStatus === 'ready'
   const upload = (primary: boolean) => <label className={primary ? 'next find-door-upload' : 'back find-door-upload'}>
     <Upload size={16} aria-hidden="true" />
     {photoUrl ? 'Change photo' : 'Upload a photo of your home'}
-    <input className="find-door-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" onChange={(event) => void onPhoto(event)} />
+    <input ref={fileRef} className="find-door-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" onChange={(event) => void onPhoto(event)} />
   </label>
 
   return <div className={`shared-footer-shell find-my-door-app builder-typography${dealerBrand ? ' dealer-cobranded' : ''}`} data-finder-session={finderBuildStamp} data-appearance-mode={dealerBrand ? appearanceMode(dealerBrand.appearance) : undefined} style={dealerBrand ? dealerBrandStyle(dealerBrand) : undefined}>
@@ -416,13 +443,13 @@ export function FindMyDoorPage() {
       </div>
       <p>On asks for your name before the doors. Off shows the doors right away and does not send your information.</p>
     </div>}
-    <ol className="find-door-steps" aria-label="Progress">
+    {step !== 'popular' && <ol className="find-door-steps" aria-label="Progress">
       {flow.map((item, index) => <li key={item}>
         {index < stepIndex
           ? <button type="button" className="done" onClick={() => setStep(item)}><i>{index + 1}</i>{STEP_LABEL[item]}</button>
           : <span className={index === stepIndex ? 'current' : 'upcoming'} aria-current={index === stepIndex ? 'step' : undefined}><i>{index + 1}</i>{STEP_LABEL[item]}</span>}
       </li>)}
-    </ol>
+    </ol>}
     <main className="find-my-door-main">
       {step === 'photo' && <>
         <div className="find-door-open">
@@ -443,7 +470,10 @@ export function FindMyDoorPage() {
           </figure>
         </div>
         <section className="find-door-gallery" aria-labelledby="find-door-gallery-title">
-          <h2 id="find-door-gallery-title">Popular right now</h2>
+          <div className="find-door-gallery-heading">
+            <h2 id="find-door-gallery-title">Start with one of our popular styles</h2>
+            <button type="button" className="find-door-browse" onClick={explorePopular}>Browse popular doors <ArrowRight size={16} /></button>
+          </div>
           <div className="find-door-marquee">
             <div className="find-door-marquee-track">
               <div className="find-door-marquee-set">
@@ -460,6 +490,7 @@ export function FindMyDoorPage() {
           </div>
         </section>
       </>}
+      {step === 'popular' && <PopularStylesView selectedId={popularStyleId} analysis={analysis} confirmation={confirmation} reading={reading} customerHouse={presentAsDealer} onSelect={setPopularStyleId} onConfirm={confirmEntrance} onBack={() => setStep('photo')} onVisualize={visualizePopular} onOpenBuilder={(draft) => launchBuilder(draft, showContact ? contact : { ...emptyContact, notes: contact.notes }, dealerSlug)} />}
       {step === 'style' && <section className="find-door-question">
         <h1>What should it feel like?</h1>
         <div className="find-door-choices" role="group" aria-label="Door style">

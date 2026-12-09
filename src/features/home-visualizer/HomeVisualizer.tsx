@@ -37,6 +37,10 @@ type Props = {
   configuredDoorPreview: DoorPreviewProps
   configurationKey: string
   doorConfiguration: DoorConfiguration | null
+  initialPhoto?: File | null
+  initialDetection?: EntranceDetection | null
+  /** When true, a handed-off reading is reused and /api/detect-entrance-structure is not called. */
+  skipEntranceDetection?: boolean
 }
 
 function fileError(file: File) {
@@ -72,10 +76,10 @@ async function detectedImageFormat(file: File) {
   return 'unknown'
 }
 
-export function HomeVisualizer({ active = true, onEditConfiguration, onBack, onReturnToReview, onDownloadPdf, configuredDoorPreview, configurationKey, doorConfiguration }: Props) {
+export function HomeVisualizer({ active = true, onEditConfiguration, onBack, onReturnToReview, onDownloadPdf, configuredDoorPreview, configurationKey, doorConfiguration, initialPhoto = null, initialDetection = null, skipEntranceDetection = false }: Props) {
   const [aiGenerating, setAiGenerating] = useState(false)
   const [aiError, setAiError] = useState<AiVisualizationFailure | null>(null)
-  const [entranceDetection, setEntranceDetection] = useState<EntranceDetection | null>(null)
+  const [entranceDetection, setEntranceDetection] = useState<EntranceDetection | null>(initialDetection)
   const [entranceDetectionLoading, setEntranceDetectionLoading] = useState(false)
   const [entranceDetectionError, setEntranceDetectionError] = useState<AiVisualizationFailure | null>(null)
   const [manualEntranceStructure, setManualEntranceStructure] = useState<ExistingEntranceStructure>('unknown')
@@ -170,8 +174,16 @@ export function HomeVisualizer({ active = true, onEditConfiguration, onBack, onR
   }, [photo, entranceDetectionLoading, doorConfiguration])
 
   useEffect(() => {
-    if (active && photo && !photoPreparing && !entranceDetection && !entranceDetectionError && !entranceDetectionLoading) void runEntranceDetection()
-  }, [active, photo, photoPreparing, entranceDetection, entranceDetectionError, entranceDetectionLoading, runEntranceDetection])
+    if (!initialPhoto || photo) return
+    const objectUrl = URL.createObjectURL(initialPhoto)
+    objectUrlRef.current = objectUrl
+    setPhoto({ file: initialPhoto, objectUrl, originalFormat: initialPhoto.type.replace('image/', '') || 'jpeg', originalByteSize: initialPhoto.size, originalMimeType: initialPhoto.type || 'image/jpeg' })
+  }, [initialPhoto, photo])
+
+  useEffect(() => {
+    if (skipEntranceDetection || !active || !photo || photoPreparing || entranceDetection || entranceDetectionError || entranceDetectionLoading) return
+    void runEntranceDetection()
+  }, [skipEntranceDetection, active, photo, photoPreparing, entranceDetection, entranceDetectionError, entranceDetectionLoading, runEntranceDetection])
 
   useEffect(() => () => detectionAbortRef.current?.abort(), [])
 
