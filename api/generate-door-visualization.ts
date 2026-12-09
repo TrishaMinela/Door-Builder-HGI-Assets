@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { AI_MAX_REQUEST_BYTES, AI_MODEL, AI_QUALITY, AiGenerationError, AiInputError, aiPrompt, entranceFitContext, loadAiReference, objectValue, optionalCorners, prepareConfiguredProductReferences, prepareHouseAndMask, resolveAiProduct, type AiErrorCode } from '../server/aiDoorVisualization.js'
 import { publicAiErrorCode, publicAiFailure, safeProviderFailureCategory } from '../server/aiPublicErrors.js'
 import { aiUsageEnvironment, completeAiVisualizationWorkflow, estimateImageGenerationCost, normalizeImageUsage, recordAiGenerationUsage, validateAiVisualizationWorkflowCorrelation, type OpenAiImageUsage } from '../server/aiUsage.js'
-import { findMyDoorSafeModeEnabled } from '../server/findMyDoorSafeModeFlag.js'
+import { findMyDoorLeadDeliveryBlocked, findMyDoorSafeModeEnabled } from '../server/findMyDoorSafeModeFlag.js'
 import { safeHouseVisualization } from '../server/findMyDoorSafeImage.js'
 
 type ApiRequest = { method?: string; body?: unknown; headers?: Record<string, string | string[] | undefined> }
@@ -147,6 +147,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   response.setHeader('Content-Type', 'application/json')
   response.setHeader('Cache-Control', 'no-store')
   response.setHeader('X-Request-Id', requestId)
+  if (findMyDoorSafeModeEnabled()) response.setHeader('X-Find-My-Door-Safe-Mode', '1')
+  else if (findMyDoorLeadDeliveryBlocked()) response.setHeader('X-Find-My-Door-Leads', 'blocked')
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'POST')
     response.status(405).json(publicAiFailure('INVALID_REQUEST', 'application_infrastructure', requestId))

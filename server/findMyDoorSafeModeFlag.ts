@@ -8,6 +8,17 @@ export function findMyDoorSafeModeEnabled(env: { VERCEL_ENV?: string; FIND_MY_DO
   return env.FIND_MY_DOOR_SAFE_MODE === '1'
 }
 
+/**
+ * Blocks Supabase lead rows, Zapier, Personify, and the dealer CRM.
+ * Safe mode blocks them. A preview can also block them while real photo and image calls stay on.
+ * Production ignores both flags. A request cannot turn this on.
+ */
+export function findMyDoorLeadDeliveryBlocked(env: { VERCEL_ENV?: string; FIND_MY_DOOR_SAFE_MODE?: string; FIND_MY_DOOR_BLOCK_LEADS?: string } = process.env) {
+  if (env.VERCEL_ENV === 'production') return false
+  if (findMyDoorSafeModeEnabled(env)) return true
+  return env.FIND_MY_DOOR_BLOCK_LEADS === '1'
+}
+
 export const SAFE_MODE_BLOCKED_DESTINATIONS = {
   supabase: 'blocked',
   zapier: 'blocked',

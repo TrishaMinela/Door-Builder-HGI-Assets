@@ -8,6 +8,9 @@ export default defineConfig(({ command, mode }) => {
   const publishedShadowEnabled = command === 'serve' && mode !== 'production'
     && loadEnv(mode, process.cwd(), 'VITE_').VITE_PUBLISHED_CATALOG_SHADOW === 'true'
   return {
+    define: {
+      __HGI_FINDER_SESSION_MODE__: JSON.stringify(findMyDoorSafeModeEnabled() ? 'safe' : 'live'),
+    },
     resolve: {
       alias: [...(shadowEnabled ? [] : [{
         find: './inventory-shadow/useInventoryShadow',
