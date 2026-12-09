@@ -107,8 +107,8 @@ try {
       const headerBottom = await page.locator('header').first().evaluate(el => el.getBoundingClientRect().bottom)
       assert.ok(geometry.children[0].top >= headerBottom, 'Success icon is not covered by the fixed header')
       for (const child of geometry.children) assert.ok(Math.abs(child.center - geometry.children[0].center) < 2, `${child.tag} centered`)
-      const primary = page.getByRole('button', { name: 'Continue to Home Visualizer' })
-      const secondary = page.getByRole('button', { name: 'Return to Review', exact: true })
+      const primary = page.getByRole('button', { name: 'Try the Door Visualizer' })
+      const secondary = page.getByRole('button', { name: 'Start a New Build', exact: true })
       assert.equal(await primary.evaluate(el => getComputedStyle(el).opacity), '1', 'Primary action is immediately visible')
       const a = await primary.boundingBox(), b = await secondary.boundingBox()
       assert.ok(a && b && b.y >= a.y + a.height)
@@ -122,11 +122,17 @@ try {
     })
     console.log(JSON.stringify({ width, browser: browser.version(), timings, geometry, pdfBytes: pdf.length, download: download.suggestedFilename() }))
     if (width === 320) {
-      await page.getByRole('button', { name: 'Continue to Home Visualizer' }).click()
+      await page.getByRole('button', { name: 'Try the Door Visualizer' }).click()
       await page.getByText('Upload a photo of your entrance', { exact: true }).waitFor()
+      // Back from the Visualizer returns to the success screen; the builder never renders under it.
+      await page.getByRole('button', { name: 'Back', exact: true }).click()
+      await page.getByRole('heading', { name: 'Thanks, Alex Sample.', exact: true }).waitFor()
+      assert.equal(await page.locator('nav.stepper, .builder-panel, .preview-view-toggle').count(), 0, 'No builder controls on the success screen')
+      assert.equal(requests, requestCount + 1, 'Navigation never resubmits')
     } else {
-      await page.getByRole('button', { name: 'Return to Review', exact: true }).click()
-      await page.getByRole('heading', { name: 'Configuration Summary', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Start a New Build', exact: true }).click()
+      await page.getByRole('button', { name: 'Next configuration step' }).waitFor()
+      assert.equal(await page.getByText('Thanks, Alex Sample.').count(), 0, 'Start a New Build clears the success state')
     }
     await page.close()
   }

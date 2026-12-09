@@ -33,6 +33,7 @@ This is not only a static site. `api/` is a set of Vercel functions. The browser
 | Dealer Mode button, password dialog, Exit | `src/components/DealerMode.tsx` |
 | Dealer Mode session (password check and cookie) | `api/dealer-session.ts` |
 | Dealer branding for a URL slug | `api/dealer-context.ts`, `src/utils/dealerSlug.ts` |
+| Readable text on brand colors (WCAG contrast; `--brand-text`, `--brand-ink`, `--accent-text`, `--accent-ink`) | `src/utils/contrast.ts`, `src/utils/dealerBranding.ts` |
 | Quote field labels | `src/components/QuoteForm.tsx` |
 | PDF layout, disclaimer, phone, email, website | `src/utils/pdf.ts` |
 | Browser quote POST | `src/utils/submission.ts` |
