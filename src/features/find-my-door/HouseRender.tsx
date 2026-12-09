@@ -143,12 +143,14 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
         houseImages(photo).fulfill(activeDoor, result.image, result.sessionMode)
         clearHouseInFlight(activeDoor)
       } catch (error) {
-        const aborted = error instanceof Error && error.name === 'AbortError'
-        if (!aborted) clearHouseInFlight(activeDoor)
+        const unanswered = controller.signal.aborted
+          || (error instanceof Error && error.name === 'AbortError')
+          || (error instanceof AiVisualizationError && error.errorCode === 'AI_TEMPORARILY_UNAVAILABLE')
+        if (!unanswered) clearHouseInFlight(activeDoor)
         if (boundHousePhoto() === photo) houseImages(photo).fail(activeDoor)
         // This project's TypeScript lib cannot represent Error's cause argument.
         // eslint-disable-next-line preserve-caught-error
-        throw new Error(failureMessage(error, aborted || controller.signal.aborted))
+        throw new Error(failureMessage(error, unanswered))
       } finally {
         window.clearTimeout(timeout)
       }
