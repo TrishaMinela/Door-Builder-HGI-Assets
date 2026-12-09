@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { ArrowLeft, ArrowRight, Check, Download, ExternalLink, Eye, FileText, HelpCircle, Home as HomeIcon, RotateCcw, Send, ShieldCheck } from 'lucide-react'
 import { DoorPreview, type DoorPreviewProps } from './components/DoorPreview'
 import { DoorStyleCard } from './components/DoorStyleCard'
-import { PopularStyles } from './components/PopularStyles'
 import { FindMyDoorLink } from './features/find-my-door/FindMyDoorLink'
 import { clearFindMyDoorLaunch, readFindMyDoorLaunch } from './features/find-my-door/launch'
 import { sidelitePreviewLabel } from './utils/sidelitePreviewLabel'
@@ -27,7 +26,6 @@ import { usePublishedCatalogShadow } from './published-catalog/usePublishedCatal
 import { useProductCardLayout } from './utils/useProductCardLayout'
 import { safeDynamicImport } from './utils/staleChunkRecovery'
 import { doorStyles, finishes, glassOptions } from './data/options'
-import { POPULAR_STYLES, popularStyleIdMatching } from './data/popularStyles'
 import { hardwareDisplayName, hardwareOptions } from './data/hardware'
 import { autoGrainForDoorLine, doorLineChoicesForStyle, doorStyleSupportsGlass, finishesForStyle, finishTypesForDoorLine, glassDoorCodes, resolveDoorProduct } from './data/productCatalog'
 import { approvedPrivacyGlassIds } from './data/privacyGlass'
@@ -515,7 +513,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
   const [errors, setErrors] = useState<Partial<Record<keyof ContactForm, string>>>({})
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const submissionAttemptRef = useRef<{ fingerprint: string; submissionId: string } | null>(null)
+  const submissionAttemptRef = useRef<{ fingerprint: string; submissionId: string; succeeded?: boolean } | null>(null)
   const [submitError, setSubmitError] = useState('')
   const [pendingCustomerAction, setPendingCustomerAction] = useState<null | 'download-pdf' | 'open-visualizer'>(null)
   const [completedCustomerAction, setCompletedCustomerAction] = useState<null | 'download-pdf' | 'open-visualizer'>(null)
@@ -1540,61 +1538,6 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
     startOver()
   }
 
-  const applyPopularStyle = (popularStyleId: string) => {
-    const preset = POPULAR_STYLES.find((item) => item.id === popularStyleId)
-    if (!preset) return
-    const config = preset.configuration
-    const finishId = config.selectedFinishType === 'stain' ? config.selectedStain : config.selectedPaint
-    setReturningFromVisualizer(false)
-    setEditReturnTo(null)
-    setEditPageId(null)
-    setEditReturnError('')
-    setSubmitted(false)
-    setBuilderPreviewView('Exterior')
-    setSelectedDoorConfigurationType(config.selectedDoorConfigurationType)
-    setStyleId(config.styleId)
-    setDoorLineId(config.doorLineId)
-    setGrainId(config.grainId)
-    setSidelites(config.sidelites)
-    setSideliteStyleId(config.sideliteStyleId)
-    setSideliteGlassCategory(config.sideliteGlassCategory)
-    setSideliteGlassId(config.sideliteGlassId)
-    setSideliteGlassGroupKey(config.sideliteGlassGroupKey)
-    setSideliteGlassVariantConfirmed(config.sideliteGlassVariantConfirmed)
-    setSideliteGridLocation(config.sideliteGridLocation)
-    setSideliteGridStyle(config.sideliteGridStyle)
-    setSideliteGridPattern(config.sideliteGridPattern)
-    setSideliteGridColor(config.sideliteGridColor)
-    setSideliteGridWidth(config.sideliteGridWidth)
-    setSelectedFinishType(config.selectedFinishType)
-    setSelectedPaint(config.selectedPaint)
-    setSelectedStain(config.selectedStain)
-    setJambType(config.jambType || 'timber')
-    setJambFinishType(config.jambFinishType)
-    setJambFinishColor(config.jambFinishColor)
-    setJambFinishOverridden(false)
-    setSelectedGlassCategory(config.selectedGlassCategory)
-    setGlassId(config.glassId)
-    setSelectedGlassGroupKey(config.selectedGlassGroupKey)
-    setGlassVariantConfirmed(config.glassVariantConfirmed)
-    setGlassFrameColorMode(config.glassFrameColorMode)
-    setGlassFrameFinishId(config.glassFrameFinishId)
-    setGlassFrameFinishType(config.glassFrameFinishType)
-    setGridPathId(config.gridPathId)
-    setGridStyle(config.gridStyle)
-    setGridPattern(config.gridPattern)
-    setGridColor(config.gridColor)
-    setGridWidth(config.gridWidth)
-    setHardwareId(config.hardwareId)
-    setDoubleDoorLockPrep(config.doubleDoorLockPrep)
-    setDoorSwingId(config.doorSwingId)
-    lastGlassParent.current = `${config.styleId}|${config.doorLineId}|${config.grainId}`
-    lastJambDoorFinishId.current = finishId
-    lastGlassFrameDoorFinishId.current = finishId
-    setScreen('builder')
-    setStep(99)
-  }
-
   const canVisitStep = (target: number) => {
     const targetStep = steps[target]
     if (!targetStep) return false
@@ -2000,17 +1943,20 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
       const configuration = currentDoorConfiguration
       const flattenedSubmission = buildDoorBuilderSubmissionPayload({ configuration, contact, linkedDealerName: dealerBrand?.companyName })
       const doorConfiguration = { schemaVersion: 1 as const, configuration }
-      const submissionFingerprint = JSON.stringify({ ...flattenedSubmission, doorConfiguration })
+      const submissionFingerprint = JSON.stringify({ ...flattenedSubmission, submitted_at: undefined, doorConfiguration })
       const submissionId = submissionAttemptRef.current?.fingerprint === submissionFingerprint
         ? submissionAttemptRef.current.submissionId
         : crypto.randomUUID()
-      submissionAttemptRef.current = { fingerprint: submissionFingerprint, submissionId }
-      await submitQuote({
+      // The same door and contact details that already went through are never posted again (no duplicate lead or PDF email).
+      const alreadySubmitted = submissionAttemptRef.current?.fingerprint === submissionFingerprint && submissionAttemptRef.current.succeeded === true
+      submissionAttemptRef.current = { fingerprint: submissionFingerprint, submissionId, succeeded: alreadySubmitted }
+      if (!alreadySubmitted) await submitQuote({
         ...flattenedSubmission,
         submissionId,
         doorConfiguration,
         dealerSlug,
       })
+      submissionAttemptRef.current = { fingerprint: submissionFingerprint, submissionId, succeeded: true }
       const completedAction = pendingCustomerAction
       setCustomerFormCompleted(true)
       setPendingCustomerAction(null)
@@ -2097,7 +2043,14 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
     lockSetup: selectedDoubleDoorLockPrep?.name ?? 'Not applicable',
     doorSwing: selectedDoorSwing?.name ?? 'Not selected',
   }
-  const feedbackStep = screen === 'builder' ? `${currentStep}: ${currentPage}` : screen
+  // After a successful submission the builder is never rendered underneath a confirmation. The success screen takes its
+  // place (including when the customer comes Back from the Visualizer) until Start a New Build or another path clears `submitted`.
+  const successScreenActive = submitted && (screen === 'builder' || (screen === 'customer-form' && completedCustomerAction !== 'open-visualizer'))
+  const startNewBuild = () => {
+    startOver()
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+  const feedbackStep = successScreenActive ? 'submission-success' : screen === 'builder' ? `${currentStep}: ${currentPage}` : screen
 
   useEffect(() => {
     if (screen !== 'builder') return
@@ -2130,15 +2083,6 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
     />
   }
 
-  const activePopularStyleId = popularStyleIdMatching({
-    selectedDoorConfigurationType, styleId, doorLineId, grainId, sidelites, sideliteStyleId,
-    sideliteGlassCategory, sideliteGlassId, sideliteGlassGroupKey, sideliteGlassVariantConfirmed,
-    sideliteGridLocation, sideliteGridStyle, sideliteGridPattern, sideliteGridColor, sideliteGridWidth,
-    selectedFinishType, selectedPaint, selectedStain, jambType, jambFinishType, jambFinishColor,
-    jambFinishOverridden, selectedGlassCategory, glassId, selectedGlassGroupKey, glassVariantConfirmed,
-    glassFrameColorMode, glassFrameFinishId, glassFrameFinishType, gridPathId, gridStyle, gridPattern,
-    gridColor, gridWidth, hardwareId, doubleDoorLockPrep, doorSwingId,
-  })
   // What the page looks like: the dealer's branding on a dealer link, the saved Main HGI branding on the root (only after a Super Admin saved one), otherwise the built-in look. Leads, PDFs, title and dealer attribution still use dealerBrand only.
   const brandLook = dealerBrand ?? mainBrand
   const dealerLogoLayout = brandLook ? dealerLogoPlacement(brandLook) : null
@@ -2157,7 +2101,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
 
   return (
     <div
-      className={`app builder-typography ${screen === 'home' ? 'home-app' : screen === 'visualizer' ? 'visualizer-app' : screen === 'customer-form' ? 'customer-form-app' : ''} ${screen === 'builder' && isVisualizerEditing ? 'visualizer-editing' : ''} ${screen === 'builder' && currentPage === 'review' && submitted ? 'review-confirmation-centered' : ''} ${brandLook ? 'dealer-cobranded' : ''}${isMainHgiBrand(brandLook) ? ' main-hgi-branded' : ''} ${brandLook && dealerHeroShowsLogo(brandLook) ? 'dealer-logo-in-hero' : ''} ${brandLook && dealerLocations?.explicit && screen === 'home' && dealerHeaderChoice ? 'dealer-header-logo-shown' : ''} ${brandLook && isLightBrandColor(brandLook.secondaryColor) ? 'dealer-secondary-light' : ''}`}
+      className={`app builder-typography ${screen === 'home' ? 'home-app' : screen === 'visualizer' ? 'visualizer-app' : screen === 'customer-form' || successScreenActive ? 'customer-form-app' : ''} ${screen === 'builder' && !successScreenActive && isVisualizerEditing ? 'visualizer-editing' : ''} ${brandLook ? 'dealer-cobranded' : ''}${isMainHgiBrand(brandLook) ? ' main-hgi-branded' : ''} ${brandLook && dealerHeroShowsLogo(brandLook) ? 'dealer-logo-in-hero' : ''} ${brandLook && dealerLocations?.explicit && screen === 'home' && dealerHeaderChoice ? 'dealer-header-logo-shown' : ''} ${brandLook && isLightBrandColor(brandLook.secondaryColor) ? 'dealer-secondary-light' : ''}`}
       data-appearance-mode={brandLook ? appearanceMode(brandLook.appearance) : undefined}
       style={brandLook ? dealerBrandStyle(brandLook) : undefined}
     >
@@ -2246,6 +2190,10 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
           </div>
         </section>
         <div className="home-preview-caption"><p>Made to complement your home.</p><p>Styles. Finishes. Glass. Hardware.</p></div>
+      </main> : successScreenActive ? <main className="customer-form-page submission-success-page">
+        <section className="customer-form-screen" aria-labelledby="customer-form-title">
+          <SubmissionConfirmation fullName={contact.fullName} email={contact.email} pdfDownloaded={completedCustomerAction === 'download-pdf'} onTryVisualizer={() => showScreen('visualizer')} onStartNewBuild={startNewBuild} />
+        </section>
       </main> : screen === 'customer-form' ? <main className="customer-form-page">
         <section className={`customer-form-screen ${submitted && completedCustomerAction === 'open-visualizer' ? 'visualizer-success-screen' : ''}`} aria-labelledby="customer-form-title">
           <button type="button" className="back" onClick={() => { setPendingCustomerAction(null); setCompletedCustomerAction(null); setSubmitted(false); goTo(pages.indexOf('review')); showScreen('builder') }}><ArrowLeft size={17} /> Back to Review</button>
@@ -2259,7 +2207,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
             {submitError && <p className="submit-error" role="alert">{submitError}</p>}
             <button className="submit-button" type="button" disabled={submitting} onClick={submit}><Send size={18} /> {submitting ? 'Preparing & Sending...' : pendingCustomerAction === 'open-visualizer' ? 'Continue to Visualizer' : pendingCustomerAction === 'download-pdf' ? 'Submit & Download PDF' : 'Send My Door Configuration'}</button>
             <p className="privacy"><ShieldCheck size={15} /> Your information is kept private and never sold.</p>
-          </div> : completedCustomerAction === 'open-visualizer' ? <div className="success visualizer-form-confirmation visualizer-home-success-card">
+          </div> : <div className="success visualizer-form-confirmation visualizer-home-success-card">
             <div className="visualizer-confirmation-layout">
               <div className="visualizer-confirmation-intro">
                 <span className="visualizer-success-indicator" aria-hidden="true"><Check size={24} /></span>
@@ -2270,7 +2218,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
               </div>
               <div className="visualizer-confirmation-graphic"><img src="/assets/visualizer/view-on-your-home-tablet.webp" alt="A configured door visualized on a home entrance" /></div>
             </div>
-          </div> : <SubmissionConfirmation fullName={contact.fullName} onContinue={() => showScreen('visualizer')} onReview={() => { setSubmitted(false); setCompletedCustomerAction(null); goTo(pages.indexOf('review')); showScreen('builder') }} />}
+          </div>}
         </section>
       </main> : screen === 'visualizer' ? null : <>
       {editModeControls}
@@ -2309,7 +2257,6 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
                   <span>Step {activeMainStepIndex + 1} of {steps.length} · {currentStep}</span>
                 </div>
                 {currentPage === 'door-configuration' && <FindMyDoorLink dealerSlug={dealerSlug} variant="step" />}
-                {currentPage === 'door-configuration' && <PopularStyles selectedId={activePopularStyleId} onSelect={applyPopularStyle} />}
                 <div className="step-title-row">
                   <h1>{currentPage === 'door-configuration' ? 'Choose Your Door Configuration' : currentPage === 'door-style' ? 'Choose a Door Style' : currentPage === 'door-line' ? 'Choose Your Door Line' : currentPage === 'door-grain' ? 'Choose Your Door Grain' : currentPage === 'sidelites' ? 'Choose Your Sidelites' : currentPage === 'sidelite-style' ? 'Choose Your Sidelite Slab' : currentPage === 'door-finish' ? 'Choose Your Door Finish' : currentPage === 'jamb-type' ? 'Choose Your Jamb Type' : currentPage === 'jamb-finish' ? 'Choose Your Jamb Finish' : currentPage === 'glass-type' ? 'Choose Main Door Glass Type' : currentPage === 'glass' ? 'Choose Main Door Glass' : currentPage === 'glass-variant' ? `Choose ${selectedGlassGroup?.title ?? 'Glass'} Finish` : currentPage === 'glass-frame-color' ? 'Choose Glass Frame Color' : currentPage === 'grid-location' ? 'Choose Main Door Grid Location' : currentPage === 'grid-style' ? 'Choose Main Door Grid Style' : currentPage === 'grid-pattern' ? 'Choose Main Door Grid Pattern' : currentPage === 'grid-color' ? 'Choose Main Door Grid Color' : currentPage === 'grid-width' ? 'Choose Main Door Grid Width' : currentPage === 'sidelite-glass-type' ? 'Choose Sidelite Glass Type' : currentPage === 'sidelite-glass' ? 'Choose Sidelite Glass' : currentPage === 'sidelite-glass-variant' ? `Choose ${selectedSideliteGlassGroup?.title ?? 'Sidelite Glass'} Finish` : currentPage === 'sidelite-grid-location' ? 'Choose Sidelite Grid Location' : currentPage === 'sidelite-grid-style' ? 'Choose Sidelite Grid Style' : currentPage === 'sidelite-grid-pattern' ? 'Choose Sidelite Grid Pattern' : currentPage === 'sidelite-grid-color' ? 'Choose Sidelite Grid Color' : currentPage === 'sidelite-grid-width' ? 'Choose Sidelite Grid Width' : currentPage === 'lock-setup' ? 'Lock Setup' : currentPage === 'hardware' ? 'Choose Your Hardware' : 'Choose Your Door Swing'}</h1>
                 </div>
@@ -2404,13 +2351,6 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
               {pdfError && <p className="submit-error" role="alert">{pdfError}</p>}
             </div>
           </>}
-
-          {submitted && <div className="success post-submit-visualizer">
-            <span><Check size={32} /></span><small>Configuration received</small><h1>Thanks, {contact.fullName}.</h1>
-            <p>Your configuration PDF will be sent to <strong>{contact.email}</strong>.</p>
-            <p>While you wait, see how your configured door could look on your own home.</p>
-            <button className="post-submit-visualizer-button" onClick={() => showScreen('visualizer')}><Eye size={19} /> Try the Door Visualizer <ArrowRight size={17} /></button>
-          </div>}
 
               <div className="builder-actions" aria-label="Builder actions">
                 <div className="builder-step-actions">

@@ -75,7 +75,7 @@ try {
     assert.equal(await page.getByRole('link', { name: 'Call Home Guard Industries at 1-800-525-1885' }).count(), 1)
     assert.equal(await page.getByRole('link', { name: 'Visit the Home Guard Industries website' }).count(), 1)
     assert.equal(await page.locator('header').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(240, 180, 41)')
-    assert.equal(await page.locator('header').evaluate(element => getComputedStyle(element).color), 'rgb(16, 20, 23)')
+    assert.equal(await page.locator('header').evaluate(element => getComputedStyle(element).color), 'rgb(0, 0, 0)')
     assert.equal(await page.locator('.start-building').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(36, 86, 166)')
     assert.equal(await page.locator('.site-footer').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(240, 180, 41)')
     const footerBox = await page.locator('.site-footer').boundingBox()

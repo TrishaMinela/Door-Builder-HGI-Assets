@@ -90,23 +90,22 @@
 /* Selection marks that used the Button color follow the Accent Color as well,
    so a custom accent covers every selected card, check mark, step bar and
    heading underline. Buttons, links and text keep the Button color. */
-.dealer-cobranded[style*="--dealer-accent"] :is(.option-card, .glass-choice-card, .hardware-option-card, .door-catalog-card, .sidelite-catalog-card, .door-image-card, .popular-styles-row button).selected {
+.dealer-cobranded[style*="--dealer-accent"] :is(.option-card, .glass-choice-card, .hardware-option-card, .door-catalog-card, .sidelite-catalog-card, .door-image-card).selected {
   --peacock: var(--dealer-accent);
   --green: var(--dealer-accent);
   --dealer-primary: var(--dealer-accent);
   --selected-card-accent: var(--dealer-accent);
+  /* Text in a selected card is drawn in the accent: use its readable form (utils/contrast.ts). */
+  --brand-text: var(--accent-text, var(--dealer-accent));
+  --brand-ink: var(--accent-ink, var(--dealer-accent-foreground));
   --selected-card-shadow: 0 9px 22px color-mix(in srgb, var(--dealer-accent) 22%, transparent);
 }
 
 /* Light or white accents (darkened to reach 3:1): add a dark outer ring so the
    selected card is unmistakable next to the light gray borders of the others.
    The repeated .selected outranks the card grids' own selected outlines. */
-.dealer-cobranded[style*="--dealer-accent-ring"] :is(.option-card, .glass-choice-card, .hardware-option-card, .door-catalog-card, .sidelite-catalog-card, .door-image-card, .popular-styles-row button).selected.selected.selected {
+.dealer-cobranded[style*="--dealer-accent-ring"] :is(.option-card, .glass-choice-card, .hardware-option-card, .door-catalog-card, .sidelite-catalog-card, .door-image-card).selected.selected.selected {
   outline: 2px solid var(--dealer-accent-ring);
-}
-
-.dealer-cobranded[style*="--dealer-accent"] .popular-styles-row button:hover {
-  border-color: var(--dealer-accent);
 }
 
 .dealer-cobranded[style*="--dealer-accent"] :is(.check, .door-image-check) {
