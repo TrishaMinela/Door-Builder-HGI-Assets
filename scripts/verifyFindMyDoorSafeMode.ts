@@ -8,7 +8,7 @@ import generateVisualization from '../api/generate-door-visualization'
 import submitDoorBuilder from '../api/submit-door-builder'
 import { assembleRecommendations } from '../src/features/find-my-door/assembleRecommendations'
 import { buildDoorBuilderSubmissionPayload } from '../src/utils/submission'
-import { findMyDoorLeadDeliveryBlocked, findMyDoorSafeModeEnabled, SAFE_MODE_BLOCKED_DESTINATIONS } from '../server/findMyDoorSafeModeFlag'
+import { findMyDoorLeadDeliveryBlocked, findMyDoorSafeModeEnabled, safeImageDelayMs, SAFE_MODE_BLOCKED_DESTINATIONS } from '../server/findMyDoorSafeModeFlag'
 import { SAFE_HOUSE_READING, safeRecommendations } from '../server/findMyDoorSafeMode'
 
 const savedEnv = [
@@ -97,6 +97,11 @@ try {
   assert.equal(findMyDoorSafeModeEnabled({ FIND_MY_DOOR_SAFE_MODE: '1', VERCEL_ENV: 'production' }), false)
   assert.equal(findMyDoorSafeModeEnabled({ FIND_MY_DOOR_SAFE_MODE: '1', VERCEL_ENV: 'preview' }), true)
   assert.equal(findMyDoorSafeModeEnabled({ FIND_MY_DOOR_SAFE_MODE: '1' }), true)
+  assert.equal(safeImageDelayMs({ FIND_MY_DOOR_SAFE_MODE: '1', FIND_MY_DOOR_SAFE_IMAGE_DELAY_MS: '2500' }), 2500)
+  assert.equal(safeImageDelayMs({ FIND_MY_DOOR_SAFE_MODE: '1', VERCEL_ENV: 'production', FIND_MY_DOOR_SAFE_IMAGE_DELAY_MS: '2500' }), 0)
+  assert.equal(safeImageDelayMs({ FIND_MY_DOOR_SAFE_IMAGE_DELAY_MS: '2500' }), 0)
+  assert.equal(safeImageDelayMs({ FIND_MY_DOOR_SAFE_MODE: '1', FIND_MY_DOOR_SAFE_IMAGE_DELAY_MS: '999999' }), 10_000)
+  assert.equal(safeImageDelayMs({ FIND_MY_DOOR_SAFE_MODE: '1' }), 0)
 
   const flagSource = readFileSync(new URL('../server/findMyDoorSafeModeFlag.ts', import.meta.url), 'utf8')
   assert.equal(/searchParams|VITE_|req\.headers|request\.url/.test(flagSource), false)
@@ -105,6 +110,7 @@ try {
     const text = readFileSync(file, 'utf8')
     assert.equal(text.includes('FIND_MY_DOOR_SAFE_MODE'), false, file)
     assert.equal(text.includes('FIND_MY_DOOR_BLOCK_LEADS'), false, file)
+    assert.equal(text.includes('FIND_MY_DOOR_SAFE_IMAGE_DELAY_MS'), false, file)
     assert.equal(text.includes('local-dealer'), false, file)
   }
 

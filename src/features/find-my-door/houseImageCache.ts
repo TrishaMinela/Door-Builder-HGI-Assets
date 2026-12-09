@@ -55,6 +55,10 @@ export function houseImageGeneration() {
   return generation
 }
 
+export function boundHousePhoto() {
+  return boundPhoto
+}
+
 export function hasHouseImage(photo: string, doorKey: string) {
   return houseImages(photo).has(doorKey)
 }
