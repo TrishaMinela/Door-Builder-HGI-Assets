@@ -139,7 +139,7 @@ async function main() {
         const logoCount = await page.locator('header img').count()
         const logoLinks = await page.locator('header a.dealer-logo-link').count()
         assert.equal(header.background, 'rgb(142, 187, 83)', `${slug} ${width} header`)
-        assert.equal(header.color, 'rgb(16, 20, 23)', `${slug} ${width} header text`)
+        assert.equal(header.color, 'rgb(0, 0, 0)', `${slug} ${width} header text`)
         assert.equal(logoCount, slug === 'uhr' ? 1 : 2, `${slug} logos`)
         assert.equal(logoLinks, slug === 'uhr' ? 1 : 2, `${slug} logo links`)
         assert.equal((await paintOf(page, 'header img')).filter, 'none')
@@ -172,7 +172,7 @@ async function main() {
         assert.equal((await paintOf(page, '.option-card img')).filter, 'none')
         const footer = await paintOf(page, 'footer')
         assert.equal(footer.background, 'rgb(142, 187, 83)', `${slug} ${width} footer`)
-        assert.equal(footer.color, 'rgb(16, 20, 23)')
+        assert.equal(footer.color, 'rgb(0, 0, 0)')
         await page.close()
       }
     }

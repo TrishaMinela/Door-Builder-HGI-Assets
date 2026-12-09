@@ -95,6 +95,9 @@
   --green: var(--dealer-accent);
   --dealer-primary: var(--dealer-accent);
   --selected-card-accent: var(--dealer-accent);
+  /* Text in a selected card is drawn in the accent: use its readable form (utils/contrast.ts). */
+  --brand-text: var(--accent-text, var(--dealer-accent));
+  --brand-ink: var(--accent-ink, var(--dealer-accent-foreground));
   --selected-card-shadow: 0 9px 22px color-mix(in srgb, var(--dealer-accent) 22%, transparent);
 }
 

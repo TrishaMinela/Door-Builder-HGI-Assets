@@ -98,7 +98,7 @@
 
 .popular-styles-or {
   margin: 12px 0 2px;
-  color: var(--peacock);
+  color: var(--brand-text,var(--peacock));
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .02em;
