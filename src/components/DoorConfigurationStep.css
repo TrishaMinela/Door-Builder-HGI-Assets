@@ -34,4 +34,8 @@
 }
 @media(max-width:767px){
   .configuration-step .builder-options-scroll .door-configuration-grid{--product-image-height:120px}
+  /* Phones: one full-width card per row so each card's copy is never squeezed
+     into a narrow column. The page scrolls, and the step already reserves room
+     below the cards for the sticky Previous/Next bar. */
+  .configuration-step .builder-options-scroll .door-configuration-grid{grid-template-columns:minmax(0,1fr)}
 }
