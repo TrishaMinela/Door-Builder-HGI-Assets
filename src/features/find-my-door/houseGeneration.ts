@@ -2,7 +2,7 @@ import { currentFinderSessionMode, type FinderSessionMode } from './finderSessio
 
 export const HOUSE_GENERATION_LIMIT = 3
 export const INFLIGHT_STORAGE_KEY = 'hgi-find-my-door-inflight'
-export const INTERRUPTED_HOUSE_MESSAGE = 'This picture was still being made. Choose On my house to try again.'
+export const INTERRUPTED_HOUSE_MESSAGE = 'This picture was still being made. Choose Try again.'
 
 export type HouseJobStatus = 'idle' | 'working' | 'ready' | 'error'
 export type HouseJobState = { status: HouseJobStatus; message: string }
