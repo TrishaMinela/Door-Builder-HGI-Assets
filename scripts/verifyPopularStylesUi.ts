@@ -42,7 +42,7 @@ async function harness(analysis: typeof single) {
 
 async function explore(page: Page, file: string) {
   const chooser = page.waitForEvent('filechooser')
-  await page.getByRole('button', { name: 'Explore popular styles' }).click()
+  await page.getByRole('button', { name: 'Browse popular doors' }).click()
   await (await chooser).setFiles(file)
   await page.getByRole('heading', { name: 'Start with a popular style.' }).waitFor()
 }
@@ -53,11 +53,6 @@ try {
   await first.page.getByRole('heading', { name: 'Start with one of our popular styles' }).waitFor()
   assert.equal(await first.page.getByRole('heading', { name: 'Start with a popular style.' }).count(), 0)
   await explore(first.page, join(directory, 'single.png'))
-  await first.page.getByRole('button', { name: /French Double Door/ }).click()
-  await first.page.getByText('This design stays as it is.').waitFor()
-  assert.equal(await first.page.getByRole('button', { name: 'Visualize on my house' }).isDisabled(), true)
-  assert.equal(first.counts.detect, 0)
-  assert.equal(first.counts.generate, 0)
   await first.page.getByRole('button', { name: /Modern Farmhouse/ }).click()
   await first.page.getByRole('button', { name: 'Visualize on my house' }).click()
   await first.page.getByRole('button', { name: 'Continue to Visualizer', exact: true }).waitFor()
@@ -86,6 +81,17 @@ try {
   await first.page.getByRole('heading', { name: 'Choose a Door Style', exact: true }).waitFor()
   assert.equal(new URL(first.page.url()).pathname, '/')
   await first.page.close()
+
+  const mismatched = await harness({ ...single, doorStructure: 'double', summary: 'Two doors.' })
+  await mismatched.page.goto('http://127.0.0.1:5396/findmydoor')
+  await explore(mismatched.page, join(directory, 'single.png'))
+  await mismatched.page.getByRole('button', { name: /Modern Farmhouse/ }).click()
+  await mismatched.page.getByText('This design stays as it is.').waitFor()
+  await mismatched.page.getByRole('button', { name: 'Open in the Door Builder' }).waitFor()
+  assert.equal(await mismatched.page.getByRole('button', { name: 'Visualize on my house' }).isDisabled(), true)
+  assert.equal(mismatched.counts.detect, 0)
+  assert.equal(mismatched.counts.generate, 0)
+  await mismatched.page.close()
 
   const arch = await harness(arched)
   await arch.page.goto('http://127.0.0.1:5396/findmydoor')

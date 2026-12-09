@@ -461,7 +461,6 @@ export function FindMyDoorPage() {
             {(rejection || pageError) && <p className="find-door-note find-door-note-error" role="alert">{rejection || pageError}</p>}
             <div className="find-door-actions builder-actions">
               {upload(!photoUrl)}
-              <button type="button" className="next find-door-explore" onClick={explorePopular}>Explore popular styles</button>
               {photoUrl && <button type="button" className="next" onClick={() => { setPageError(''); setStep('style') }}>Continue <ArrowRight size={16} /></button>}
             </div>
             <p className="find-door-hint">{reading ? 'Reading the entrance in the background.' : 'Best results: daylight, straight on, whole entry in frame.'}</p>
@@ -471,7 +470,10 @@ export function FindMyDoorPage() {
           </figure>
         </div>
         <section className="find-door-gallery" aria-labelledby="find-door-gallery-title">
-          <h2 id="find-door-gallery-title">Start with one of our popular styles</h2>
+          <div className="find-door-gallery-heading">
+            <h2 id="find-door-gallery-title">Start with one of our popular styles</h2>
+            <button type="button" className="find-door-browse" onClick={explorePopular}>Browse popular doors <ArrowRight size={16} /></button>
+          </div>
           <div className="find-door-marquee">
             <div className="find-door-marquee-track">
               <div className="find-door-marquee-set">
