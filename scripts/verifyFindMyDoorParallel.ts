@@ -144,6 +144,8 @@ assert.match(page, /if \(mode === 'house'\) houseRef\.current\?\.seeOnHouse\(\)/
 assert.match(render, /houseImages\(photo\)\.fulfill\(activeDoor/)
 assert.equal(render.includes('setSelected'), false)
 assert.match(render, /startHouseJob\(activeDoor/)
+assert.match(render, /houseJob\(activeDoor\)\.message === INTERRUPTED_HOUSE_MESSAGE\) return/)
+assert.match(render, /clearInterruptedHouseJob\(doorKey\); seeOnHouse\(\)/)
 assert.match(page, /find-door-card-progress/)
 
 console.log('PASS Find My Door parallel generation: three run together, a fourth waits, a repeat click does not send again, a failure retries alone, and a refresh does not start a new request.')

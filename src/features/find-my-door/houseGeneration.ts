@@ -87,6 +87,10 @@ export function interruptedHouseDoors(mode: FinderSessionMode = currentFinderSes
 }
 
 /** Doors whose image request was still running when the page closed. Does not start a new request. */
+export function clearInterruptedHouseJob(doorKey: string) {
+  if (houseJob(doorKey).message === INTERRUPTED_HOUSE_MESSAGE) setJob(doorKey, { status: 'idle', message: '' })
+}
+
 export function noteInterruptedHouseJobs(hasImage: (doorKey: string) => boolean) {
   for (const doorKey of interruptedHouseDoors()) {
     if (hasImage(doorKey)) {

@@ -5,7 +5,7 @@ import { AiVisualizationError, generateAiVisualization } from '../home-visualize
 import { detectEntranceStructure } from '../home-visualizer/entranceDetection'
 import type { EntranceDetection } from '../home-visualizer/entranceFitStrategy'
 import { boundHousePhoto, houseImages } from './houseImageCache'
-import { clearHouseInFlight, houseJob, markHouseInFlight, startHouseJob, subscribeHouseJobs, type HouseJobState } from './houseGeneration'
+import { clearHouseInFlight, clearInterruptedHouseJob, houseJob, INTERRUPTED_HOUSE_MESSAGE, markHouseInFlight, startHouseJob, subscribeHouseJobs, type HouseJobState } from './houseGeneration'
 import type { ResolvedRecommendation } from './resolveRecommendation'
 
 type Props = {
@@ -110,6 +110,7 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
     const photo = photoRef.current
     const current = resolvedRef.current
     const activeDoor = current.cacheKey
+    if (houseJob(activeDoor).message === INTERRUPTED_HOUSE_MESSAGE) return
     if (houseImages(photo).begin(activeDoor) !== 'start') return
     const configuration = current.configuration
     const finish = current.finish
@@ -145,7 +146,9 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
         const aborted = error instanceof Error && error.name === 'AbortError'
         if (!aborted) clearHouseInFlight(activeDoor)
         if (boundHousePhoto() === photo) houseImages(photo).fail(activeDoor)
-        throw new Error(failureMessage(error, aborted || controller.signal.aborted), { cause: error })
+        // This project's TypeScript lib cannot represent Error's cause argument.
+        // eslint-disable-next-line preserve-caught-error
+        throw new Error(failureMessage(error, aborted || controller.signal.aborted))
       } finally {
         window.clearTimeout(timeout)
       }
@@ -158,6 +161,6 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
     <ConfiguredDoorSource configurationKey={doorKey} previewProps={resolved.preview} onStateChange={onDoorSource} />
     {showHouse && status === 'ready' && cached && <div className="find-door-comparison" style={{ '--find-door-photo-ratio': photoRatio } as CSSProperties}><CleanupComparisonSlider originalSrc={photoUrl} cleanupSrc={cached} imageAlt={`${resolved.title} on your house`} originalLabel="Before" resultLabel="After" ariaLabel="Before and after comparison of your house and this door" visible /></div>}
     {showHouse && status === 'working' && <div className="find-door-house-status" role="status"><span className="find-door-progress" /><p>Placing this door on your photo.</p></div>}
-    {showHouse && status === 'error' && <div className="find-door-house-status" role="alert"><p className="find-door-note find-door-note-error">{message}</p><button type="button" className="find-door-quiet" onClick={seeOnHouse}>Try again</button></div>}
+    {showHouse && status === 'error' && <div className="find-door-house-status" role="alert"><p className="find-door-note find-door-note-error">{message}</p><button type="button" className="find-door-quiet" onClick={() => { clearInterruptedHouseJob(doorKey); seeOnHouse() }}>Try again</button></div>}
   </>
 })
