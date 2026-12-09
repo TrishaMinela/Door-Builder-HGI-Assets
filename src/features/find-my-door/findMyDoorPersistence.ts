@@ -1,6 +1,7 @@
 import { setHouseImagePersist, houseImages } from './houseImageCache.js'
 import type { EntranceAnalysis } from './entranceStructure.js'
 import { currentFinderSessionMode, type FinderSessionMode } from './finderSessionMode.js'
+import { INFLIGHT_STORAGE_KEY, noteInterruptedHouseJobs, rememberInFlightPhoto } from './houseGeneration.js'
 import type { ContactForm } from '../../types.js'
 import type { LightPreference, StyleMood } from './types.js'
 
@@ -68,6 +69,7 @@ function discardSessionRecords() {
     sessionStorage.removeItem(PROGRESS_KEY)
     sessionStorage.removeItem(ANALYSIS_KEY)
     sessionStorage.removeItem(RECOMMENDATION_KEY)
+    sessionStorage.removeItem(INFLIGHT_STORAGE_KEY)
   } catch { /* private browsing */ }
 }
 
@@ -240,6 +242,8 @@ export async function bindHouseSession(photoUrl: string, photoKey: string) {
   for (const [doorKey, image] of saved) {
     if (!cache.has(doorKey)) cache.fulfill(doorKey, image, mode)
   }
+  rememberInFlightPhoto(photoKey)
+  noteInterruptedHouseJobs((doorKey) => cache.has(doorKey))
 }
 
 export async function clearFinderSession() {
@@ -248,6 +252,7 @@ export async function clearFinderSession() {
     sessionStorage.removeItem(PROGRESS_KEY)
     sessionStorage.removeItem(ANALYSIS_KEY)
     sessionStorage.removeItem(RECOMMENDATION_KEY)
+    sessionStorage.removeItem(INFLIGHT_STORAGE_KEY)
   } catch { /* private browsing */ }
   await deleteAllValues()
 }

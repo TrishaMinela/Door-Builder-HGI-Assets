@@ -4,7 +4,8 @@ import { ConfiguredDoorSource, type DoorSourceState } from '../home-visualizer/C
 import { AiVisualizationError, generateAiVisualization } from '../home-visualizer/aiVisualization'
 import { detectEntranceStructure } from '../home-visualizer/entranceDetection'
 import type { EntranceDetection } from '../home-visualizer/entranceFitStrategy'
-import { houseImageGeneration, houseImages } from './houseImageCache'
+import { boundHousePhoto, houseImages } from './houseImageCache'
+import { clearHouseInFlight, houseJob, markHouseInFlight, startHouseJob, subscribeHouseJobs, type HouseJobState } from './houseGeneration'
 import type { ResolvedRecommendation } from './resolveRecommendation'
 
 type Props = {
@@ -19,10 +20,6 @@ type Props = {
 export type HouseRenderHandle = { seeOnHouse: () => void }
 
 const emptySource: DoorSourceState = { url: '', width: 0, height: 0, error: '', ready: false }
-
-function liveKey(photo: string, doorKey: string) {
-  return `${photo}\u0000${doorKey}`
-}
 
 async function snapshotDoor(url: string) {
   const blob = await fetch(url).then((response) => response.blob())
@@ -48,6 +45,7 @@ function waitForDoorSource(doorKey: string, sourceDoorRef: { current: string }, 
       if (signal.aborted) { reject(new DOMException('Aborted', 'AbortError')); return }
       const latest = sourceRef.current
       if (sourceDoorRef.current === doorKey && latest.ready && latest.url) { resolve(latest.url); return }
+      if (sourceDoorRef.current !== doorKey && performance.now() - started > 400) { reject(new Error('Choose On my house to try again.')); return }
       if (sourceDoorRef.current === doorKey && latest.error && performance.now() - started > 1000) { reject(new Error(latest.error)); return }
       if (performance.now() - started > 30_000) { reject(new Error('We couldn’t prepare this door. Try again.')); return }
       window.setTimeout(check, 200)
@@ -58,8 +56,8 @@ function waitForDoorSource(doorKey: string, sourceDoorRef: { current: string }, 
 
 export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRender({ photoUrl, resolved, showHouse, entranceDetection, onProgress }, ref) {
   const [doorSource, setDoorSource] = useState<DoorSourceState>(emptySource)
-  const [live, setLive] = useState<{ key: string; status: 'idle' | 'working' | 'ready' | 'error'; message: string }>({ key: '', status: 'idle', message: '' })
   const [photoRatio, setPhotoRatio] = useState('3 / 2')
+  const [job, setJob] = useState<HouseJobState>({ status: 'idle', message: '' })
   const detection = useRef<EntranceDetection | null>(null)
   const sourceRef = useRef(doorSource)
   const sourceDoorRef = useRef(resolved.cacheKey)
@@ -79,9 +77,8 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
   const images = houseImages(photoUrl)
   const doorKey = resolved.cacheKey
   const cached = images.get(doorKey) ?? ''
-  const key = liveKey(photoUrl, doorKey)
-  const status = cached ? 'ready' : live.key === key ? live.status : 'idle'
-  const message = !cached && live.key === key ? live.message : ''
+  const status = cached ? 'ready' : job.status === 'working' ? 'working' : job.status === 'error' ? 'error' : 'idle'
+  const message = job.message
 
   useEffect(() => {
     if (entranceDetection !== undefined) {
@@ -104,39 +101,33 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
 
   useEffect(() => { onProgressRef.current?.(status) }, [status])
 
+  useEffect(() => {
+    setJob(houseJob(doorKey))
+    return subscribeHouseJobs(() => setJob(houseJob(doorKey)))
+  }, [doorKey])
+
   const seeOnHouse = useCallback(() => {
     const photo = photoRef.current
     const current = resolvedRef.current
     const activeDoor = current.cacheKey
-    const store = houseImages(photo)
-    const saved = store.get(activeDoor)
-    const activeKey = liveKey(photo, activeDoor)
-    if (saved) {
-      setLive({ key: activeKey, status: 'ready', message: '' })
-      return
-    }
-    const decision = store.begin(activeDoor)
-    if (decision === 'inflight') {
-      setLive({ key: activeKey, status: 'working', message: '' })
-      return
-    }
-    const started = houseImageGeneration()
-    const controller = new AbortController()
-    const timeout = window.setTimeout(() => controller.abort(), 170_000)
+    if (houseImages(photo).begin(activeDoor) !== 'start') return
     const configuration = current.configuration
     const finish = current.finish
     const glassFrameFinish = current.preview.glassFrameFinish ?? null
     const entranceDetection = detection.current
-    setLive({ key: activeKey, status: 'working', message: '' })
-    void (async () => {
+    startHouseJob(activeDoor, async () => {
+      const controller = new AbortController()
+      const timeout = window.setTimeout(() => controller.abort(), 170_000)
       try {
         let sourceUrl = sourceDoorRef.current === activeDoor && sourceRef.current.ready ? sourceRef.current.url : ''
         if (!sourceUrl) {
-          if (sourceRef.current.error) sourceRef.current.retry?.()
+          if (sourceRef.current.error && sourceDoorRef.current === activeDoor) sourceRef.current.retry?.()
           sourceUrl = await waitForDoorSource(activeDoor, sourceDoorRef, sourceRef, controller.signal)
         }
+        if (sourceDoorRef.current !== activeDoor) throw new Error('Choose On my house to try again.')
         const productReferenceUrl = await snapshotDoor(sourceUrl)
-        if (houseImageGeneration() !== started) return
+        if (boundHousePhoto() !== photo) return
+        markHouseInFlight(activeDoor)
         const result = await generateAiVisualization({
           photoUrl: photo,
           productReferenceUrl,
@@ -147,17 +138,18 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
           fitStrategy: 'preserve-opening',
           signal: controller.signal,
         })
-        if (houseImageGeneration() !== started) return
+        if (boundHousePhoto() !== photo) return
         houseImages(photo).fulfill(activeDoor, result.image, result.sessionMode)
-        if (photoRef.current === photo && resolvedRef.current.cacheKey === activeDoor) setLive({ key: activeKey, status: 'ready', message: '' })
+        clearHouseInFlight(activeDoor)
       } catch (error) {
-        if (houseImageGeneration() === started) houseImages(photo).fail(activeDoor)
-        if (photoRef.current !== photo || resolvedRef.current.cacheKey !== activeDoor) return
-        setLive({ key: activeKey, status: 'error', message: failureMessage(error, controller.signal.aborted) })
+        const aborted = error instanceof Error && error.name === 'AbortError'
+        if (!aborted) clearHouseInFlight(activeDoor)
+        if (boundHousePhoto() === photo) houseImages(photo).fail(activeDoor)
+        throw new Error(failureMessage(error, aborted || controller.signal.aborted), { cause: error })
       } finally {
         window.clearTimeout(timeout)
       }
-    })()
+    })
   }, [])
 
   useImperativeHandle(ref, () => ({ seeOnHouse }), [seeOnHouse])

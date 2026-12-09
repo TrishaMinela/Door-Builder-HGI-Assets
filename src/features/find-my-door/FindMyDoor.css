@@ -97,6 +97,7 @@
 @keyframes find-door-progress{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
 .find-door-picks{display:grid;gap:10px;min-width:0}
 .find-door-pick{min-width:0;border:1px solid #dfe3e8;border-radius:7px;background:#fff;box-shadow:0 3px 12px #05040b08;overflow:hidden}
+.find-door-card-progress{display:block;padding:0 12px 8px}
 .find-door-pick.selected{border-color:var(--dealer-accent,var(--gold));box-shadow:inset 4px 0 0 var(--peacock);outline:2px solid var(--dealer-accent,var(--gold));outline-offset:-2px}
 .find-door-picks .option-card{display:grid;grid-template-columns:108px minmax(0,1fr);height:auto;min-height:112px;max-height:none;width:100%;border:0;border-radius:0;box-shadow:none}
 .find-door-picks .option-card.selected{outline:none;box-shadow:none}

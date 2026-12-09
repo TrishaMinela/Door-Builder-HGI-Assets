@@ -16,6 +16,7 @@ import { prepareAiHousePhoto } from '../home-visualizer/aiVisualization'
 import { normalizePhoto } from '../home-visualizer/HomeVisualizer'
 import { HouseRender, type HouseRenderHandle } from './HouseRender'
 import { houseImages, resetHouseImages } from './houseImageCache'
+import { houseJob, subscribeHouseJobs } from './houseGeneration'
 import { finderBuildStamp } from './finderSessionMode'
 import { bindHouseSession, clearFinderSession, loadFinderPhoto, readFinderProgress, saveFinderPhoto, tabForDoor, writeFinderProgress, type DoorTab } from './findMyDoorPersistence'
 import { FEATURED_DOOR, INSPIRATION } from './inspiration'
@@ -34,6 +35,13 @@ const emptyContact: ContactForm = { fullName: '', email: '', phone: '', zip: '',
 const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif'])
 const STEP_LABEL: Record<Step, string> = { photo: 'Photo', style: 'Style', glass: 'Glass', results: 'Door' }
 const flow: Step[] = ['photo', 'style', 'glass', 'results']
+
+function CardGeneration({ doorKey }: { doorKey: string }) {
+  const [, refresh] = useState(0)
+  useEffect(() => subscribeHouseJobs(() => refresh((value) => value + 1)), [])
+  if (houseJob(doorKey).status !== 'working') return null
+  return <span className="find-door-card-progress" role="status" aria-label="Placing this door on your photo"><span className="find-door-progress" /></span>
+}
 
 function oneLine(reason: string) {
   const sentence = reason.split(/(?<=\.)\s/)[0] || reason
@@ -514,6 +522,7 @@ export function FindMyDoorPage() {
           <div className="find-door-picks" role="group" aria-label="Recommended doors">
             {recommendations.map((item, index) => <div className={index === selected ? 'find-door-pick selected' : 'find-door-pick'} key={item.cacheKey}>
               <OptionCard title={item.title} description={recommendationSubtitle(item.finishName, item.glassName)} selected={index === selected} onClick={() => chooseRecommendation(index)} visual={<span className="find-door-mini"><DoorPreview {...item.preview} view="Exterior" showViewToggle={false} /></span>} />
+              <CardGeneration doorKey={item.cacheKey} />
               {index === selected && <p className="find-door-reason">{oneLine(item.reason)}</p>}
             </div>)}
           </div>
