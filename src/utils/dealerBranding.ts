@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { PublicDealerBrand } from '../types/dealerBranding'
-import { appearanceCssVars, dealerAccent, resolvedBrandColors } from './doorBuilderAppearance'
+import { appearanceCssVars, appearanceMode, dealerAccent, resolveAppearanceValue, resolvedBrandColors } from './doorBuilderAppearance'
+import { BRAND_TEXT_SURFACES, brandContrastVars, readableTextOn } from './contrast'
 import { logoLocations, surfaceLogoSlots, type LogoLocations, type LogoSlotName } from './logoLocations'
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i
@@ -20,15 +21,20 @@ export function dealerBrandStyle(brand: PublicDealerBrand): CSSProperties {
   const bodyCustom=`DealerBody-${brand.slug}`
   const headingFont=brand.headingFontFamily==='custom'&&brand.customHeadingFontUrl?`"${headingCustom}",var(--font-heading)`:FONT_STACKS[brand.headingFontFamily||'']
   const bodyFont=brand.bodyFontFamily==='custom'&&brand.customBodyFontUrl?`"${bodyCustom}",var(--font-body)`:FONT_STACKS[brand.bodyFontFamily||'']
+  // Readable text everywhere the Button or Accent color is used (see utils/contrast.ts). A custom main background
+  // from the simplified appearance settings is one more surface that brand-colored text must read on.
+  const bodyBackground = appearanceMode(brand.appearance) === 'simple' ? resolveAppearanceValue(brand.appearance?.bodyBackground, brandColors) : null
+  const contrast = brandContrastVars({ button: primary, accent: accent.visible, surfaces: bodyBackground ? [...BRAND_TEXT_SURFACES, bodyBackground] : BRAND_TEXT_SURFACES })
   return {
     '--dealer-primary': primary,
-    '--dealer-primary-foreground': isLightBrandColor(primary) ? '#101417' : '#ffffff',
+    '--dealer-primary-foreground': readableTextOn(primary),
     '--dealer-secondary': secondary,
-    '--dealer-secondary-foreground': isLightBrandColor(secondary) ? '#101417' : '#ffffff',
+    '--dealer-secondary-foreground': readableTextOn(secondary),
     '--peacock': primary,
     '--green': primary,
     '--dealer-accent': accent.visible,
-    '--dealer-accent-foreground': accent.foreground,
+    '--dealer-accent-foreground': contrast['--accent-ink'],
+    ...contrast,
     // A very light accent was darkened to stay visible; selected cards also get a dark ring.
     ...(accent.adjusted ? { '--dealer-accent-ring': accent.foreground } : {}),
     ...(headingFont?{'--dealer-heading-font':headingFont}:{}),
