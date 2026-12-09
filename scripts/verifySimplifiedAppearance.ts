@@ -263,7 +263,8 @@ async function main() {
     assert.equal((await paintOf(brands, 'header')).color, 'rgb(0, 0, 0)')
     assert.equal((await paintOf(brands, '.builder-panel')).background, 'rgb(142, 187, 83)')
     assert.equal((await paintOf(brands, 'aside')).background, 'rgb(233, 240, 241)')
-    assert.equal((await paintOf(brands, 'footer')).color, 'rgb(255, 255, 255)')
+    // Saved white footer text is unreadable (2.2:1) on the light #8ebb53 footer, so the footer shows readable black instead.
+    assert.equal((await paintOf(brands, 'footer')).color, 'rgb(0, 0, 0)')
     await brands.close()
 
     const legacy = await browser.newPage({ viewport: { width: 1440, height: 900 } })

@@ -29,6 +29,7 @@
     "test:dealer-logo-links:ui": "node --import tsx scripts/verifyDealerLogoLinksUi.ts",
     "test:dealer-accent": "node --import tsx scripts/verifyDealerAccent.ts",
     "test:contrast": "node --import tsx scripts/verifyContrast.ts",
+    "test:footer-text-contrast": "node --import tsx scripts/verifyFooterTextContrast.ts",
     "test:submission-success": "node --import tsx scripts/verifySubmissionExperience.ts",
     "test:dealer-link-states": "node --import tsx scripts/verifyDealerLinkStates.ts",
     "test:main-hgi-branding": "node --import tsx scripts/verifyMainHgiBranding.ts",
