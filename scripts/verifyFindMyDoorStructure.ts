@@ -172,6 +172,23 @@ assert.match(houseRender, /fitStrategy: 'preserve-opening'/)
 assert.match(houseRender, /generateAiVisualization/)
 assert.match(houseRender, /onStateChange=\{onDoorSource\}/)
 assert.equal(houseRender.includes('onStateChange={(state)'), false)
+const halfLite = RECIPES.find((recipe) => recipe.styleCode === 'S')
+assert.ok(halfLite)
+const halfWithMissingSixLite = {
+  ...halfLite,
+  draft: { ...halfLite.draft, selectedGlassCategory: 'clear', glassId: 's-clear-grids', glassVariantConfirmed: true, gridPathId: 'sdl', gridPattern: '6 Lite' as const },
+}
+const halfResolved = resolveRecommendation(halfWithMissingSixLite, halfLite.defaultFinishId, 'Half lite grids stay on artwork that exists for this slab.', house, 'timeless')
+assert.ok(halfResolved, 'half lite with grids still resolves')
+const halfOverlay = halfResolved.preview.glass?.overlaysByDoorStyle.S ?? ''
+assert.match(halfOverlay, /SINT9LWH\.webp$/)
+assert.equal(halfOverlay.includes('SINT6L'), false)
+const threeQuarter = RECIPES.find((recipe) => recipe.id === 'timeless-black-34')
+assert.ok(threeQuarter)
+const sixLite = { ...threeQuarter, draft: { ...threeQuarter.draft, gridPattern: '6 Lite' as const } }
+const sixResolved = resolveRecommendation(sixLite, threeQuarter.defaultFinishId, 'Three quarter lite can use the six lite file that exists.', house, 'timeless')
+assert.match(sixResolved?.preview.glass?.overlaysByDoorStyle.F48 ?? '', /F48INT6LWH\.webp$/)
+
 for (const recipe of RECIPES) {
   const resolved = resolveRecommendation(recipe, recipe.defaultFinishId, '', house, recipe.moods[0])
   assert.ok(resolved, `${recipe.id} does not resolve`)
