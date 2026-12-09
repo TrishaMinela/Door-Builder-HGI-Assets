@@ -3,19 +3,13 @@ import { Globe, Mail, MapPin, Phone } from 'lucide-react'
 import { BetaFeedback } from './BetaFeedback'
 import { HgiAttribution } from './HgiAttribution'
 import type { PublicDealerBrand } from '../types/dealerBranding'
-import { isLightBrandColor } from '../utils/dealerBranding'
-import { resolveAppearanceValue, resolvedBrandColors } from '../utils/doorBuilderAppearance'
+import { dealerFooterContrast } from '../utils/dealerBranding'
 
 /** mainBrand: the root's saved Main HGI branding. The footer keeps the Home Guard logo and contact details, on its colors. */
 type Props = { currentStep: string; configuration: Record<string, string>; dealerAccess?: ReactNode; dealerBrand?: PublicDealerBrand | null; mainBrand?: PublicDealerBrand | null }
 
-function mainFooterIsDark(brand: PublicDealerBrand) {
-  const colors = resolvedBrandColors({ primaryColor: brand.primaryColor, secondaryColor: brand.secondaryColor })
-  return !isLightBrandColor(resolveAppearanceValue(brand.appearance?.footerBackground, colors) ?? colors.secondary)
-}
-
 export function SiteFooter({ currentStep, configuration, dealerAccess, dealerBrand, mainBrand = null }: Props) {
-  const dealerSurfaceIsDark = dealerBrand ? !isLightBrandColor(dealerBrand.secondaryColor) : false
+  const dealerSurfaceIsDark = dealerBrand ? dealerFooterContrast(dealerBrand).onDark : false
   const footerRef = useRef<HTMLElement>(null)
   useEffect(() => {
     const footer = footerRef.current
@@ -50,7 +44,7 @@ export function SiteFooter({ currentStep, configuration, dealerAccess, dealerBra
       {dealerBrand
         ? <HgiAttribution onDarkBackground={dealerSurfaceIsDark} />
         : mainBrand
-        ? <div className="hgi-attribution hgi-attribution--main"><a href="https://homeguardindustries.com" target="_blank" rel="noreferrer" aria-label="Home Guard Industries website"><img src={mainFooterIsDark(mainBrand) ? '/assets/branding/hgi-logo-white.png' : '/assets/branding/hgi-logo-black.webp'} alt="Home Guard Industries" /></a></div>
+        ? <div className="hgi-attribution hgi-attribution--main"><a href="https://homeguardindustries.com" target="_blank" rel="noreferrer" aria-label="Home Guard Industries website"><img src={dealerFooterContrast(mainBrand).onDark ? '/assets/branding/hgi-logo-white.png' : '/assets/branding/hgi-logo-black.webp'} alt="Home Guard Industries" /></a></div>
         : <a className="site-footer-logo" href="https://homeguardindustries.com" target="_blank" rel="noreferrer" aria-label="Home Guard Industries website"><img src="/assets/branding/hgi-logo-white.png" alt="Home Guard Industries" /></a>}
     </div>
     <div className="site-footer-contact">

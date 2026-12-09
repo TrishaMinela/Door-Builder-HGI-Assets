@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { PublicDealerBrand } from '../types/dealerBranding'
 import { appearanceCssVars, appearanceMode, dealerAccent, resolveAppearanceValue, resolvedBrandColors } from './doorBuilderAppearance'
-import { BRAND_TEXT_SURFACES, brandContrastVars, readableTextOn } from './contrast'
+import { BRAND_TEXT_SURFACES, WCAG_AA_NORMAL_TEXT, brandContrastVars, contrastRatio, parseHexColor, readableTextOn } from './contrast'
 import { logoLocations, surfaceLogoSlots, type LogoLocations, type LogoSlotName } from './logoLocations'
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i
@@ -9,6 +9,28 @@ const FONT_STACKS: Record<string,string>={system:'-apple-system,BlinkMacSystemFo
 
 function safeColor(value: string | null, fallback: string) {
   return value && HEX_COLOR.test(value) ? value : fallback
+}
+
+/**
+ * Footer colors that stay readable on the footer's own background (not on the brand secondary color).
+ * The background is the saved Footer Background when there is one, else the secondary color the footer already uses.
+ * A saved Footer Text/Link/Icon color is kept when it reaches 4.5:1 on that background; otherwise it becomes
+ * #000000 or #ffffff, whichever contrasts more. Without a saved color the footer uses that same readable color
+ * (`--dealer-footer-foreground`, set only when it differs from the secondary-based color the CSS falls back to).
+ */
+export function dealerFooterContrast(brand: PublicDealerBrand) {
+  const brandColors = resolvedBrandColors({ primaryColor: brand.primaryColor, secondaryColor: brand.secondaryColor })
+  const saved = appearanceCssVars(brand.appearance, brandColors)
+  const background = parseHexColor(saved['--db-footer-background']) ?? brandColors.secondary
+  const readable = readableTextOn(background)
+  const vars: Record<string, string> = {}
+  // Only when it differs from the secondary-based color the footer already uses, so other brands render untouched.
+  if (readable !== readableTextOn(brandColors.secondary)) vars['--dealer-footer-foreground'] = readable
+  for (const name of ['--db-footer-text', '--db-footer-link', '--db-footer-icon']) {
+    const color = parseHexColor(saved[name])
+    if (color) vars[name] = contrastRatio(color, background) >= WCAG_AA_NORMAL_TEXT ? color : readable
+  }
+  return { background, text: readable, onDark: readable === '#ffffff', vars }
 }
 
 export function dealerBrandStyle(brand: PublicDealerBrand): CSSProperties {
@@ -44,6 +66,7 @@ export function dealerBrandStyle(brand: PublicDealerBrand): CSSProperties {
     ...(brand.headingFontSize?{'--dealer-heading-size':`${brand.headingFontSize}px`}:{}),
     ...(brand.bodyFontSize?{'--dealer-body-size':`${brand.bodyFontSize}px`}:{}),
     ...appearanceCssVars(brand.appearance, brandColors),
+    ...dealerFooterContrast(brand).vars,
   } as CSSProperties
 }
 
