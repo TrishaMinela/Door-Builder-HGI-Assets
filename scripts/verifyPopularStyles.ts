@@ -4,6 +4,7 @@ import { resolveDoorProduct } from '../src/data/productCatalog.ts'
 import { isGlassFamilyCompatible } from '../src/data/glassFamilyCompatibility.ts'
 import { isCustomerSelectableGlass } from '../src/data/customerGlassAvailability.ts'
 import { POPULAR_STYLES, popularStyleIdMatching } from '../src/data/popularStyles.ts'
+import { resolvePopularStyleCard } from '../src/data/popularStyleCard.ts'
 import { popularFit, analysisToEntranceDetection } from '../src/features/find-my-door/popularFit.ts'
 import { sanitizeDoorBuilderDraft } from '../src/utils/doorBuilderDraft.ts'
 import type { EntranceAnalysis } from '../src/features/find-my-door/entranceStructure.ts'
@@ -52,6 +53,27 @@ for (const style of POPULAR_STYLES) {
   assert.equal(popularStyleIdMatching(sanitized), style.id, style.id)
   assert.equal(style.name.length > 0 && style.detail.length > 0, true)
 }
+const farmhouseCard = resolvePopularStyleCard(POPULAR_STYLES.find((style) => style.id === 'modern-farmhouse')!)
+const farmhouseDefault = glassOptions.find((item) => item.id === 'f48-clear-grids')!.overlaysByDoorStyle.F48
+assert.equal(farmhouseDefault.endsWith('F48INT12LWH.webp'), true)
+assert.equal(farmhouseCard.glassOverlay?.endsWith('F48INT4LWH.webp'), true)
+assert.notEqual(farmhouseCard.glassOverlay, farmhouseDefault)
+for (const style of POPULAR_STYLES) {
+  const card = resolvePopularStyleCard(style)
+  assert.equal(card.finish.id, style.configuration.selectedFinishType === 'stain' ? style.configuration.selectedStain : style.configuration.selectedPaint, style.id)
+  assert.equal(card.hardware.id, style.configuration.hardwareId, style.id)
+  if (!style.configuration.glassId) {
+    assert.equal(card.glass, null, style.id)
+    continue
+  }
+  assert.equal(card.glass?.id, style.configuration.glassId, style.id)
+  assert.ok(card.glassOverlay, style.id)
+  if (style.configuration.gridPathId === 'sdl' && style.configuration.gridPattern === '4 Lite') {
+    assert.equal(card.glassOverlay?.includes('4L'), true, style.id)
+    assert.equal(card.glassOverlay?.includes('12L'), false, style.id)
+  }
+}
+
 const styleIds = POPULAR_STYLES.map((style) => style.configuration.styleId)
 const repeated = styleIds.filter((id, index) => styleIds.indexOf(id) !== index)
 assert.deepEqual([...new Set(repeated)], ['f-full-lite'])
