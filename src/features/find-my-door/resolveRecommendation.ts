@@ -18,6 +18,7 @@ import type { DoorConfiguration, DoorSwing, DoubleDoorLockPrepCode, Finish, Glas
 import type { Recipe } from './recipes.js'
 import type { HouseReading, StyleMood } from './types.js'
 import { styleChoice } from './types.js'
+import { sdlOverlay } from './sdlGridOverlay.js'
 
 const LEGACY_FULL_LITE = new Set(['clear', 'f-f10l', 'f-f15wh', 'f-prairie-internal', 'f-ten-lite', 'f-clear-f10', 'f-clear-f10l', 'f-clear-nonstock', 'f-clear-f15', 'f-clear-f15int', 'f-clear-f15intl', 'f-clear-fpraint', 'f-clear-ften', 'f-blinds-15', 'blinds-espresso', 'blinds-gray', 'blinds-sand', 'blinds-silver', 'blinds-tan', 'blinds-white'])
 const LEGACY_F48 = new Set(['clear-low-e', 'f48-clear-f1248', 'f48-clear-f1248l', 'f48-clear-f648l', 'f48-clear-nonstock'])
@@ -30,17 +31,6 @@ const DOOR_SWINGS: DoorSwing[] = [
   { id: 'RHI', name: 'Right Hand Inswing', image: '/assets/door-swing/rhi.webp' },
   { id: 'RHO', name: 'Right Hand Outswing', image: '/assets/door-swing/rho.webp' },
 ]
-
-const GRID_PATTERN_CODE: Partial<Record<GridPattern, string>> = {
-  '4 Lite': '4L', '6 Lite': '6L', '8 Lite': '8L', '12 Lite': '12L', '15 Lite': '15L',
-}
-// Only tokens that exist as internal-grid artwork. A missing file leaves the snapshot unfinished.
-const GRID_TOKENS_ON_FILE: Record<string, readonly string[]> = {
-  S: ['2L', '4L', '9L'],
-  F: ['4L', '6L', '8L', '10L', '12L', '15L'],
-  F48: ['3L', '4L', '6L', '8L', '12L'],
-  F482: ['3L', '4L', '6L', '8L', '12L'],
-}
 
 const sideliteCatalogs: Record<SideliteStyleId, { id: string; name: string; asset?: string; category?: string }[]> = {
   fsl: fslGlassOptions,
@@ -84,16 +74,6 @@ function glassAllowed(codes: string[], glass: GlassOption, lineId: string) {
   if (codes.includes('S') && LEGACY_S.has(glass.id)) return false
   if ((codes.includes('F48') || codes.includes('F482')) && (LEGACY_F48.has(glass.id) || !F48_GLASS.has(glass.id))) return false
   return true
-}
-
-function sdlOverlay(code: string, pattern: GridPattern) {
-  const token = GRID_PATTERN_CODE[pattern]
-  const available = GRID_TOKENS_ON_FILE[code]
-  if (!token || !available?.includes(token)) return null
-  if (code === 'F48' || code === 'F482') return `/assets/hgi-assets/Glass/F48/INTERNAL GRIDS/F48INT${token}WH.webp`
-  if (code === 'F') return `/assets/hgi-assets/Glass/F/INTERNAL GRIDS/FINT${token}WH.webp`
-  if (code === 'S') return `/assets/hgi-assets/Glass/S/INTERNAL GRIDS/SINT${token}WH.webp`
-  return null
 }
 
 export function applyFinish(draft: DoorBuilderDraftConfiguration, finishId: string): DoorBuilderDraftConfiguration | null {
