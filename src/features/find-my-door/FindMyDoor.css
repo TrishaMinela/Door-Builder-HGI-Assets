@@ -105,9 +105,8 @@
 .find-door-stage .aside-preview-area{position:relative;display:flex;flex-direction:column;width:100%;min-height:0;overflow:visible}
 .find-door-stage .preview-scene{width:100%;max-width:100%;height:min(680px,calc(100dvh - 280px));min-height:420px;object-fit:contain;background:transparent;overflow:hidden}
 .find-door-comparison{--find-door-photo-ratio:3/2;width:100%;max-width:100%}
-.find-door-stage .find-door-comparison .cleanup-comparison-editor{display:flex;align-items:center;justify-content:center;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:var(--find-door-photo-ratio);overflow:visible;background:#e9f0f1}
-.find-door-stage .find-door-comparison .visualizer-zoom-controls{right:16px;bottom:16px}
-.find-door-stage .visualizer-editor>.visualizer-zoom-controls{display:flex}
+.find-door-stage .find-door-comparison .cleanup-comparison-editor{display:flex;align-items:center;justify-content:center;width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:var(--find-door-photo-ratio);overflow:hidden;background:#e9f0f1}
+.find-door-stage .find-door-comparison .cleanup-comparison-editor>.visualizer-zoom-controls{right:16px;bottom:16px}
 .find-door-house-status{position:static;display:grid;gap:8px;margin-top:8px;padding:10px 12px;background:#fff;color:#243034}
 .find-door-house-status p{margin:0;font-size:14px;font-weight:700}
 .find-door-progress{display:block;height:6px;overflow:hidden;background:#d5e0e2}

@@ -161,7 +161,7 @@ export const HouseRender = forwardRef<HouseRenderHandle, Props>(function HouseRe
 
   return <>
     <ConfiguredDoorSource configurationKey={doorKey} previewProps={resolved.preview} onStateChange={onDoorSource} />
-    {showHouse && status === 'ready' && cached && <div className="find-door-comparison" style={{ '--find-door-photo-ratio': photoRatio } as CSSProperties}><CleanupComparisonSlider originalSrc={photoUrl} cleanupSrc={cached} imageAlt={`${resolved.title} on your house`} originalLabel="Before" resultLabel="After" ariaLabel="Before and after comparison of your house and this door" visible /></div>}
+    {showHouse && status === 'ready' && cached && <div className="find-door-comparison" style={{ '--find-door-photo-ratio': photoRatio } as CSSProperties}><CleanupComparisonSlider key={`${doorKey}:${cached}`} originalSrc={photoUrl} cleanupSrc={cached} imageAlt={`${resolved.title} on your house`} originalLabel="Before" resultLabel="After" ariaLabel="Before and after comparison of your house and this door" visible /></div>}
     {showHouse && status === 'working' && <div className="find-door-house-status" role="status"><span className="find-door-progress" /><p>Placing this door on your photo.</p></div>}
     {showHouse && status === 'error' && <div className="find-door-house-status" role="alert"><p className="find-door-note find-door-note-error">{message}</p><button type="button" className="find-door-quiet" onClick={() => { clearInterruptedHouseJob(doorKey); seeOnHouse() }}>Try again</button></div>}
   </>
