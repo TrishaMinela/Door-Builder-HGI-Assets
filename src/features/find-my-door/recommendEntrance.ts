@@ -22,6 +22,7 @@ import {
 import { DOOR_POOLS, FINISH_POOLS, HARDWARE_POOLS, SIDELITE_CHOICES } from './findMyDoorDesignMatrix.v1.js'
 import { createRng, defaultRecommendationSeed, isOpaqueGlass, sampleDiverse, varietyOf } from './recommendationVariety.js'
 import { configurationMatchesStructure, type KnownStructure } from './entranceStructure.js'
+import { explainDoor } from './recommendationExplanation.js'
 import type { Recipe } from './recipes.js'
 import { recipeById } from './recipes.js'
 import { resolveRecommendation, type ResolvedRecommendation } from './resolveRecommendation.js'
@@ -410,7 +411,7 @@ export function drawEntrances(input: {
   const relaxations: string[] = []
   const locked = (input.lockOrder ?? []).map((key) => built.find((item) => item.door.cacheKey === key)).filter((item): item is Built => Boolean(item))
   if (input.lockOrder?.length && locked.length === input.lockOrder.length) {
-    return { doors: rankDoors(locked), relaxations }
+    return { doors: rankDoors(locked, input), relaxations }
   }
   const paletteOf = (finishId: string) => FINISH_POOLS[mood].find((finish) => finish.id === finishId)?.palette ?? 'other'
   const bestByGroup = new Map<string, number>()
@@ -439,10 +440,10 @@ export function drawEntrances(input: {
     return { ...item, variety }
   }
   const sampled = sampleDiverse(open.map(withVariety), 3, rng, reserved.map(withVariety))
-  return { doors: rankDoors(sampled.picked), relaxations: [...relaxations, ...sampled.relaxations] }
+  return { doors: rankDoors(sampled.picked, input), relaxations: [...relaxations, ...sampled.relaxations] }
 }
 
-function rankDoors(items: Built[]): RankedRecommendation[] {
+function rankDoors(items: Built[], input: { house: HouseReading; mood: StyleMood; light: LightPreference }): RankedRecommendation[] {
   const seenStyles = new Set<string>()
   return items.map((item, index) => {
     const styleId = item.door.configuration.style.id
@@ -450,6 +451,7 @@ function rankDoors(items: Built[]): RankedRecommendation[] {
     seenStyles.add(styleId)
     return {
       ...item.door,
+      reason: explainDoor(item.door, input.house, input.mood, input.light),
       matchRole: ROLES[index] ?? 'complementary',
       finishOnlyFallback,
     }
