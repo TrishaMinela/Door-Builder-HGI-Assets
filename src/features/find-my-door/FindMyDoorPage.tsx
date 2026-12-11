@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent } from 'react'
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react'
 import { DealerMode, useDealerSession } from '../../components/DealerMode'
 import { DealerBrandMark } from '../../components/DealerBrandMark'
@@ -22,7 +22,7 @@ import { finderBuildStamp } from './finderSessionMode'
 import { bindHouseSession, clearFinderSession, loadFinderPhoto, readFinderProgress, saveFinderPhoto, tabForDoor, writeFinderProgress, type DoorTab } from './findMyDoorPersistence'
 import { POPULAR_STYLES } from '../../data/popularStyles'
 import { FEATURED_DOOR, INSPIRATION } from './inspiration'
-import { launchBuilder, launchVisualizer } from './launch'
+import { findMyDoorHref, launchBuilder, launchVisualizer } from './launch'
 import { PopularStylesView } from './PopularStylesView'
 import { analysisToEntranceDetection } from './popularFit'
 import { loadRecommendationDraw } from './recommendationSession'
@@ -128,6 +128,7 @@ export function FindMyDoorPage() {
   const userActed = useRef(false)
   photoRef.current = photoUrl
   const homeHref = dealerSlug ? `/${dealerSlug}` : '/'
+  const finderHomeHref = findMyDoorHref(dealerSlug)
   const current = recommendations[selected] ?? null
   const pageLogos = dealerBrand ? dealerLocationLogos(dealerBrand, 'page-header') : null
   const logo = pageLogos?.primary ?? null
@@ -411,6 +412,14 @@ export function FindMyDoorPage() {
     setErrors((currentErrors) => ({ ...currentErrors, [key]: next[key] }))
   }
 
+  const openFinderHome = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    setPageError('')
+    setStep('photo')
+    window.scrollTo(0, 0)
+  }
+
   const stepIndex = step === 'popular' ? -1 : flow.indexOf(step)
   const houseReady = previewMode === 'house' && renderStatus === 'ready'
   const upload = (primary: boolean) => <label className={primary ? 'next find-door-upload' : 'back find-door-upload'}>
@@ -425,10 +434,10 @@ export function FindMyDoorPage() {
       {dealerBrand && logo && logosLinked ? (
         <div className="brand">
           <DealerBrandMark brand={dealerBrand} onDarkBackground={logo.usesDarkSurface} logoUrl={logo.logoUrl} secondaryLogoUrl={pageLogos?.showPair ? pageLogos.secondary?.logoUrl : null} contrastContainer={logo.needsContrastContainer} primaryLink={primaryLink} secondaryLink={secondaryLink} slots={pageSlots} />
-          <a className="app-name" href={homeHref} aria-label="Home Guard Door Builder home"><strong>HGI Door Finder</strong></a>
+          <a className="app-name" href={finderHomeHref} aria-label="HGI Door Finder home" onClick={openFinderHome}><strong>HGI Door Finder</strong></a>
         </div>
       ) : (
-        <a className="brand" href={homeHref} aria-label="Home Guard Door Builder home">
+        <a className="brand" href={finderHomeHref} aria-label="HGI Door Finder home" onClick={openFinderHome}>
           {dealerBrand && logo ? <DealerBrandMark brand={dealerBrand} onDarkBackground={logo.usesDarkSurface} logoUrl={logo.logoUrl} secondaryLogoUrl={pageLogos?.showPair ? pageLogos.secondary?.logoUrl : null} contrastContainer={logo.needsContrastContainer} slots={pageSlots} /> : headerLogoOff ? null : <img src="/assets/branding/hgi-logo-black.webp" alt="Home Guard Industries" />}
           <span className="app-name"><strong>HGI Door Finder</strong></span>
         </a>
@@ -513,7 +522,7 @@ export function FindMyDoorPage() {
           {rejection ? <>
             <button type="button" className="next" onClick={() => { setPageError(''); setStep('photo') }}>Use a clearer photo</button>
             <button type="button" className="find-door-text" onClick={startOver}>Start over</button>
-          </> : <button type="button" className="next" disabled={!light || decision.status === 'confirm'} onClick={() => void continueFromGlass()}>See my door <ArrowRight size={16} /></button>}
+          </> : <button type="button" className="next" disabled={!light || decision.status === 'confirm'} onClick={() => void continueFromGlass()}>See options <ArrowRight size={16} /></button>}
         </div>
         {light && !rejection && confirmPanel}
       </section>}
