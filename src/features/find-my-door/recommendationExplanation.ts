@@ -71,12 +71,12 @@ function friendlyDoor(item: ResolvedRecommendation) {
   if (/plank/.test(described)) return 'plank door'
   if (/six panel|6 panel|\bs1\b/.test(described)) return 'six-panel door'
   if (/eight panel|8 panel/.test(described)) return 'eight-panel door'
-  if (/diamond/.test(described)) return 'diamond-lite door'
-  if (/full lite|^f\b|\/f\b/.test(described) && !/3\/4|half|twin|two/.test(described)) return 'full-lite door'
-  if (/3\/4|three.quarter|f48/.test(described)) return 'three-quarter lite'
-  if (/half lite|^s\b/.test(described) && !/six|panel/.test(described)) return 'half-lite door'
-  if (/twin|two tall|two lite|double lite/.test(described)) return 'door with two tall lights'
-  if (/stack|three lite|3 lite/.test(described)) return 'stacked-light door'
+  if (/diamond/.test(described)) return 'diamond-glass door'
+  if (/full lite|^f\b|\/f\b/.test(described) && !/3\/4|half|twin|two/.test(described)) return 'full-glass door'
+  if (/3\/4|three.quarter|f48/.test(described)) return 'three-quarter glass door'
+  if (/half lite|^s\b/.test(described) && !/six|panel/.test(described)) return 'half-glass door'
+  if (/twin|two tall|two lite|double lite/.test(described)) return 'door with two tall glass panels'
+  if (/stack|three lite|3 lite/.test(described)) return 'door with stacked glass'
   return 'front door'
 }
 
@@ -156,12 +156,12 @@ export function explainDoor(item: ResolvedRecommendation, house: HouseReading, m
   const glassLines = kind === 'clear-grid' && titledBars
     ? [
         home === 'modern'
-          ? `${titledBars} keeps the glass orderly without copying historic muntins.`
+          ? `${titledBars} keeps the glass orderly without copying old divided windows.`
           : home === 'traditional' || home === 'craftsman' || home === 'farmhouse'
             ? `${titledBars} echoes the divided windows on a ${styleName || home} front.`
             : `${titledBars} breaks the glass into smaller panes.`,
         `Small panes stop the glass from reading as one empty sheet.`,
-        `Bars across the lite give the opening a measured rhythm.`,
+        `Bars across the glass give the opening a measured rhythm.`,
         `The pattern adds structure while daylight still passes.`,
       ]
     : kind === 'textured'
@@ -181,13 +181,13 @@ export function explainDoor(item: ResolvedRecommendation, house: HouseReading, m
       : kind === 'decorative'
         ? [
             `Patterned glass gives the opening its own detail beyond the paint.`,
-            `The decorative lite keeps the door from relying on color alone.`,
+            `The decorative glass keeps the door from relying on color alone.`,
             `Figured glass adds character across the opening.`,
           ]
         : kind === 'clear' && light === 'lots'
           ? [
               `Clear glass is the bright opening you asked for, with little between the room and the daylight.`,
-              `A broad clear lite keeps the entry open and bright.`,
+              `A broad clear opening keeps the entry open and bright.`,
               `Daylight is the point of this glass, and the pane stays clear so it can do that job.`,
             ]
           : kind === 'none' && light === 'privacy'

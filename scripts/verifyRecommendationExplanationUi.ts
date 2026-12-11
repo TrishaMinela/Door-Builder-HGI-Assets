@@ -60,7 +60,7 @@ try {
   assert.equal(new Set(reasons).size, 3)
   for (const reason of reasons) {
     assert.equal(sentences(reason).length, 2, reason)
-    assert.equal(/["″×]|\bSDL\b|\bSKU\b|\bLow-E\b|\bF\d+\b|\d+\s*[xX]\s*\d+|brings a/i.test(reason), false, reason)
+    assert.equal(/["″×]|\bSDL\b|\bSKU\b|\bLow-E\b|\blite\b|\bmuntins?\b|\bF\d+\b|\d+\s*[xX]\s*\d+|brings a/i.test(reason), false, reason)
   }
   for (let index = 0; index < reasons.length; index += 1) {
     for (let other = index + 1; other < reasons.length; other += 1) {

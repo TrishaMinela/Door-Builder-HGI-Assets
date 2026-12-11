@@ -36,7 +36,7 @@ for (const example of houses) {
   assert.equal(new Set(reasons).size, 3, `${example.name} explanations differ`)
   for (const reason of reasons) {
     assert.equal(sentences(reason).length, 2, reason)
-    assert.equal(/["″×]|\bSDL\b|\bSKU\b|\bLow-E\b|\bF\d+\b|\d+\s*[xX]\s*\d+/i.test(reason), false, reason)
+    assert.equal(/["″×]|\bSDL\b|\bSKU\b|\bLow-E\b|\blite\b|\bmuntins?\b|\bF\d+\b|\d+\s*[xX]\s*\d+/i.test(reason), false, reason)
     assert.equal(reason.includes('brings a'), false, reason)
   }
   for (let index = 0; index < reasons.length; index += 1) {
