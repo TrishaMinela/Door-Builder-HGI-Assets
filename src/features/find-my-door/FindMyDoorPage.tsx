@@ -17,6 +17,8 @@ import { prepareAiHousePhoto } from '../home-visualizer/aiVisualization'
 import { normalizePhoto } from '../home-visualizer/HomeVisualizer'
 import { HouseRender, type HouseRenderHandle } from './HouseRender'
 import { houseImages, resetHouseImages } from './houseImageCache'
+import { finderConfigurationRows } from './finderConfigurationSummary'
+import { downloadBlob, downloadDataUrl, finderConfigurationPdf, finderDoorImage, finderDownloadName } from './finderDownloads'
 import { houseJob, subscribeHouseJobs } from './houseGeneration'
 import { finderBuildStamp } from './finderSessionMode'
 import { bindHouseSession, clearFinderSession, loadFinderPhoto, readFinderProgress, saveFinderPhoto, tabForDoor, writeFinderProgress, type DoorTab } from './findMyDoorPersistence'
@@ -46,11 +48,6 @@ function CardGeneration({ doorKey }: { doorKey: string }) {
   useEffect(() => subscribeHouseJobs(() => refresh((value) => value + 1)), [])
   if (houseJob(doorKey).status !== 'working') return null
   return <span className="find-door-card-progress" role="status" aria-label="Placing this door on your photo"><span className="find-door-progress" /></span>
-}
-
-function oneLine(reason: string) {
-  const sentence = reason.split(/(?<=\.)\s/)[0] || reason
-  return sentence.length > 150 ? `${sentence.slice(0, 147).trim()}…` : sentence
 }
 
 function dealerFromLocation() {
@@ -117,6 +114,8 @@ export function FindMyDoorPage() {
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [popularStyleId, setPopularStyleId] = useState('')
+  const [downloadState, setDownloadState] = useState<'idle' | 'png' | 'pdf'>('idle')
+  const [downloadError, setDownloadError] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
   const exploreAfterUpload = useRef(false)
   const houseRef = useRef<HouseRenderHandle>(null)
@@ -309,6 +308,37 @@ export function FindMyDoorPage() {
       setPageError('We couldn’t send that. Try again, or view the door first.')
     } finally {
       setSending(false)
+    }
+  }
+
+  const downloadSelectedPng = async () => {
+    if (!current || !photoUrl || downloadState !== 'idle') return
+    const houseImage = houseImages(photoUrl).get(current.cacheKey)
+    if (previewMode === 'house' && !houseImage) return
+    setDownloadError('')
+    setDownloadState('png')
+    try {
+      if (previewMode === 'house' && houseImage) await downloadDataUrl(houseImage, finderDownloadName(current.title, 'png'))
+      else await downloadDataUrl(await finderDoorImage(current), finderDownloadName(current.title, 'png'))
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : 'The picture could not be downloaded. Please try again.')
+    } finally {
+      setDownloadState('idle')
+    }
+  }
+
+  const downloadSelectedPdf = async () => {
+    if (!current || downloadState !== 'idle') return
+    setDownloadError('')
+    setDownloadState('pdf')
+    try {
+      const houseImage = photoUrl ? houseImages(photoUrl).get(current.cacheKey) : undefined
+      const blob = await finderConfigurationPdf(current, houseImage, dealerBrand?.companyName)
+      downloadBlob(blob, finderDownloadName(current.title, 'pdf'))
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : 'The configuration PDF could not be downloaded. Please try again.')
+    } finally {
+      setDownloadState('idle')
     }
   }
 
@@ -563,23 +593,31 @@ export function FindMyDoorPage() {
             {recommendations.map((item, index) => <div className={index === selected ? 'find-door-pick selected' : 'find-door-pick'} key={item.cacheKey}>
               <OptionCard title={item.title} description={recommendationSubtitle(item.finishName, item.glassName)} selected={index === selected} onClick={() => chooseRecommendation(index)} visual={<span className="find-door-mini"><DoorPreview {...item.preview} view="Exterior" showViewToggle={false} /></span>} />
               <CardGeneration doorKey={item.cacheKey} />
-              {index === selected && <p className="find-door-reason">{oneLine(item.reason)}</p>}
             </div>)}
           </div>
-          <section className="find-door-details" aria-label="Door details">
-            <div className="mini-summary">
-              <span><b>Handle</b><strong>{current.hardwareName}</strong></span>
-              <span><b>Entrance</b><strong>{current.openingLabel}</strong></span>
-            </div>
+          <section className="find-door-why" aria-labelledby="find-door-why-title">
+            <h2 id="find-door-why-title">Why we selected this door</h2>
+            <p>{current.reason}</p>
           </section>
-          <div className="builder-actions find-door-actions">
-            <button type="button" className="back" onClick={() => setStep('glass')}><ArrowLeft size={16} /> Back</button>
-            <button type="button" className="next" onClick={customize}>Customize this door <ArrowRight size={16} /></button>
-            <button type="button" className="find-door-text" onClick={startOver}>Start over</button>
-            {sent && showContact && <p className="find-door-sent">Your details were sent.</p>}
-            {presentAsDealer && <p className="find-door-sent">Dealer Mode skips the contact form.</p>}
-            {dealerBrand && <p className="find-door-sent">Shared with {dealerBrand.companyName}</p>}
+          <section className="find-door-config" aria-label="Door configuration">
+            <h2>Door configuration</h2>
+            <dl>
+              {finderConfigurationRows(current).map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+            </dl>
+          </section>
+          <div className="find-door-downloads">
+            <button type="button" disabled={downloadState !== 'idle' || (previewMode === 'house' && !houseImages(photoUrl).get(current.cacheKey))} onClick={() => void downloadSelectedPng()}>{downloadState === 'png' ? 'Preparing PNG…' : 'Download PNG'}</button>
+            <button type="button" disabled={downloadState !== 'idle'} onClick={() => void downloadSelectedPdf()}>{downloadState === 'pdf' ? 'Preparing PDF…' : 'Download PDF'}</button>
           </div>
+          {downloadError && <p className="find-door-note find-door-note-error" role="alert">{downloadError}</p>}
+          <button type="button" className="next find-door-customize" onClick={customize}>Customize this door <ArrowRight size={16} /></button>
+          <div className="find-door-results-nav">
+            <button type="button" className="back" onClick={() => setStep('glass')}><ArrowLeft size={16} /> Back</button>
+            <button type="button" className="find-door-text" onClick={startOver}>Start over</button>
+          </div>
+          {sent && showContact && <p className="find-door-sent">Your details were sent.</p>}
+          {presentAsDealer && <p className="find-door-sent">Dealer Mode skips the contact form.</p>}
+          {dealerBrand && <p className="find-door-sent">Shared with {dealerBrand.companyName}</p>}
         </div>
         <aside className="find-door-stage">
           <div className="preview-view-toggle" role="group" aria-label="Preview">
