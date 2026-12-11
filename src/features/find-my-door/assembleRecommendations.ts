@@ -2,7 +2,8 @@ import { configurationMatchesStructure, type KnownStructure } from './entranceSt
 import { recommendEntrances } from './recommendEntrance.js'
 import { RECIPES, recipeById, type Recipe } from './recipes.js'
 import { chooseFinish, finishContrast } from './selectRecipes.js'
-import { consistentReason, recommendationSubtitle, resolveRecommendation, type ResolvedRecommendation } from './resolveRecommendation.js'
+import { explainDoor } from './recommendationExplanation.js'
+import { recommendationSubtitle, resolveRecommendation, type ResolvedRecommendation } from './resolveRecommendation.js'
 import type { HouseReading, LightPreference, StyleMood } from './types.js'
 
 export const RECOMMENDATION_COUNT = 3
@@ -86,6 +87,7 @@ export function assembleRecommendations(input: {
   }
   const cache = new Map<string, ResolvedRecommendation | null>()
   const resolveDoor = (recipe: Recipe, finishId: string, reason: string) => {
+    void reason
     const key = `${recipe.id}\n${finishId}`
     let base = cache.get(key)
     if (base === undefined) {
@@ -93,7 +95,7 @@ export function assembleRecommendations(input: {
       cache.set(key, base)
     }
     if (!base) return null
-    return { ...base, reason: consistentReason(reason, base.finishName, base.styleName, house, mood) }
+    return { ...base, reason: explainDoor(base, house, mood, light) }
   }
   const candidateFor = (recipe: Recipe, finishId: string, reason: string): Candidate | null => {
     const resolved = resolveDoor(recipe, finishId, reason)
