@@ -53,7 +53,7 @@ export function PopularStyles({ selectedId, onSelect }: Props) {
                   onClick={() => onSelect(style.id)}
                 >
                   <span className="popular-styles-visual">
-                    <img src={style.thumbnail} alt="" />
+                    <img src={style.thumbnail} alt="" loading="lazy" decoding="async" />
                   </span>
                   <span className="popular-styles-copy">
                     <strong>{style.name}</strong>
