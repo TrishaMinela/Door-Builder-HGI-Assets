@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react'
 import { DealerMode, useDealerSession } from '../../components/DealerMode'
 import { DealerBrandMark } from '../../components/DealerBrandMark'
@@ -42,6 +42,33 @@ const emptyContact: ContactForm = { fullName: '', email: '', phone: '', zip: '',
 const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif'])
 const STEP_LABEL: Record<JourneyStep, string> = { photo: 'Photo', style: 'Style', glass: 'Glass', results: 'Door' }
 const flow: JourneyStep[] = ['photo', 'style', 'glass', 'results']
+
+function PreviewFit({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const area = ref.current
+    if (!area) return
+    const fit = () => {
+      const frame = area.querySelector('.preview-scene .door-frame') as HTMLElement | null
+      const bounds = area.getBoundingClientRect()
+      if (!frame || bounds.width < 8 || bounds.height < 8 || frame.offsetWidth < 8 || frame.offsetHeight < 8) return
+      const scale = Math.min((bounds.width - 8) / frame.offsetWidth, (bounds.height - 8) / frame.offsetHeight)
+      area.style.setProperty('--finder-door-fit', scale.toFixed(4))
+    }
+    const observer = new ResizeObserver(fit)
+    observer.observe(area)
+    const watch = () => {
+      const frame = area.querySelector('.preview-scene .door-frame')
+      if (frame) observer.observe(frame)
+      fit()
+    }
+    const mutations = new MutationObserver(watch)
+    mutations.observe(area, { childList: true, subtree: true })
+    watch()
+    return () => { observer.disconnect(); mutations.disconnect() }
+  }, [])
+  return <div ref={ref} className="aside-preview-area">{children}</div>
+}
 
 function CardGeneration({ doorKey }: { doorKey: string }) {
   const [, refresh] = useState(0)
@@ -602,7 +629,7 @@ export function FindMyDoorPage() {
           <section className="find-door-config" aria-label="Door configuration">
             <h2>Door configuration</h2>
             <dl>
-              {finderConfigurationRows(current).map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+              {finderConfigurationRows(current).map((row) => <div key={row.label} className={row.value.length > 36 ? 'find-door-config-wide' : undefined}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
             </dl>
           </section>
           <div className="find-door-downloads">
@@ -624,10 +651,10 @@ export function FindMyDoorPage() {
             <button type="button" className={previewMode === 'door' ? 'active' : ''} aria-pressed={previewMode === 'door'} onClick={() => rememberTab('door')}>Door</button>
             <button type="button" className={previewMode === 'house' ? 'active' : ''} aria-pressed={previewMode === 'house'} onClick={seeHouse}>On my house</button>
           </div>
-          <div className="aside-preview-area">
+          <PreviewFit>
             {!houseReady && <DoorPreview {...current.preview} view="Exterior" showViewToggle={false} />}
             <HouseRender ref={houseRef} photoUrl={photoUrl} resolved={current} showHouse={previewMode === 'house'} entranceDetection={knownDetection} onProgress={setRenderStatus} />
-          </div>
+          </PreviewFit>
         </aside>
       </div>}
     </main>
