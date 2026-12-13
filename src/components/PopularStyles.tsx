@@ -34,11 +34,12 @@ export function PopularStyles({ selectedId, onSelect }: Props) {
         </span>
         <span className="popular-styles-launch-copy">
           <strong>Not sure where to start?</strong>
-          <span className="popular-styles-launch-cta">View many of our popular styles</span>
+          <span className="popular-styles-launch-cta">See some of our styles</span>
         </span>
       </button>
       {open && (
         <div id="popular-styles-library" className="popular-styles-library">
+          <h2>Some of our styles</h2>
           <p className="popular-styles-note">These are not all the doors we offer. This is just a selection.</p>
           <div className="popular-styles-row">
             {POPULAR_STYLES.map((style) => {

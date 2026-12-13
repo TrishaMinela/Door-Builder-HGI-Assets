@@ -5,13 +5,12 @@
   margin: 16px 0 4px;
 }
 
-.popular-styles h2:after {
-  content: "";
-  display: block;
-  width: 58px;
-  height: 4px;
-  margin-top: 12px;
-  background: var(--gold);
+.popular-styles h2 {
+  margin: 0 0 8px;
+  color: var(--black);
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 700;
 }
 
 .popular-styles-launch {
