@@ -9,6 +9,16 @@ type Props = {
 
 const promptThumbIds = ['modern-farmhouse', 'craftsman', 'stacked-3-lite']
 
+function StyleImage({ src, lazy }: { src: string; lazy?: boolean }) {
+  const webp = src.replace(/\.png$/i, '.webp')
+  return (
+    <picture>
+      <source srcSet={webp} type="image/webp" />
+      <img src={src} alt="" decoding="async" loading={lazy ? 'lazy' : undefined} />
+    </picture>
+  )
+}
+
 export function PopularStyles({ selectedId, onSelect }: Props) {
   const [open, setOpen] = useState(Boolean(selectedId))
   const promptThumbs = promptThumbIds.map((id) => POPULAR_STYLES.find((style) => style.id === id)).filter((style) => style != null)
@@ -29,7 +39,7 @@ export function PopularStyles({ selectedId, onSelect }: Props) {
       >
         <span className="popular-styles-launch-thumbs" aria-hidden="true">
           {promptThumbs.map((style) => (
-            <img key={style.id} src={style.thumbnail} alt="" />
+            <StyleImage key={style.id} src={style.thumbnail} />
           ))}
         </span>
         <span className="popular-styles-launch-copy">
@@ -54,7 +64,7 @@ export function PopularStyles({ selectedId, onSelect }: Props) {
                   onClick={() => onSelect(style.id)}
                 >
                   <span className="popular-styles-visual">
-                    <img src={style.thumbnail} alt="" loading="lazy" decoding="async" />
+                    <StyleImage src={style.thumbnail} lazy />
                   </span>
                   <span className="popular-styles-copy">
                     <strong>{style.name}</strong>
