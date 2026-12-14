@@ -7,7 +7,7 @@ import { OptionCard } from '../../components/OptionCard'
 import { SiteFooter } from '../../components/SiteFooter'
 import type { PublicDealerBrand } from '../../types/dealerBranding'
 import type { ContactForm } from '../../types'
-import { dealerBrandStyle, dealerLocationLogos, dealerLogoAnchor, dealerLogoLocations } from '../../utils/dealerBranding'
+import { dealerBrandStyle, dealerLocationLogos, dealerLogoLocations } from '../../utils/dealerBranding'
 import { appearanceMode } from '../../utils/doorBuilderAppearance'
 import { isValidDealerSlug, normalizeDealerSlug } from '../../utils/dealerSlug'
 import { buildDoorBuilderSubmissionPayload, submitQuote } from '../../utils/submission'
@@ -161,9 +161,6 @@ export function FindMyDoorPage() {
   const pageSlots = pageLogos?.slots ?? ['primary']
   // A saved Header choice of None shows no logo here rather than the Home Guard logo.
   const headerLogoOff = Boolean(dealerBrand && !logo && dealerLogoLocations(dealerBrand).explicit)
-  const primaryLink = dealerBrand && logo?.logoUrl ? dealerLogoAnchor(dealerBrand, pageSlots[0] ?? 'primary') : null
-  const secondaryLink = dealerBrand && pageLogos?.showPair && pageLogos.secondary?.logoUrl ? dealerLogoAnchor(dealerBrand, pageSlots[1] ?? 'secondary') : null
-  const logosLinked = Boolean(primaryLink || secondaryLink)
 
   useEffect(() => {
     const previous = document.title
@@ -488,17 +485,11 @@ export function FindMyDoorPage() {
   return <div className={`shared-footer-shell find-my-door-app builder-typography${dealerBrand ? ' dealer-cobranded' : ''}`} data-finder-session={finderBuildStamp} data-appearance-mode={dealerBrand ? appearanceMode(dealerBrand.appearance) : undefined} style={dealerBrand ? dealerBrandStyle(dealerBrand) : undefined}>
     <div ref={setBannerTarget} className="dealer-mode-banner-slot" />
     <header className="find-my-door-header">
-      {dealerBrand && logo && logosLinked ? (
-        <div className="brand">
-          <DealerBrandMark brand={dealerBrand} onDarkBackground={logo.usesDarkSurface} logoUrl={logo.logoUrl} secondaryLogoUrl={pageLogos?.showPair ? pageLogos.secondary?.logoUrl : null} contrastContainer={logo.needsContrastContainer} primaryLink={primaryLink} secondaryLink={secondaryLink} slots={pageSlots} />
-          <a className="app-name" href={finderHomeHref} aria-label="HGI Door Finder home" onClick={openFinderHome}><strong>HGI Door Finder</strong></a>
-        </div>
-      ) : (
-        <a className="brand" href={finderHomeHref} aria-label="HGI Door Finder home" onClick={openFinderHome}>
-          {dealerBrand && logo ? <DealerBrandMark brand={dealerBrand} onDarkBackground={logo.usesDarkSurface} logoUrl={logo.logoUrl} secondaryLogoUrl={pageLogos?.showPair ? pageLogos.secondary?.logoUrl : null} contrastContainer={logo.needsContrastContainer} slots={pageSlots} /> : headerLogoOff ? null : <img src="/assets/branding/hgi-logo-black.webp" alt="Home Guard Industries" />}
-          <span className="app-name"><strong>HGI Door Finder</strong></span>
-        </a>
-      )}
+      {/* The header logo always goes to this page's home, never to a saved logo website address. */}
+      <a className="brand" href={finderHomeHref} aria-label="HGI Door Finder home" onClick={openFinderHome}>
+        {dealerBrand && logo ? <DealerBrandMark brand={dealerBrand} onDarkBackground={logo.usesDarkSurface} logoUrl={logo.logoUrl} secondaryLogoUrl={pageLogos?.showPair ? pageLogos.secondary?.logoUrl : null} contrastContainer={logo.needsContrastContainer} slots={pageSlots} /> : headerLogoOff ? null : <img src="/assets/branding/hgi-logo-black.webp" alt="Home Guard Industries" />}
+        <span className="app-name"><strong>HGI Door Finder</strong></span>
+      </a>
       <a className="home-return find-my-door-builder-link" href={homeHref}>Door Builder</a>
     </header>
     {FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH && step === 'photo' && <div className="find-door-contact-toggle">

@@ -164,12 +164,14 @@ assert.equal(dealerLogoAnchor(legacyDealer, 'primary')?.href, 'https://dealer.ex
 
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const hero = app.slice(app.indexOf('dealer-hero-logo'), app.indexOf('dealer-hero-logo') + 700)
-assert.match(app, /primaryLink=\{headerPrimaryLink\}/)
-assert.match(app, /secondaryLink=\{headerSecondaryLink\}/)
+// Header logos go to the visualizer home, not to a saved logo website address.
+assert.doesNotMatch(app, /primaryLink=|secondaryLink=/)
+assert.match(app, /className="dealer-brand-home" href=\{visualizerHomeHref\}/)
+assert.match(app, /className="brand-home" href=\{visualizerHomeHref\}/)
 assert.doesNotMatch(hero, /primaryLink=|secondaryLink=/)
 const finder = readFileSync(new URL('../src/features/find-my-door/FindMyDoorPage.tsx', import.meta.url), 'utf8')
-assert.match(finder, /primaryLink=\{primaryLink\}/)
-assert.match(finder, /secondaryLink=\{secondaryLink\}/)
+assert.doesNotMatch(finder, /primaryLink=|secondaryLink=/)
+assert.match(finder, /className="brand" href=\{finderHomeHref\}/)
 const mark = readFileSync(new URL('../src/components/DealerBrandMark.tsx', import.meta.url), 'utf8')
 assert.match(mark, /rel="noopener noreferrer"/)
 assert.match(mark, /target="_blank"/)
