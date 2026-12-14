@@ -1,4 +1,5 @@
 import type { ContactForm } from '../types'
+import { customerNotesLength } from '../utils/customerNotes'
 
 type TextField = 'fullName' | 'email' | 'phone' | 'zip'
 
@@ -7,6 +8,8 @@ type Props = {
   errors: Partial<Record<keyof ContactForm, string>>
   onChange: (key: keyof ContactForm, value: string) => void
   linkedDealerName?: string | null
+  /** PSW only: visible counter and limit for the notes field. Unlimited when not set. */
+  notesMaxChars?: number | null
 }
 
 const fields: { key: TextField; label: string; type?: string; placeholder: string; autoComplete: string; wide?: boolean }[] = [
@@ -17,7 +20,9 @@ const fields: { key: TextField; label: string; type?: string; placeholder: strin
 ]
 const notesField = { key: 'notes' as const, label: 'Notes', placeholder: 'Add any details you would like us to know.', autoComplete: 'off' }
 
-export function QuoteForm({ values, errors, onChange, linkedDealerName }: Props) {
+export function QuoteForm({ values, errors, onChange, linkedDealerName, notesMaxChars = null }: Props) {
+  const notesLength = notesMaxChars ? customerNotesLength(values.notes) : 0
+  const notesOver = notesMaxChars !== null && notesLength > notesMaxChars
   const askDealerQuestion = !linkedDealerName
   const answer = values.workingWithDealer === 'yes' || values.workingWithDealer === 'no' ? values.workingWithDealer : ''
   const chooseDealer = (next: 'yes' | 'no') => {
@@ -53,7 +58,8 @@ export function QuoteForm({ values, errors, onChange, linkedDealerName }: Props)
       )}
       <label className="field-wide">
         <span>{notesField.label}</span>
-        <textarea name={notesField.key} autoComplete={notesField.autoComplete} value={values.notes} placeholder={notesField.placeholder} onChange={(e) => onChange(notesField.key, e.target.value)} aria-invalid={!!errors.notes} />
+        <textarea name={notesField.key} autoComplete={notesField.autoComplete} value={values.notes} placeholder={notesField.placeholder} onChange={(e) => onChange(notesField.key, e.target.value)} aria-invalid={!!errors.notes || notesOver} aria-describedby={notesMaxChars ? 'quote-notes-count' : undefined} />
+        {notesMaxChars !== null && <span id="quote-notes-count" className={`notes-counter${notesOver ? ' notes-counter-over' : ''}`} aria-live="polite">{notesLength} / {notesMaxChars} characters{notesOver ? ` · ${notesLength - notesMaxChars} over the limit` : ''}</span>}
         {errors.notes && <small>{errors.notes}</small>}
       </label>
     </div>

@@ -10,6 +10,7 @@ import type { ContactForm } from '../../types'
 import { dealerBrandStyle, dealerLocationLogos, dealerLogoLocations } from '../../utils/dealerBranding'
 import { appearanceMode } from '../../utils/doorBuilderAppearance'
 import { isValidDealerSlug, normalizeDealerSlug } from '../../utils/dealerSlug'
+import { fitGeneratedNote } from '../../utils/customerNotes'
 import { buildDoorBuilderSubmissionPayload, submitQuote } from '../../utils/submission'
 import type { DoorBuilderDraftConfiguration } from '../../utils/doorBuilderDraft'
 import { defaultContactGate, FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH, findMyDoorShowsContactForm, loadContactGate, presentFindMyDoorAsDealer, readPublicContactSetting, skipFindMyDoorContact, writePublicContactSetting, type ContactFormSetting } from './contactFormGate'
@@ -320,7 +321,7 @@ export function FindMyDoorPage() {
     if (attempt.repeat) return
     setSending(true)
     setPageError('')
-    const notes = `HGI Door Finder: ${current.title}. ${current.reason}`
+    const notes = fitGeneratedNote(`HGI Door Finder: ${current.title}. ${current.reason}`, dealerSlug)
     const lead = { ...contact, notes }
     try {
       const payload = buildDoorBuilderSubmissionPayload({ contact: lead, configuration: current.configuration })
@@ -368,7 +369,7 @@ export function FindMyDoorPage() {
 
   const customize = () => {
     if (!current) return
-    const notes = `HGI Door Finder: ${current.title}. ${current.reason}`
+    const notes = fitGeneratedNote(`HGI Door Finder: ${current.title}. ${current.reason}`, dealerSlug)
     // Dealers skip contact capture, the same way the builder skips the quote form.
     launchBuilder(current.draft, showContact ? { ...contact, notes } : { ...emptyContact, notes }, dealerSlug)
   }

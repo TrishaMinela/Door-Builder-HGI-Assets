@@ -3,6 +3,8 @@ import { DealerResolutionError, resolveDealerIdentity } from '../server/dealerRe
 import { deliverDealerWebhookCopy, lookupStoredDealerWebhook, recordDealerWebhookFailure, resolveDealerCopyPlan } from '../server/doorBuilderLeadWebhook.js'
 import { dealerMayUseHubSpotPha, deliverDealerHubSpotLead, hubSpotDeliveryEnabled } from '../server/dealerHubSpotWebhook.js'
 import { dealerUsesSourceBrand, validSourceBrand } from '../src/utils/sourceBrand.js'
+import { customerNotesTooLong, NOTES_TOO_LONG_MESSAGE } from '../src/utils/customerNotes.js'
+import { customerComments } from '../server/phaHubSpotPayload.js'
 import { isHiddenDecorativeGlass } from '../src/data/customerGlassAvailability.js'
 import { assertCustomerFinish } from '../src/utils/customerFinish.js'
 import type { Finish } from '../src/types.js'
@@ -312,6 +314,10 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     return
   }
   const attributedPayload = applyDealerLinkAnswer({ ...payload, ...leadAttribution(dealer) }, dealer)
+  // PSW only: the customer's own notes (without the auto "Working with a dealer:" line) must fit HubSpot's 500 characters.
+  if (dealer && customerNotesTooLong(customerComments(attributedPayload.notes), dealer.slug)) {
+    response.status(400).json({ error: NOTES_TOO_LONG_MESSAGE }); return
+  }
   const dealerId = dealer?.id ?? null
   const sourceBrand = verifiedSourceBrand(dealer, source)
   const savedConfiguration = storedDoorConfiguration(dealer, doorConfiguration, sourceBrand)

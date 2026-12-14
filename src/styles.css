@@ -4038,3 +4038,4 @@ body:has(.customer-form-app),
 .quote-fields .dealer-choice label:focus-within{box-shadow:0 0 0 2px #0d666c22}
 .app.dealer-cobranded .quote-fields .dealer-choice label.active{background:var(--dealer-primary);border-color:var(--dealer-primary);color:var(--dealer-primary-foreground)}
 @media(max-width:560px){.quote-fields .dealer-choice label{min-height:48px;font-size:16px}}
+.quote-fields .notes-counter{display:block;margin-top:4px;font-size:11px;font-weight:400;color:#5e6a63;text-align:right}.quote-fields .notes-counter-over{color:#ad4c3b;font-weight:700}.quote-fields textarea[aria-invalid=true]{border-color:#ad4c3b}

@@ -3,8 +3,10 @@ import { createCipheriv, randomUUID } from 'node:crypto'
 import submitDoorBuilder, { settleHubSpotDeliveries } from '../api/submit-door-builder'
 import {
   classifyHubSpotResponse, decryptHubSpotWebhook, deliverHubSpotPayload, hubSpotDeliveryEnabled, resolveHubSpotDestination, setHubSpotRetrySleepForTests,
-  validateHubSpotWebhookUrl, type HubSpotDeliveryStore,
+  setHubSpotTransportForTests, validateHubSpotWebhookUrl, type HubSpotDeliveryStore,
 } from '../server/dealerHubSpotWebhook'
+import { classifyTransportResult, type PostWebhookInput, type TransportResult } from '../server/safeWebhookTransport'
+import { customerNotesLimit, customerNotesTooLong, fitGeneratedNote, NOTES_TOO_LONG_MESSAGE, PSW_NOTES_MAX_CHARS } from '../src/utils/customerNotes'
 import { buildPhaHubSpotPayload, customerComments, HUBSPOT_FIELD_MAX_CHARS, hubSpotFieldViolations, PHA_HUBSPOT_FIELDS, type PhaHubSpotPayload, type StandardLeadFields } from '../server/phaHubSpotPayload'
 import { captureSourceBrand, PHA_SOURCE_BRANDS, storedSourceBrand, validSourceBrand, type SourceBrandStorage } from '../src/utils/sourceBrand'
 import { buildDoorBuilderSubmissionPayload, withSourceBrand, type DoorBuilderSubmissionRequest } from '../src/utils/submission'
@@ -134,16 +136,24 @@ assert.deepEqual(hubSpotFieldViolations({ ...sample, notes: '—'.repeat(500) })
 
 // ---------- 4. URL rules, response rules, destination rules ----------
 assert.equal(validateHubSpotWebhookUrl('https://api-na1.hubapi.com/automation/v4/webhook-triggers/000/synthetic'), 'https://api-na1.hubapi.com/automation/v4/webhook-triggers/000/synthetic')
-for (const bad of ['http://api.hubapi.com/x', 'https://hooks.zapier.com/hooks/catch/1/abcdefgh/', 'https://user:pw@api.hubapi.com/x', 'https://api.hubapi.com:8443/x', 'https://hubapi.com.evil.example/x', 'https://evilhubapi.com/x', 'https://api.hubapi.com/x#frag', 'javascript:alert(1)', '', 7]) {
+// No host allowlist: the real endpoint is not known yet, so any public HTTPS host passes (full rules: scripts/verifySafeWebhookTransport.ts).
+assert.equal(validateHubSpotWebhookUrl('https://hooks.zapier.com/hooks/catch/1/abcdefgh/'), 'https://hooks.zapier.com/hooks/catch/1/abcdefgh/')
+assert.equal(validateHubSpotWebhookUrl('https://webhooks.some-crm.io/in/xyz'), 'https://webhooks.some-crm.io/in/xyz')
+for (const bad of ['http://api.hubapi.com/x', 'https://user:pw@api.hubapi.com/x', 'https://api.hubapi.com:8443/x', 'https://127.0.0.1/x', 'https://localhost/x', 'https://169.254.169.254/x', 'https://[::1]/x', 'https://api.hubapi.com/x#frag', 'javascript:alert(1)', '', 7]) {
   assert.throws(() => validateHubSpotWebhookUrl(bad), String(bad))
 }
-assert.deepEqual(classifyHubSpotResponse(202), { kind: 'succeeded', httpStatus: 202 })
+// Retry table (HTTP part). 2xx accepted; 429 retried; 5xx/408/425 need review; redirects and other 4xx failed.
+assert.deepEqual(classifyHubSpotResponse(202), { kind: 'succeeded', httpStatus: 202, errorCode: null })
 assert.equal(classifyHubSpotResponse(200).kind, 'succeeded')
 assert.equal(classifyHubSpotResponse(204).kind, 'succeeded')
-for (const status of [408, 425, 429, 500, 502, 503, 504]) assert.equal(classifyHubSpotResponse(status).kind, 'retry', String(status))
-for (const status of [301, 302, 400, 401, 403, 404, 410, 422]) assert.equal(classifyHubSpotResponse(status).kind, 'failed', String(status))
-assert.deepEqual(classifyHubSpotResponse(429, '3'), { kind: 'retry', httpStatus: 429, errorCode: 'HTTP_ERROR', retryAfterMs: 3000 })
-assert.equal((classifyHubSpotResponse(503, '999') as { retryAfterMs: number }).retryAfterMs, 10_000)
+for (const status of [408, 425, 500, 502, 503, 504]) assert.equal(classifyHubSpotResponse(status).kind, 'needs_review', String(status))
+for (const status of [301, 302, 307, 400, 401, 403, 404, 410, 422]) assert.equal(classifyHubSpotResponse(status).kind, 'failed', String(status))
+assert.deepEqual(classifyHubSpotResponse(429, '3'), { kind: 'retry', httpStatus: 429, errorCode: 'RATE_LIMITED', retryAfterMs: 3000 })
+assert.equal((classifyHubSpotResponse(429, '999') as { retryAfterMs: number }).retryAfterMs, 10_000)
+// Transport part: only "never sent" is retried; anything that may have reached HubSpot needs review.
+for (const code of ['DNS_ERROR', 'CONNECT_ERROR', 'CONNECT_TIMEOUT'] as const) assert.equal(classifyTransportResult({ kind: 'not_sent', code }).kind, 'retry', code)
+for (const code of ['TLS_ERROR', 'BLOCKED_ADDRESS', 'HOST_MISMATCH', 'INVALID_URL'] as const) assert.equal(classifyTransportResult({ kind: 'not_sent', code }).kind, 'failed', code)
+for (const code of ['TIMEOUT', 'CONNECTION_RESET', 'NETWORK_ERROR'] as const) assert.equal(classifyTransportResult({ kind: 'ambiguous', code }).kind, 'needs_review', code)
 
 const KEY = Buffer.alloc(32, 9)
 const env = { DOOR_BUILDER_WEBHOOK_ENCRYPTION_KEY: KEY.toString('base64') }
@@ -154,7 +164,8 @@ function seal(plain: Record<string, unknown>) {
   return { webhook_ciphertext: ciphertext.toString('base64'), webhook_iv: iv.toString('base64'), webhook_auth_tag: cipher.getAuthTag().toString('base64'), credential_key_version: 1 }
 }
 const HUBSPOT_URL = 'https://api-na1.hubapi.com/automation/v4/webhook-triggers/000/synthetic-pha'
-const goodRow = { id: 'dest-1', enabled: true, payload_format: 'hubspot_pha_v1', ...seal({ destinationType: 'hubspot_webhook', webhookUrl: HUBSPOT_URL }) }
+const HUBSPOT_HOST = 'api-na1.hubapi.com'
+const goodRow = { id: 'dest-1', enabled: true, payload_format: 'hubspot_pha_v1', webhook_host: HUBSPOT_HOST, ...seal({ destinationType: 'hubspot_webhook', webhookUrl: HUBSPOT_URL }) }
 assert.equal(resolveHubSpotDestination('psw', [goodRow], env).status, 'configured')
 assert.equal(resolveHubSpotDestination('psw', [], env).status, 'absent')
 assert.equal(resolveHubSpotDestination('psw', [{ ...goodRow, enabled: false }], env).status, 'disabled')
@@ -163,6 +174,9 @@ assert.equal(resolveHubSpotDestination('diligent', [goodRow], env).status, 'unsu
 assert.equal(resolveHubSpotDestination('psw', [{ ...goodRow, ...seal({ webhookUrl: HUBSPOT_URL }) }], env).status, 'unreadable', 'a Zapier-style secret is not accepted')
 assert.equal(resolveHubSpotDestination('psw', [{ ...goodRow, ...seal({ destinationType: 'hubspot_webhook', webhookUrl: 'https://evil.example/x' }) }], env).status, 'unreadable')
 assert.equal(resolveHubSpotDestination('psw', [goodRow], {}).status, 'unreadable', 'no key, no send')
+assert.equal(resolveHubSpotDestination('psw', [{ ...goodRow, webhook_host: 'other.example-crm.com' }], env).status, 'unreadable', 'host must equal the pinned host')
+assert.equal(resolveHubSpotDestination('psw', [{ ...goodRow, webhook_host: undefined }], env).status, 'unreadable', 'no pinned host, no send')
+assert.equal(resolveHubSpotDestination('psw', [{ ...goodRow, webhook_host: 'webhooks.some-crm.io', ...seal({ destinationType: 'hubspot_webhook', webhookUrl: 'https://webhooks.some-crm.io/in/1' }) }], env).status, 'configured', 'any public host once pinned')
 // Envelope written by the Portal (Home-Guard-Dealer-Portal tests/dealerHubSpotWebhook.test.ts PORTAL_HUBSPOT_VECTOR).
 assert.equal(decryptHubSpotWebhook({
   webhook_ciphertext: 'IhHu40qBpmYJpcMNgUPCvLNvyLsCQB2s/D6wXfXqLN4KIKHxcoI1MH/YQs/MpPCDhLZDKHTvC2QTmNWRWUBpehISIgDsc/QWx0pXeno+2LnsxQE1Ihpq7O60OtCTKVjQQlkvs+ZZVkAikeKyOGlJ3jl4iPn02+n7aG7Gr7s168TpzwI=',
@@ -173,7 +187,7 @@ assert.equal(hubSpotDeliveryEnabled({ DOOR_BUILDER_HUBSPOT_DELIVERY_ENABLED: '1'
 assert.equal(hubSpotDeliveryEnabled({ DOOR_BUILDER_HUBSPOT_DELIVERY_ENABLED: 'true' }), true)
 
 // ---------- 5. Delivery: 202, errors, timeouts, retries, dedupe ----------
-/** Mirrors the proposed unique indexes: one success and one in-flight attempt per submission. */
+/** Mirrors the proposed unique indexes: one success and one in-flight attempt per submission, attempt numbers once. */
 function ledger() {
   const rows = new Map<string, { status: string; httpStatus: number | null; errorCode: string | null }[]>()
   const destination: string[] = []
@@ -194,85 +208,110 @@ function ledger() {
   })
   return { rows, destination, storeFor }
 }
-function scriptedFetch(script: Array<number | 'timeout' | 'network'>, seen: Array<{ url: string; init: RequestInit }>) {
-  return (async (url: string | URL | Request, init?: RequestInit) => {
-    seen.push({ url: String(url), init: init ?? {} })
-    const step = script.shift() ?? 500
-    if (step === 'timeout') throw Object.assign(new Error('timed out'), { name: 'TimeoutError' })
-    if (step === 'network') throw new TypeError('fetch failed')
-    return new Response(null, { status: step, headers: step === 429 ? { 'Retry-After': '1' } : {} })
-  }) as typeof fetch
+type Step = number | TransportResult | Error
+function scriptedPost(script: Step[], seen: PostWebhookInput[]) {
+  return async (input: PostWebhookInput): Promise<TransportResult> => {
+    seen.push(input)
+    const step = script.shift() ?? 202
+    if (step instanceof Error) throw step
+    if (typeof step === 'number') return { kind: 'response', status: step, retryAfter: step === 429 ? '1' : null }
+    return step
+  }
 }
 const sleeps: number[] = []
 const sleep = async (ms: number) => { sleeps.push(ms) }
+const deliver = (id: string, book: ReturnType<typeof ledger>, script: Step[], seen: PostWebhookInput[], extra: Partial<Parameters<typeof deliverHubSpotPayload>[0]> = {}) =>
+  deliverHubSpotPayload({ url: HUBSPOT_URL, pinnedHost: HUBSPOT_HOST, submissionId: id, payload: sample, store: book.storeFor(id), post: scriptedPost(script, seen), sleep, ...extra })
 
 {
-  const book = ledger(); const seen: Array<{ url: string; init: RequestInit }> = []
+  const book = ledger(); const seen: PostWebhookInput[] = []
   const id = randomUUID()
-  assert.equal(await deliverHubSpotPayload({ url: HUBSPOT_URL, submissionId: id, payload: sample, store: book.storeFor(id), fetchImpl: scriptedFetch([202], seen), sleep }), 'succeeded')
+  assert.equal(await deliver(id, book, [202], seen), 'succeeded')
   assert.equal(seen.length, 1)
   assert.equal(seen[0].url, HUBSPOT_URL)
-  assert.equal(seen[0].init.method, 'POST')
-  assert.equal(seen[0].init.redirect, 'manual')
-  const headers = new Headers(seen[0].init.headers)
-  assert.equal(headers.get('content-type'), 'application/json')
-  assert.equal(headers.get('idempotency-key'), id)
-  const body = JSON.parse(String(seen[0].init.body)) as Record<string, unknown>
-  assert.deepEqual(Object.keys(body), EXPECTED_KEYS)
+  assert.equal(seen[0].pinnedHost, HUBSPOT_HOST)
+  assert.equal(seen[0].headers['Content-Type'], 'application/json')
+  assert.equal(seen[0].headers['Idempotency-Key'], id)
+  const body = JSON.parse(seen[0].body) as Record<string, unknown>
+  assert.deepEqual(Object.keys(body), EXPECTED_KEYS, 'exactly the 11 keys: the submission ID is NOT added to the body (it would make 12)')
   assert.ok(Object.values(body).every((value) => typeof value === 'string'))
   assert.deepEqual(body, sample)
   assert.deepEqual(book.rows.get(id)!.map((row) => row.status), ['succeeded'])
   // Same submission again (retry, double click, resubmitted form): never posted twice.
-  assert.equal(await deliverHubSpotPayload({ url: HUBSPOT_URL, submissionId: id, payload: sample, store: book.storeFor(id), fetchImpl: scriptedFetch([202], seen), sleep }), 'duplicate')
+  assert.equal(await deliver(id, book, [202], seen), 'duplicate')
+  assert.equal(seen.length, 1)
+}
+// Accepted-then-timeout and every other "may have arrived" outcome: one request, needs_review, no automatic retry.
+for (const step of [
+  { kind: 'ambiguous', code: 'TIMEOUT' }, { kind: 'ambiguous', code: 'CONNECTION_RESET' }, { kind: 'ambiguous', code: 'NETWORK_ERROR' },
+  500, 502, 503, 504, 408, 425, new Error('sender threw'),
+] as Step[]) {
+  const book = ledger(); const seen: PostWebhookInput[] = []
+  const id = randomUUID()
+  assert.equal(await deliver(id, book, [step, 202, 202], seen), 'needs_review', JSON.stringify(step instanceof Error ? step.message : step))
+  assert.equal(seen.length, 1, 'never retried automatically')
+  assert.deepEqual(book.rows.get(id)!.map((row) => row.status), ['needs_review'])
+  assert.deepEqual(book.destination, ['needs_review'])
+  // A resubmitted form for the same lead cannot re-send it either (attempt 1 already recorded).
+  assert.equal(await deliver(id, book, [202], seen), 'duplicate')
   assert.equal(seen.length, 1)
 }
 {
-  const book = ledger(); const seen: Array<{ url: string; init: RequestInit }> = []
+  // Never reached HubSpot (DNS failure, connection refused, connect timeout) then accepted: retried, same Idempotency-Key.
+  const book = ledger(); const seen: PostWebhookInput[] = []
   const id = randomUUID(); sleeps.length = 0
-  assert.equal(await deliverHubSpotPayload({ url: HUBSPOT_URL, submissionId: id, payload: sample, store: book.storeFor(id), fetchImpl: scriptedFetch([503, 'timeout', 202], seen), sleep }), 'succeeded')
+  assert.equal(await deliver(id, book, [{ kind: 'not_sent', code: 'DNS_ERROR' }, { kind: 'not_sent', code: 'CONNECT_ERROR' }, 202], seen), 'succeeded')
   assert.equal(seen.length, 3)
   assert.deepEqual(sleeps, [2000, 6000])
-  assert.deepEqual(book.rows.get(id)!.map((row) => [row.status, row.httpStatus, row.errorCode]), [['failed', 503, 'HTTP_ERROR'], ['failed', null, 'TIMEOUT'], ['succeeded', 202, null]])
-  assert.ok(new Set(seen.map((call) => new Headers(call.init.headers).get('idempotency-key'))).size === 1, 'same idempotency key on every retry')
+  assert.deepEqual(book.rows.get(id)!.map((row) => [row.status, row.httpStatus, row.errorCode]), [['failed', null, 'DNS_ERROR'], ['failed', null, 'CONNECT_ERROR'], ['succeeded', 202, null]])
+  assert.ok(new Set(seen.map((call) => call.headers['Idempotency-Key'])).size === 1, 'same idempotency key on every retry')
 }
 {
-  const book = ledger(); const seen: Array<{ url: string; init: RequestInit }> = []
+  // 429 is an explicit rejection: retried with Retry-After, at most three attempts in total, then failed (known not delivered).
+  const book = ledger(); const seen: PostWebhookInput[] = []
   const id = randomUUID(); sleeps.length = 0
-  assert.equal(await deliverHubSpotPayload({ url: HUBSPOT_URL, submissionId: id, payload: sample, store: book.storeFor(id), fetchImpl: scriptedFetch([429, 'network', 500], seen), sleep }), 'failed')
+  assert.equal(await deliver(id, book, [429, { kind: 'not_sent', code: 'CONNECT_TIMEOUT' }, 429], seen), 'failed')
   assert.equal(seen.length, 3, 'stops after three attempts')
   assert.deepEqual(sleeps, [1000, 6000], 'Retry-After is honoured')
-  assert.deepEqual(book.rows.get(id)!.map((row) => row.errorCode), ['HTTP_ERROR', 'NETWORK_ERROR', 'HTTP_ERROR'])
+  assert.deepEqual(book.rows.get(id)!.map((row) => row.errorCode), ['RATE_LIMITED', 'CONNECT_TIMEOUT', 'RATE_LIMITED'])
   assert.deepEqual(book.destination, ['failed'])
 }
-for (const status of [400, 401, 404, 302]) {
-  const book = ledger(); const seen: Array<{ url: string; init: RequestInit }> = []
+{
+  // A retry that then lands in "maybe arrived" stops there.
+  const book = ledger(); const seen: PostWebhookInput[] = []
   const id = randomUUID()
-  assert.equal(await deliverHubSpotPayload({ url: HUBSPOT_URL, submissionId: id, payload: sample, store: book.storeFor(id), fetchImpl: scriptedFetch([status, 202], seen), sleep }), 'failed')
-  assert.equal(seen.length, 1, `no retry after ${status}`)
+  assert.equal(await deliver(id, book, [429, { kind: 'ambiguous', code: 'TIMEOUT' }, 202], seen), 'needs_review')
+  assert.equal(seen.length, 2)
+}
+for (const step of [400, 401, 404, 302, { kind: 'not_sent', code: 'TLS_ERROR' }, { kind: 'not_sent', code: 'BLOCKED_ADDRESS' }, { kind: 'not_sent', code: 'HOST_MISMATCH' }] as Step[]) {
+  const book = ledger(); const seen: PostWebhookInput[] = []
+  const id = randomUUID()
+  assert.equal(await deliver(id, book, [step, 202], seen), 'failed')
+  assert.equal(seen.length, 1, `no retry after ${JSON.stringify(step)}`)
 }
 {
-  const book = ledger(); const seen: Array<{ url: string; init: RequestInit }> = []
+  const book = ledger(); const seen: PostWebhookInput[] = []
   const id = randomUUID()
-  assert.equal(await deliverHubSpotPayload({ url: HUBSPOT_URL, submissionId: id, payload: sample, store: book.storeFor(id, false), fetchImpl: scriptedFetch([202], seen), sleep }), 'unrecorded')
+  assert.equal(await deliver(id, book, [202], seen, { store: book.storeFor(id, false) }), 'unrecorded')
   assert.equal(seen.length, 0, 'no delivery ledger (e.g. migration not applied): nothing is sent')
 }
 {
-  const book = ledger(); const seen: Array<{ url: string; init: RequestInit }> = []
+  const book = ledger(); const seen: PostWebhookInput[] = []
   const id = randomUUID()
-  assert.equal(await deliverHubSpotPayload({ url: HUBSPOT_URL, submissionId: id, payload: longNotes, store: book.storeFor(id), fetchImpl: scriptedFetch([202], seen), sleep }), 'field_too_long')
+  assert.equal(await deliver(id, book, [202], seen, { payload: longNotes }), 'field_too_long')
   assert.equal(seen.length, 0, 'never truncated, never sent')
   assert.deepEqual(book.rows.get(id)!.map((row) => [row.status, row.errorCode]), [['failed', 'FIELD_TOO_LONG']])
 }
 {
   // Two workers racing on the same submission: only one posts.
-  const book = ledger(); const seen: Array<{ url: string; init: RequestInit }> = []
+  const book = ledger(); const seen: PostWebhookInput[] = []
   const id = randomUUID()
   let release!: () => void
   const gate = new Promise<void>((resolve) => { release = resolve })
-  const slowFetch = (async (url: string | URL | Request, init?: RequestInit) => { seen.push({ url: String(url), init: init ?? {} }); await gate; return new Response(null, { status: 202 }) }) as typeof fetch
-  const first = deliverHubSpotPayload({ url: HUBSPOT_URL, submissionId: id, payload: sample, store: book.storeFor(id), fetchImpl: slowFetch, sleep })
+  const slowPost = async (input: PostWebhookInput): Promise<TransportResult> => { seen.push(input); await gate; return { kind: 'response', status: 202, retryAfter: null } }
+  const first = deliverHubSpotPayload({ url: HUBSPOT_URL, pinnedHost: HUBSPOT_HOST, submissionId: id, payload: sample, store: book.storeFor(id), post: slowPost, sleep })
   await new Promise((resolve) => setTimeout(resolve, 5))
-  const second = await deliverHubSpotPayload({ url: HUBSPOT_URL, submissionId: id, payload: sample, store: book.storeFor(id), fetchImpl: slowFetch, sleep })
+  const second = await deliverHubSpotPayload({ url: HUBSPOT_URL, pinnedHost: HUBSPOT_HOST, submissionId: id, payload: sample, store: book.storeFor(id), post: slowPost, sleep })
   release()
   assert.equal(second, 'duplicate')
   assert.equal(await first, 'succeeded')
@@ -311,7 +350,8 @@ const zapRows: Record<string, Record<string, unknown>> = {
   [dealerRows.diligent.id]: { id: 'zap-diligent', verified: true, ...sealZap(DILIGENT_ZAP) },
 }
 let hubSpotRows: Record<string, unknown>[] = []
-let hubSpotScript: number[] = []
+let hubSpotScript: Step[] = []
+let hubSpotGate: Promise<void> | null = null
 const hubSpotLedger = new Map<string, string[]>()
 type Call = { url: string; method: string; body: unknown }
 let calls: Call[] = []
@@ -337,7 +377,7 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
     if (url.pathname.endsWith('/dealer_lead_webhook_destination_deliveries')) {
       if (method === 'POST' && body) {
         const list = hubSpotLedger.get(String(body.submission_id)) ?? []
-        if (list.some((status) => status === 'succeeded' || status === 'attempting')) return new Response(null, { status: 409 })
+        if (list.some((status) => status === 'succeeded' || status === 'attempting') || list.length >= Number(body.attempt_number)) return new Response(null, { status: 409 })
         list.push('attempting'); hubSpotLedger.set(String(body.submission_id), list)
         return new Response(null, { status: 201 })
       }
@@ -349,10 +389,20 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
     }
     if (url.pathname.endsWith('/leads')) return new Response(null, { status: 201 })
   }
-  if (url.hostname.endsWith('hubapi.com')) return new Response(null, { status: hubSpotScript.shift() ?? 202 })
+  if (url.hostname.endsWith('hubapi.com')) throw new Error('HubSpot must go through the SSRF-safe transport, never fetch')
   if (url.hostname === 'hooks.zapier.com') return new Response(null, { status: 200 })
   throw new Error(`Unexpected request to ${url.hostname}`)
 }) as typeof fetch
+
+// HubSpot requests go through the transport hook (never the network). Recorded like fetch calls.
+setHubSpotTransportForTests(async (input) => {
+  calls.push({ url: input.url, method: 'POST', body: JSON.parse(input.body) })
+  if (hubSpotGate) await hubSpotGate
+  const step = hubSpotScript.shift() ?? 202
+  if (step instanceof Error) throw step
+  if (typeof step === 'number') return { kind: 'response', status: step, retryAfter: null }
+  return step
+})
 
 const requestBody = (dealerSlug: string, extra: Record<string, unknown> = {}) => ({
   ...buildDoorBuilderSubmissionPayload({ contact, configuration: frenchConfiguration, submittedAt: '2026-12-15T02:30:00.000Z' }),
@@ -413,17 +463,49 @@ for (const sourceBrand of [undefined, 'notabrand', 'PEORIASIDING']) {
   assert.equal((posts(run, 'https://api-na1.hubapi.com')[0].body as PhaHubSpotPayload).source_brand, '')
   assert.equal((leadInsert(run).door_configuration as Record<string, unknown>).sourceBrand, null)
 }
-// 6d. HubSpot down: the customer still gets success, the lead is saved and Zapier still runs.
-{
-  hubSpotRows = [goodRow]; hubSpotScript = [500, 502, 503]
+// 6d. HubSpot 500 / timeout after sending / sender throws / connection reset: the customer still gets success,
+// the lead is saved, master + PSW Zapier still run with the unchanged payload, and HubSpot is NOT retried.
+for (const step of [500, { kind: 'ambiguous', code: 'TIMEOUT' }, { kind: 'ambiguous', code: 'CONNECTION_RESET' }, new Error('transport crashed')] as Step[]) {
+  hubSpotRows = [goodRow]; hubSpotScript = [step, 202, 202]
   const body = requestBody('psw', { sourceBrand: 'stjoesiding' })
+  const baseline = await (async () => { delete process.env.DOOR_BUILDER_HUBSPOT_DELIVERY_ENABLED; const r = await submit({ ...body, submissionId: randomUUID() }); process.env.DOOR_BUILDER_HUBSPOT_DELIVERY_ENABLED = 'true'; return r })()
   const run = await submit(body)
   assert.equal(run.status, 200)
-  assert.equal((run.result as { ok: boolean }).ok, true)
+  assert.deepEqual(run.result, baseline.result, 'customer response identical to HubSpot-off')
   assert.equal(run.calls.filter((call) => call.url.endsWith('/leads')).length, 1)
-  assert.equal(posts(run, 'https://hooks.zapier.com').length, 2)
-  assert.equal(posts(run, 'https://api-na1.hubapi.com').length, 3)
-  assert.deepEqual(hubSpotLedger.get(String(body.submissionId)), ['failed', 'failed', 'failed'])
+  assert.deepEqual({ ...leadInsert(run), submission_id: null }, { ...leadInsert(baseline), submission_id: null }, 'lead row identical to HubSpot-off')
+  assert.deepEqual(posts(run, 'https://hooks.zapier.com').map((call) => [call.url, call.body]), posts(baseline, 'https://hooks.zapier.com').map((call) => [call.url, call.body]), 'master + PSW Zapier identical to HubSpot-off')
+  assert.equal(posts(run, 'https://api-na1.hubapi.com').length, 1, 'no automatic retry')
+  assert.deepEqual(hubSpotLedger.get(String(body.submissionId)), ['needs_review'])
+  hubSpotScript = []
+}
+// 6d-2. The customer's response and Zapier never wait for HubSpot: the handler returns while HubSpot is still hanging.
+{
+  hubSpotRows = [goodRow]
+  let release!: () => void
+  hubSpotGate = new Promise<void>((resolve) => { release = resolve })
+  calls = []
+  let status = 0
+  await submitDoorBuilder({ method: 'POST', body: requestBody('psw', { sourceBrand: 'cramersiding' }) }, { setHeader() {}, status(value) { status = value; return this }, json() {} })
+  assert.equal(status, 200, 'responded while the HubSpot request is still open')
+  assert.equal(posts({ status, result: null, calls }, 'https://hooks.zapier.com').length, 2, 'both Zapier copies already sent')
+  release(); hubSpotGate = null
+  await settleHubSpotDeliveries()
+}
+// 6d-3. HubSpot lookup / ledger outages: Supabase errors on the HubSpot tables never touch the lead, Zapier or the response.
+{
+  hubSpotRows = [goodRow]
+  const original = globalThis.fetch
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    if (String(input).includes('dealer_lead_webhook_destination')) throw new TypeError('supabase down')
+    return original(input, init)
+  }) as typeof fetch
+  const run = await submit(requestBody('psw', { sourceBrand: 'americansidingandwindow' }))
+  globalThis.fetch = original
+  assert.equal(run.status, 200)
+  assert.equal(run.calls.filter((call) => call.url.endsWith('/leads')).length, 1)
+  assert.deepEqual(posts(run, 'https://hooks.zapier.com').map((call) => call.url), [MASTER, PSW_ZAP])
+  assert.equal(posts(run, 'https://api-na1.hubapi.com').length, 0)
 }
 // 6e. Disabled destination row: nothing sent even with the env switch on.
 {
@@ -473,6 +555,39 @@ for (const slug of ['diligent', 'wdm']) {
   })
 }
 
+// ---------- 8. PSW customer notes: 500-character limit (client helpers + server), other dealers unlimited ----------
+assert.equal(customerNotesLimit('psw'), PSW_NOTES_MAX_CHARS)
+for (const slug of ['diligent', 'wdm', 'americas-best-windows-and-doors', '', null, undefined]) assert.equal(customerNotesLimit(slug), null, String(slug))
+assert.equal(customerNotesTooLong('x'.repeat(500), 'psw'), false)
+assert.equal(customerNotesTooLong('x'.repeat(501), 'psw'), true)
+assert.equal(customerNotesTooLong(`  ${'x'.repeat(500)}  `, 'psw'), false, 'trimmed like the submitted notes')
+assert.equal(customerNotesTooLong('😀'.repeat(500), 'psw'), false, 'characters, not UTF-16 units or bytes')
+assert.equal(customerNotesTooLong('x'.repeat(50_000), 'diligent'), false)
+assert.equal([...fitGeneratedNote('y'.repeat(800), 'psw')].length, 500)
+assert.equal(fitGeneratedNote('y'.repeat(800), 'diligent').length, 800, 'Find My Door note untouched for other dealers')
+{
+  delete process.env.DOOR_BUILDER_HUBSPOT_DELIVERY_ENABLED
+  const withNotes = (slug: string, notes: string) => {
+    const body = requestBody(slug, slug === 'psw' ? { sourceBrand: 'peoriasiding' } : {})
+    return { ...body, ...buildDoorBuilderSubmissionPayload({ contact: { ...contact, notes }, configuration: frenchConfiguration, submittedAt: '2026-12-15T02:30:00.000Z' }) }
+  }
+  const over = await submit(withNotes('psw', 'n'.repeat(501)))
+  assert.equal(over.status, 400)
+  assert.deepEqual(over.result, { error: NOTES_TOO_LONG_MESSAGE })
+  assert.equal(over.calls.filter((call) => call.url.endsWith('/leads') || call.url.startsWith('https://hooks.zapier.com')).length, 0, 'nothing saved or sent')
+  const exact = await submit(withNotes('psw', 'n'.repeat(500)))
+  assert.equal(exact.status, 200, '500 characters plus the automatic dealer line is accepted')
+  assert.match(String((posts(exact, 'https://hooks.zapier.com')[0].body as Record<string, unknown>).notes), /^n{500}\nWorking with a dealer: Yes/)
+  for (const slug of ['diligent', 'wdm', '']) {
+    const body = withNotes(slug, 'z'.repeat(5000))
+    if (!slug) delete (body as Record<string, unknown>).dealerSlug
+    const run = await submit(body)
+    assert.equal(run.status, 200, `${slug || 'main'} notes stay unlimited`)
+    assert.ok(String((posts(run, 'https://hooks.zapier.com')[0].body as Record<string, unknown>).notes).startsWith('z'.repeat(5000)))
+  }
+}
+
 setHubSpotRetrySleepForTests()
+setHubSpotTransportForTests()
 console.log('Prairie Home Alliance HubSpot payload checks passed.')
 console.log(JSON.stringify(sample, null, 2))

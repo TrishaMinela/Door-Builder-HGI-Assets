@@ -1,4 +1,5 @@
 import { createDecipheriv, createHash } from 'node:crypto'
+import { classifyTransportResult, postWebhookJson, validateWebhookUrl, type AttemptOutcome, type DeliveryErrorCode, type PostWebhook } from './safeWebhookTransport.js'
 import { buildPhaHubSpotPayload, hubSpotFieldViolations, PHA_HUBSPOT_DEALER_SLUGS, PHA_HUBSPOT_PAYLOAD_FORMAT, type PhaHubSpotPayload, type StandardLeadFields } from './phaHubSpotPayload.js'
 
 declare const process: { env: Record<string, string | undefined> }
@@ -12,15 +13,25 @@ declare const process: { env: Record<string, string | undefined> }
  *    (destination_type 'hubspot_webhook', payload_format 'hubspot_pha_v1').
  *
  * The URL is stored only as AES-256-GCM ciphertext (same key and envelope as
- * the saved Zapier dealer hooks) and is never sent to the browser.
+ * the saved Zapier dealer hooks) and is never sent to the browser. There is no
+ * host allowlist (the real endpoint is not known yet): any public HTTPS host
+ * passes validateWebhookUrl, the host must equal the webhook_host pinned when a
+ * Super Admin saved it, and safeWebhookTransport re-checks every resolved
+ * address at send time and never follows redirects.
  *
  * Runs after the lead is saved in Supabase and never changes the customer's
  * response, the master Zapier hook, the dealer's saved Zapier hook or email.
  * Every attempt is first recorded in dealer_lead_webhook_destination_deliveries;
  * unique indexes there allow one success and one in-flight attempt per
- * dealer + destination + submission ID, so a retry or a resubmitted form can
- * never post the same lead twice. Without that ledger (for example before the
- * migration is applied) nothing is sent.
+ * dealer + destination + submission ID, and attempt numbers are unique, so a
+ * resubmitted form can never post the same lead twice. Without that ledger (for
+ * example before the migration is applied) nothing is sent.
+ *
+ * Retries: only when the request certainly did not reach HubSpot (DNS failure,
+ * connection refused / timed out before TLS) or HubSpot answered 429. Timeouts
+ * or resets after the request was written, 5xx, 408 and 425 are recorded as
+ * needs_review and never resent automatically; a Super Admin can resend from
+ * the Portal after confirming. See classifyTransportResult.
  */
 export const HUBSPOT_DELIVERY_ENV = 'DOOR_BUILDER_HUBSPOT_DELIVERY_ENABLED'
 export const HUBSPOT_DESTINATION_TYPE = 'hubspot_webhook' as const
@@ -30,7 +41,6 @@ const DELIVERIES = 'dealer_lead_webhook_destination_deliveries'
 export const HUBSPOT_MAX_ATTEMPTS = 3
 export const HUBSPOT_ATTEMPT_TIMEOUT_MS = 8_000
 const BACKOFF_MS = [2_000, 6_000]
-const MAX_RETRY_AFTER_MS = 10_000
 
 const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 let defaultSleep = realSleep
@@ -48,19 +58,16 @@ export function dealerMayUseHubSpotPha(dealerSlug: string | null | undefined) {
   return typeof dealerSlug === 'string' && PHA_HUBSPOT_DEALER_SLUGS.has(dealerSlug)
 }
 
-const HUBSPOT_HOSTS = ['hubapi.com', 'hubspot.com']
+let defaultPost: PostWebhook = postWebhookJson
 
-/** A HubSpot HTTPS webhook URL: no credentials, port or fragment, and a HubSpot host. */
+/** Test hook: replaces the HTTPS sender. Pass nothing to restore the real one. */
+export function setHubSpotTransportForTests(post?: PostWebhook) {
+  defaultPost = post ?? postWebhookJson
+}
+
+/** Any public HTTPS webhook URL (generic rules, no host allowlist). Returns the normalised URL. */
 export function validateHubSpotWebhookUrl(input: unknown): string {
-  if (typeof input !== 'string') throw new Error('INVALID_WEBHOOK')
-  const trimmed = input.trim()
-  if (!trimmed || trimmed.length > 2048 || /[\s\\]/.test(trimmed) || trimmed.includes('#')) throw new Error('INVALID_WEBHOOK')
-  let url: URL
-  try { url = new URL(trimmed) } catch { throw new Error('INVALID_WEBHOOK') }
-  if (url.protocol !== 'https:' || url.username || url.password || url.port || url.hash) throw new Error('INVALID_WEBHOOK')
-  const host = url.hostname.toLowerCase()
-  if (!HUBSPOT_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`))) throw new Error('INVALID_WEBHOOK')
-  return url.href
+  return validateWebhookUrl(input).href
 }
 
 export function hubSpotDestinationFingerprint(webhookUrl: string) {
@@ -70,6 +77,7 @@ export function hubSpotDestinationFingerprint(webhookUrl: string) {
 export type HubSpotDestination = {
   destinationId: string
   url: string
+  host: string
   fingerprint: string
   payloadFormat: typeof PHA_HUBSPOT_PAYLOAD_FORMAT
 }
@@ -108,7 +116,10 @@ export function resolveHubSpotDestination(dealerSlug: string, rows: unknown, env
   if (row.payload_format !== PHA_HUBSPOT_PAYLOAD_FORMAT || !dealerMayUseHubSpotPha(dealerSlug)) return { status: 'unsupported' }
   try {
     const url = decryptHubSpotWebhook(row, env)
-    return { status: 'configured', destinationId: String(row.id), url, fingerprint: hubSpotDestinationFingerprint(url), payloadFormat: PHA_HUBSPOT_PAYLOAD_FORMAT }
+    const host = validateWebhookUrl(url).host
+    // The host pinned when the Super Admin saved the URL must still match.
+    if (typeof row.webhook_host !== 'string' || row.webhook_host !== host) return { status: 'unreadable' }
+    return { status: 'configured', destinationId: String(row.id), url, host, fingerprint: hubSpotDestinationFingerprint(url), payloadFormat: PHA_HUBSPOT_PAYLOAD_FORMAT }
   } catch {
     return { status: 'unreadable' }
   }
@@ -132,7 +143,7 @@ export async function lookupHubSpotDestination(dealer: { id: string; slug: strin
   const access = credentials(env)
   if (!access) return { status: 'unavailable' }
   const query = new URLSearchParams({
-    select: 'id,enabled,payload_format,webhook_ciphertext,webhook_iv,webhook_auth_tag,credential_key_version',
+    select: 'id,enabled,payload_format,webhook_host,webhook_ciphertext,webhook_iv,webhook_auth_tag,credential_key_version',
     dealer_id: `eq.${dealer.id}`,
     destination_type: `eq.${HUBSPOT_DESTINATION_TYPE}`,
     limit: '2',
@@ -151,13 +162,14 @@ export async function lookupHubSpotDestination(dealer: { id: string; slug: strin
   return resolveHubSpotDestination(dealer.slug, rows, env)
 }
 
-export type DeliveryErrorCode = 'HTTP_ERROR' | 'TIMEOUT' | 'NETWORK_ERROR' | 'REDIRECT_REFUSED' | 'FIELD_TOO_LONG'
+export type { DeliveryErrorCode }
+export type FinishedStatus = 'succeeded' | 'failed' | 'needs_review'
 
 export type HubSpotDeliveryStore = {
   /** Inserts the attempt row. 'duplicate' when this submission already succeeded or is in flight. */
   claimAttempt(input: { attemptNumber: number; payload: PhaHubSpotPayload }): Promise<'claimed' | 'duplicate' | 'unrecorded'>
-  finishAttempt(input: { attemptNumber: number; status: 'succeeded' | 'failed'; httpStatus: number | null; errorCode: DeliveryErrorCode | null }): Promise<void>
-  recordDestinationResult(input: { status: 'succeeded' | 'failed'; httpStatus: number | null; errorCode: DeliveryErrorCode | null }): Promise<void>
+  finishAttempt(input: { attemptNumber: number; status: FinishedStatus; httpStatus: number | null; errorCode: DeliveryErrorCode | null }): Promise<void>
+  recordDestinationResult(input: { status: FinishedStatus; httpStatus: number | null; errorCode: DeliveryErrorCode | null }): Promise<void>
 }
 
 export function supabaseHubSpotDeliveryStore(input: { dealerId: string; submissionId: string; destination: HubSpotDestination; fetchImpl?: typeof fetch; env?: Record<string, string | undefined> }): HubSpotDeliveryStore {
@@ -221,44 +233,25 @@ export function supabaseHubSpotDeliveryStore(input: { dealerId: string; submissi
   }
 }
 
-export type AttemptOutcome =
-  | { kind: 'succeeded'; httpStatus: number }
-  | { kind: 'retry'; httpStatus: number | null; errorCode: DeliveryErrorCode; retryAfterMs: number | null }
-  | { kind: 'failed'; httpStatus: number | null; errorCode: DeliveryErrorCode }
-
-function retryAfterMs(header: string | null) {
-  if (!header) return null
-  const seconds = Number(header)
-  if (Number.isFinite(seconds) && seconds >= 0) return Math.min(seconds * 1000, MAX_RETRY_AFTER_MS)
-  const at = Date.parse(header)
-  return Number.isFinite(at) ? Math.min(Math.max(at - Date.now(), 0), MAX_RETRY_AFTER_MS) : null
-}
-
-/**
- * HTTP 202 is HubSpot's documented acceptance. Any other 2xx is also treated
- * as accepted and its status is logged. 408, 425, 429 and 5xx are retried;
- * redirects and other 4xx are not, because resending cannot fix them.
- */
+/** HTTP-only view of the retry table (see classifyTransportResult). */
 export function classifyHubSpotResponse(status: number, retryAfter: string | null = null): AttemptOutcome {
-  if (status >= 200 && status < 300) return { kind: 'succeeded', httpStatus: status }
-  if (status >= 300 && status < 400) return { kind: 'failed', httpStatus: status, errorCode: 'REDIRECT_REFUSED' }
-  if (status === 408 || status === 425 || status === 429 || status >= 500) return { kind: 'retry', httpStatus: status, errorCode: 'HTTP_ERROR', retryAfterMs: retryAfterMs(retryAfter) }
-  return { kind: 'failed', httpStatus: status || null, errorCode: 'HTTP_ERROR' }
+  return classifyTransportResult({ kind: 'response', status, retryAfter })
 }
 
-export type HubSpotDeliveryResult = 'succeeded' | 'failed' | 'duplicate' | 'unrecorded' | 'field_too_long'
+export type HubSpotDeliveryResult = 'succeeded' | 'failed' | 'needs_review' | 'duplicate' | 'unrecorded' | 'field_too_long'
 
 export async function deliverHubSpotPayload(input: {
   url: string
+  pinnedHost: string
   submissionId: string
   payload: PhaHubSpotPayload
   store: HubSpotDeliveryStore
-  fetchImpl?: typeof fetch
+  post?: PostWebhook
   sleep?: (ms: number) => Promise<void>
   maxAttempts?: number
   timeoutMs?: number
 }): Promise<HubSpotDeliveryResult> {
-  const fetchImpl = input.fetchImpl ?? fetch
+  const post = input.post ?? defaultPost
   const sleep = input.sleep ?? defaultSleep
   const maxAttempts = input.maxAttempts ?? HUBSPOT_MAX_ATTEMPTS
   const timeoutMs = input.timeoutMs ?? HUBSPOT_ATTEMPT_TIMEOUT_MS
@@ -283,24 +276,28 @@ export async function deliverHubSpotPayload(input: {
 
     let outcome: AttemptOutcome
     try {
-      const response = await fetchImpl(destination, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': input.submissionId },
+      outcome = classifyTransportResult(await post({
+        url: destination,
+        pinnedHost: input.pinnedHost,
         body,
-        redirect: 'manual',
-        signal: AbortSignal.timeout(timeoutMs),
-      })
-      await response.arrayBuffer().catch(() => undefined)
-      outcome = classifyHubSpotResponse(response.status, response.headers.get('retry-after'))
-    } catch (error) {
-      const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')
-      outcome = { kind: 'retry', httpStatus: null, errorCode: timedOut ? 'TIMEOUT' : 'NETWORK_ERROR', retryAfterMs: null }
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': input.submissionId },
+        timeoutMs,
+      }))
+    } catch {
+      // The sender itself threw: we cannot prove nothing went out.
+      outcome = { kind: 'needs_review', httpStatus: null, errorCode: 'NETWORK_ERROR' }
     }
 
     if (outcome.kind === 'succeeded') {
       await input.store.finishAttempt({ attemptNumber, status: 'succeeded', httpStatus: outcome.httpStatus, errorCode: null })
       await input.store.recordDestinationResult({ status: 'succeeded', httpStatus: outcome.httpStatus, errorCode: null })
       return 'succeeded'
+    }
+    if (outcome.kind === 'needs_review') {
+      await input.store.finishAttempt({ attemptNumber, status: 'needs_review', httpStatus: outcome.httpStatus, errorCode: outcome.errorCode })
+      await input.store.recordDestinationResult({ status: 'needs_review', httpStatus: outcome.httpStatus, errorCode: outcome.errorCode })
+      console.warn('[hubspot-webhook] needs_review', { submissionId: input.submissionId, attemptNumber, httpStatus: outcome.httpStatus, errorCode: outcome.errorCode })
+      return 'needs_review'
     }
     await input.store.finishAttempt({ attemptNumber, status: 'failed', httpStatus: outcome.httpStatus, errorCode: outcome.errorCode })
     if (outcome.kind === 'failed' || attemptNumber === maxAttempts) {
@@ -319,6 +316,7 @@ export async function deliverDealerHubSpotLead(input: {
   lead: StandardLeadFields
   sourceBrand: string
   fetchImpl?: typeof fetch
+  post?: PostWebhook
   env?: Record<string, string | undefined>
   sleep?: (ms: number) => Promise<void>
 }): Promise<HubSpotDeliveryResult | 'skipped'> {
@@ -330,10 +328,11 @@ export async function deliverDealerHubSpotLead(input: {
   const payload = buildPhaHubSpotPayload(input.lead, input.sourceBrand)
   return deliverHubSpotPayload({
     url: lookup.url,
+    pinnedHost: lookup.host,
     submissionId: input.submissionId,
     payload,
     store: supabaseHubSpotDeliveryStore({ dealerId: input.dealer.id, submissionId: input.submissionId, destination: lookup, fetchImpl, env }),
-    fetchImpl,
+    post: input.post,
     sleep: input.sleep,
   })
 }

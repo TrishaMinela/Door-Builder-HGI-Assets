@@ -51,15 +51,39 @@ Code: `src/utils/sourceBrand.ts`, `src/main.tsx`, `src/utils/submission.ts`, `ap
 ## Delivery
 
 - Runs after the lead is saved in Supabase, in the background (`waitUntil`), so it never delays or fails the customer's submission and never changes the Zapier calls.
-- POST JSON with `Idempotency-Key: <submission ID>`, 8 s timeout, redirects not followed.
-- Any 2xx is accepted (202 is HubSpot's normal answer; the status is logged).
-- 408, 425, 429, 5xx, timeouts and network errors are retried: 3 attempts in total, waiting 2 s then 6 s, or `Retry-After` up to 10 s. Other 4xx and redirects are not retried.
-- Every attempt is written to `dealer_lead_webhook_destination_deliveries` before it is sent. Unique indexes allow one success and one in-flight attempt per dealer + destination + submission ID, so retries and resubmitted forms cannot post twice. If that table cannot be written, nothing is sent.
-- A field over 500 characters is never shortened. That lead is not sent to HubSpot and is recorded as failed with `FIELD_TOO_LONG`; it is still in Supabase and still goes through Zapier.
-- The URL is stored only as AES-256-GCM ciphertext (`DOOR_BUILDER_WEBHOOK_ENCRYPTION_KEY`), must be HTTPS on `hubapi.com` or `hubspot.com`, and is never sent to the browser.
+- POST JSON with `Idempotency-Key: <submission ID>`, 8 s timeout, redirects never followed. The submission ID is **not** added to the body: the body must stay exactly the 11 agreed keys, and a 12th key would break that spec.
+- Every attempt is written to `dealer_lead_webhook_destination_deliveries` before it is sent. Unique indexes allow one success, one in-flight attempt and each attempt number once per dealer + destination + submission ID, so resubmitted forms cannot post twice. If that table cannot be written, nothing is sent.
+
+### Retries and needs_review
+
+HubSpot does not document any idempotency-key support for "When a webhook is received" workflow triggers ([trigger setup](https://knowledge.hubspot.com/workflows/set-when-a-webhook-is-received-workflow-triggers), [enrollment and re-enrollment](https://knowledge.hubspot.com/workflows/set-your-workflow-enrollment-triggers)). We still send the header, but we assume a repeated POST can enroll the record again. So we only retry automatically when HubSpot certainly did not act on the request:
+
+| Outcome | Result | Automatic retry |
+| --- | --- | --- |
+| 2xx (202 is normal) | succeeded | no |
+| DNS failure, connection refused/unreachable, connect timeout before TLS was up (request never written) | failed for that attempt | yes, up to 3 attempts (2 s, 6 s) |
+| 429 | failed for that attempt (`RATE_LIMITED`) | yes, honours `Retry-After` up to 10 s, same 3-attempt cap |
+| Timeout after the request was written (including "accepted then timed out") | **needs_review** (`TIMEOUT`) | **no** |
+| Connection reset or other network error after the request was written | **needs_review** | **no** |
+| 5xx, 408, 425 | **needs_review** (`HTTP_ERROR`) | **no** |
+| Sender threw unexpectedly | **needs_review** | **no** |
+| Redirect (3xx) | failed (`REDIRECT_REFUSED`) | no |
+| Other 4xx | failed (`HTTP_ERROR`) | no |
+| TLS certificate error, host resolves to a blocked address, host differs from the pinned host | failed | no |
+| A field over 500 characters | failed (`FIELD_TOO_LONG`), never shortened | no |
+
+Why 5xx needs review: a 500/502/503/504 can come after HubSpot already enrolled the record (a gateway timeout in front of a working backend, for example), so retrying could start the workflow twice. Why 429 is retried: a 429 is an explicit "too many requests, try again later" rejection rather than a processing failure, so we treat it as not processed. HubSpot does not document this for workflow webhook triggers specifically; if that is not acceptable, moving 429 to needs_review is a one-line change in `classifyTransportResult`. "failed" means known not delivered; "needs_review" means it may have been delivered.
+
+needs_review rows (and attempts whose lease ran out without a result) are listed under **Needs review** on the Portal HubSpot card and logged as `[hubspot-webhook] needs_review` in the Door Builder function logs. A Super Admin can **Resend…** one of them after a confirmation dialog: it is sent once with the same submission ID, through `claim_dealer_lead_webhook_resend`, which refuses if that submission already has a success, an attempt in flight or a newer attempt, if the payload was too long, or if the webhook address changed since.
+
+### Webhook URL rules (no host allowlist)
+
+The real endpoint has not been provided, so there is no HubSpot host allowlist. `server/safeWebhookTransport.ts` (byte-identical copy in the Portal) requires https, port 443 or none, no user name or password, no fragment, at most 2048 characters, and a DNS host name (no IP literals, no localhost or internal suffixes such as `.local`, `.internal`, `.home.arpa`). When a Super Admin saves the URL the Portal resolves the host, refuses it if any address is private/loopback/link-local/metadata/CGNAT/multicast/documentation (IPv4 and IPv6, including IPv4-mapped, NAT64 and 6to4), and pins the exact host (`webhook_host`). At send time the Door Builder refuses a URL whose host differs from the pinned host, resolves the host again, refuses if any address is blocked, and connects only to an address that passed (DNS rebinding cannot swap it). Redirects are never followed. The Portal's **Validate Only** button runs the same checks (URL rules plus a DNS lookup) and saves and sends nothing, ready for the real URL.
+
+- The URL is stored only as AES-256-GCM ciphertext (`DOOR_BUILDER_WEBHOOK_ENCRYPTION_KEY`) and is never sent to the browser; the Portal shows `https://<host>/••••`.
 - `vercel.json` gives `api/submit-door-builder.ts` up to 60 s so background retries can finish.
 
-Code: `server/dealerHubSpotWebhook.ts`.
+Code: `server/dealerHubSpotWebhook.ts`, `server/safeWebhookTransport.ts`.
 
 ## Field lengths (HubSpot limit 500)
 
@@ -74,10 +98,15 @@ Run `npm run report:pha-hubspot-lengths`. It takes the longest catalog value for
 | source_brand | 23 |
 | phone | 20 (form limit) |
 | postal_code | 10 (form limit) |
-| first_name, last_name, email, notes | no form limit today |
+| notes | 500 on the PSW visualizer (counter + server check) |
+| first_name, last_name, email | no form limit today |
 
-Customer free text has no length limit, so a long comment (or an unusually long name or email) can pass 500. Recommendation before turning delivery on: add a visible 500-character limit with a counter to the comment box on the PHA visualizer, or have HubSpot accept long notes another way. Until then those leads are flagged `FIELD_TOO_LONG` instead of being cut.
+**PSW notes limit:** the PSW quote form shows "n / 500 characters" under Notes, turns red over 500 and will not submit; `api/submit-door-builder.ts` also returns 400 for a PSW lead whose own notes (without the automatic "Working with a dealer" line) are over 500. Characters are Unicode code points, as HubSpot counts them. Find My Door's own generated note is kept within 500 for PSW. Every other dealer and the main visualizer keep unlimited notes. Code: `src/utils/customerNotes.ts`, `src/components/QuoteForm.tsx`, `src/App.tsx`.
+
+A very long name or email can still pass 500; such a lead is flagged `FIELD_TOO_LONG` instead of being cut.
 
 ## Tests
 
-`npm run test:pha-hubspot` (synthetic data and mocked HTTP only).
+- `npm run test:pha-hubspot`: payload, source, retry table, needs_review, notes limit, and the full submission handler with HubSpot failing, timing out, throwing or hanging (lead, master Zapier, PSW Zapier and customer response identical to HubSpot-off). Synthetic data and mocked HTTP only.
+- `npm run test:safe-webhook-transport`: URL rules, blocked ranges, DNS rebinding, and real HTTPS behaviour against a throwaway local TLS server (accepted-then-timeout, reset, redirect, TLS error, refused, connect timeout).
+- `npm run test:pha-source-brand:ui`: Playwright on a local Vite server with every `/api` call mocked in the browser. All six `source` values survive refresh, the build, the quote form and the Find My Door handoff; PSW notes counter and limit; other dealers unchanged.
