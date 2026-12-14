@@ -10,6 +10,7 @@ import { sidelitePreviewLabel } from './utils/sidelitePreviewLabel'
 import { HardwareOptionCard } from './components/HardwareOptionCard'
 import { OptionCard } from './components/OptionCard'
 import { QuoteForm } from './components/QuoteForm'
+import { customerEmailTooLong, customerNameTooLong, customerNotesLimit, customerNotesTooLong, EMAIL_TOO_LONG_MESSAGE, NAME_TOO_LONG_MESSAGE, NOTES_TOO_LONG_MESSAGE, pswContactLimitsApply } from './utils/customerNotes'
 import { SubmissionConfirmation } from './components/SubmissionConfirmation'
 import { SiteFooter } from './components/SiteFooter'
 import { DealerMode, useDealerSession } from './components/DealerMode'
@@ -2014,6 +2015,9 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
     if (contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) nextErrors.email = 'Enter a valid email address.'
     if (contact.phone && !/^[+]?[\d\s().-]{7,20}$/.test(contact.phone)) nextErrors.phone = 'Enter a valid phone number.'
     if (contact.zip && !/^\d{5}(-\d{4})?$/.test(contact.zip)) nextErrors.zip = 'Enter a valid ZIP code.'
+    if (customerNotesTooLong(contact.notes, dealerSlug)) nextErrors.notes = NOTES_TOO_LONG_MESSAGE
+    if (customerNameTooLong(contact.fullName, dealerSlug)) nextErrors.fullName = NAME_TOO_LONG_MESSAGE
+    if (customerEmailTooLong(contact.email, dealerSlug)) nextErrors.email = EMAIL_TOO_LONG_MESSAGE
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors)
       return
@@ -2303,7 +2307,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
             <h1 id="customer-form-title">Complete Your Information</h1>
             <p>{pendingCustomerAction === 'download-pdf' ? 'Enter your details to download your configured door quote.' : pendingCustomerAction === 'open-visualizer' ? 'Enter your details to view your configured door on your home.' : 'Enter your details to send your configured door to Home Guard.'}</p>
             {pendingCustomerAction === 'open-visualizer' && <div className="visualizer-form-guide"><img src="/assets/visualizer/view-on-your-home-tablet.webp" alt="Example of a configured door shown on a customer's house" /><div><strong>Next: Add a photo of your home</strong><p>After submitting, we’ll guide you through uploading a clear picture of your entrance and placing your configured door on it.</p></div></div>}
-            <QuoteForm values={contact} errors={errors} onChange={updateContact} linkedDealerName={dealerBrand?.companyName} />
+            <QuoteForm values={contact} errors={errors} onChange={updateContact} linkedDealerName={dealerBrand?.companyName} notesMaxChars={customerNotesLimit(dealerSlug)} contactLimits={pswContactLimitsApply(dealerSlug)} />
             <label className="consent"><input type="checkbox" defaultChecked /> <span>I agree to be contacted about this door configuration.</span></label>
             {submitError && <p className="submit-error" role="alert">{submitError}</p>}
             <button className="submit-button" type="button" disabled={submitting} onClick={submit}><Send size={18} /> {submitting ? 'Preparing & Sending...' : pendingCustomerAction === 'open-visualizer' ? 'Continue to Visualizer' : pendingCustomerAction === 'download-pdf' ? 'Submit & Download PDF' : 'Send My Door Configuration'}</button>

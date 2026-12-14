@@ -18,8 +18,11 @@ import './styles/dealerAppearance.css'
 import './styles/dealerAccent.css'
 import './styles/mainHgiBrand.css'
 import { installStaleChunkRecovery } from './utils/staleChunkRecovery'
+import { captureSourceBrand } from './utils/sourceBrand'
 
 installStaleChunkRecovery()
+// Prairie Home Alliance only: remembers an approved ?source= website for this visit. Other dealers are untouched.
+captureSourceBrand(window.location)
 
 const findMyDoor = window.location.pathname.replace(/\/+$/, '') === '/findmydoor'
 
