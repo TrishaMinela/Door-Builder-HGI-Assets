@@ -1,6 +1,8 @@
 import { waitUntil } from '@vercel/functions'
 import { DealerResolutionError, resolveDealerIdentity } from '../server/dealerResolution.js'
 import { deliverDealerWebhookCopy, lookupStoredDealerWebhook, recordDealerWebhookFailure, resolveDealerCopyPlan } from '../server/doorBuilderLeadWebhook.js'
+import { dealerMayUseHubSpotPha, deliverDealerHubSpotLead, hubSpotDeliveryEnabled } from '../server/dealerHubSpotWebhook.js'
+import { dealerUsesSourceBrand, validSourceBrand } from '../src/utils/sourceBrand.js'
 import { isHiddenDecorativeGlass } from '../src/data/customerGlassAvailability.js'
 import { assertCustomerFinish } from '../src/utils/customerFinish.js'
 import type { Finish } from '../src/types.js'
@@ -204,6 +206,50 @@ function scheduleOptaNotification(submissionId: string, dealerSlug: string) {
 }
 
 
+type ResolvedDealer = NonNullable<Awaited<ReturnType<typeof resolveDealerIdentity>>>
+
+/**
+ * Prairie Home Alliance only: the approved website source sent by the browser,
+ * checked again against the allowlist. Every other dealer gets '' and nothing
+ * is stored or sent for them.
+ */
+function verifiedSourceBrand(dealer: ResolvedDealer | null, source: JsonObject) {
+  return dealer && dealerUsesSourceBrand(dealer.slug) ? validSourceBrand(source.sourceBrand) : ''
+}
+
+/**
+ * The Supabase copy of the configuration. For PHA it also records the website
+ * source (null when missing or not approved) beside the unchanged
+ * configuration. Other dealers' saved configuration is byte-for-byte unchanged.
+ */
+function storedDoorConfiguration(dealer: ResolvedDealer | null, doorConfiguration: JsonObject, sourceBrand: string): JsonObject {
+  if (!dealer || !dealerUsesSourceBrand(dealer.slug)) return doorConfiguration
+  return { ...doorConfiguration, sourceBrand: sourceBrand || null }
+}
+
+const hubSpotDeliveries = new Set<Promise<unknown>>()
+
+/** Test hook: waits for background HubSpot deliveries started by this process. */
+export async function settleHubSpotDeliveries() {
+  while (hubSpotDeliveries.size) await Promise.allSettled([...hubSpotDeliveries])
+}
+
+/**
+ * Starts PHA's direct HubSpot delivery after the lead is saved. It runs in the
+ * background, so it never delays or fails the customer's submission and never
+ * changes the Zapier deliveries. Off unless DOOR_BUILDER_HUBSPOT_DELIVERY_ENABLED
+ * is true and PHA's destination row is enabled.
+ */
+function scheduleHubSpotDelivery(dealer: ResolvedDealer | null, submissionId: string, lead: ZapierPayload, sourceBrand: string) {
+  if (!dealer || !hubSpotDeliveryEnabled() || !dealerMayUseHubSpotPha(dealer.slug)) return
+  const task = deliverDealerHubSpotLead({ dealer: { id: dealer.id, slug: dealer.slug }, submissionId, lead, sourceBrand })
+    .then((result) => { if (result !== 'succeeded' && result !== 'skipped' && result !== 'duplicate') console.warn('Door Builder HubSpot delivery did not complete.', result) })
+    .catch(() => { console.warn('Door Builder HubSpot delivery did not complete.') })
+    .finally(() => { hubSpotDeliveries.delete(task) })
+  hubSpotDeliveries.add(task)
+  try { waitUntil(task) } catch { /* Outside Vercel the promise simply runs. */ }
+}
+
 function errorMessage(reason: unknown) {
   return reason instanceof Error ? reason.message : 'Unknown destination error.'
 }
@@ -267,6 +313,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   }
   const attributedPayload = applyDealerLinkAnswer({ ...payload, ...leadAttribution(dealer) }, dealer)
   const dealerId = dealer?.id ?? null
+  const sourceBrand = verifiedSourceBrand(dealer, source)
+  const savedConfiguration = storedDoorConfiguration(dealer, doorConfiguration, sourceBrand)
   // A saved dealer webhook replaces that dealer's env-var copy. No saved row,
   // or a missing table, keeps the current master / AB / WDM / UHR env routing.
   const stored = dealer ? await lookupStoredDealerWebhook(dealer.id) : { status: 'absent' as const }
@@ -281,7 +329,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       return
     }
     try {
-      await submitToSupabase(submissionId, attributedPayload, doorConfiguration, dealer.id)
+      await submitToSupabase(submissionId, attributedPayload, savedConfiguration, dealer.id)
+      scheduleHubSpotDelivery(dealer, submissionId, attributedPayload, sourceBrand)
     } catch (reason) {
       console.error('Door Builder supabase submission failed.', errorMessage(reason))
       response.status(502).json({ error: 'Submission could not be completed. Please try again.', destinations: { supabase: 'failed', zapier: 'skipped' } })
@@ -316,7 +365,10 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       response.status(502).json({ error: 'Submission could not be completed. Please try again.', destinations: { supabase: 'skipped', zapier: 'failed' } })
       return
     }
-    try { await submitToSupabase(submissionId, attributedPayload, doorConfiguration, dealer.id) }
+    try {
+      await submitToSupabase(submissionId, attributedPayload, savedConfiguration, dealer.id)
+      scheduleHubSpotDelivery(dealer, submissionId, attributedPayload, sourceBrand)
+    }
     catch {
       response.status(502).json({ error: 'Submission could not be completed. Please try again.', destinations: { supabase: 'failed', zapier: 'skipped' } })
       return
@@ -339,7 +391,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   }
 
   try {
-    await submitToSupabase(submissionId, attributedPayload, doorConfiguration, dealerId)
+    await submitToSupabase(submissionId, attributedPayload, savedConfiguration, dealerId)
+    scheduleHubSpotDelivery(dealer, submissionId, attributedPayload, sourceBrand)
   } catch (reason) {
     console.error('Door Builder supabase submission failed.', errorMessage(reason))
     response.status(502).json({

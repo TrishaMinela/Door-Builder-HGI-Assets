@@ -57,6 +57,9 @@
     },
     "api/recommend-door.ts": {
       "maxDuration": 60
+    },
+    "api/submit-door-builder.ts": {
+      "maxDuration": 60
     }
   }
 }

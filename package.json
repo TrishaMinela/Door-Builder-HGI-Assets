@@ -18,6 +18,8 @@
     "test:entrance-compatibility": "node --import tsx scripts/verifyEntranceCompatibility.ts",
     "test:submission": "node --import tsx scripts/verifySubmissionPayload.ts",
     "test:dealer-webhooks": "node --import tsx scripts/verifyDealerLeadWebhooks.ts",
+    "test:pha-hubspot": "node --import tsx scripts/verifyPhaHubSpotPayload.ts",
+    "report:pha-hubspot-lengths": "node --import tsx scripts/phaHubSpotFieldLengths.ts",
     "test:dealer-cobranding": "node --import tsx scripts/verifyDealerCoBranding.ts",
     "test:simplified-appearance": "node --import tsx scripts/verifySimplifiedAppearance.ts",
     "test:appearance-corrections": "node --import tsx scripts/verifyAppearanceCorrections.ts",

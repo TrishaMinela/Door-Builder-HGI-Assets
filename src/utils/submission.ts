@@ -5,6 +5,7 @@ import { sidelitePlacement, sideliteProductLabel } from '../data/sideliteConfigu
 import { isHiddenDecorativeGlass } from '../data/customerGlassAvailability'
 import { resolvedDoorStyleCode, resolvedDoorStyleLabel } from '../data/productCatalog'
 import { assertCustomerFinish } from './customerFinish'
+import { dealerUsesSourceBrand, storedSourceBrand } from './sourceBrand'
 import { clicAvailable, clicOrderingCodes, isClicGlass, isLegacyClicGlass } from '../data/clicGlass'
 import type { ContactForm, DoorConfiguration, GridConfiguration, SideliteGlassConfiguration } from '../types'
 
@@ -46,6 +47,8 @@ export type DoorBuilderSubmissionRequest = DoorBuilderSubmissionPayload & {
   submissionId: string
   doorConfiguration: DoorConfigurationSnapshot
   dealerSlug?: string | null
+  /** Prairie Home Alliance only: the approved website source for this visit. Never sent for other dealers. */
+  sourceBrand?: string
 }
 
 type SubmissionSource = {
@@ -183,11 +186,17 @@ export function buildDoorBuilderSubmissionPayload({ contact, configuration, subm
 
 export type SubmissionResult = { message: string }
 
+/** Adds the remembered website source for Prairie Home Alliance. Every other dealer's request is unchanged. */
+export function withSourceBrand(payload: DoorBuilderSubmissionRequest, sourceBrand: string = storedSourceBrand(payload.dealerSlug)): DoorBuilderSubmissionRequest {
+  if (!dealerUsesSourceBrand(payload.dealerSlug) || !sourceBrand) return payload
+  return { ...payload, sourceBrand }
+}
+
 export async function submitQuote(payload: DoorBuilderSubmissionRequest): Promise<SubmissionResult> {
   const response = await fetch('/api/submit-door-builder', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(withSourceBrand(payload)),
   })
   if (!response.ok) {
     const result = await response.json().catch(() => null) as { error?: string } | null
