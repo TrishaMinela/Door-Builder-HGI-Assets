@@ -99,11 +99,3 @@ export function launchBuilder(draft: DoorBuilderDraftConfiguration, contact: Con
   window.location.assign(dealerSlug ? `/${dealerSlug}` : '/')
 }
 
-/** Open the Builder visualizer with this preset, the stored house photo, and the reading already on file. */
-export function launchVisualizer(draft: DoorBuilderDraftConfiguration, contact: ContactForm, dealerSlug: string | null, handoff: { photoKey: string; photoName: string; detection: EntranceDetection | null; sent: boolean; lead: { id: string; signature: string } | null; popularStyleId: string }) {
-  saveDoorBuilderDraft(draft)
-  sessionStorage.setItem(FIND_MY_DOOR_LAUNCH_KEY, 'visualize')
-  sessionStorage.setItem(FIND_MY_DOOR_CONTACT_KEY, JSON.stringify(contact))
-  sessionStorage.setItem(FIND_MY_DOOR_VISUALIZE_KEY, JSON.stringify(handoff))
-  window.location.assign(dealerSlug ? `/${dealerSlug}` : '/')
-}
