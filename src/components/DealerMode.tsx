@@ -81,7 +81,7 @@ export function DealerMode({ session, onExit, bannerTarget }: Props) {
         try { await session.logout(); setLogoutFailed(false) } catch { setLogoutFailed(true); setError('Dealer access is disabled here, but sign-out could not be confirmed. Please retry sign-out.'); dialog.current?.showModal() }
         finally { setBusy(false) }
       } else { setPassword(''); dialog.current?.showModal() }
-    }}>{session.active ? 'Exit Dealer Mode' : 'Dealer Mode'}</button>
+    }} aria-label={session.active ? 'Exit Dealer Mode' : undefined}>{session.active ? 'Exit' : 'Dealer Mode'}</button>
   return <div className="dealer-mode-access">
     {session.active && bannerTarget ? createPortal(<section ref={banner} className="dealer-mode-banner" aria-label="Dealer Mode status">
       <div className="dealer-mode-banner-copy"><strong>Dealer Mode</strong><p>You’re using dealer convenience mode. Customer information requirements are bypassed.</p></div>
