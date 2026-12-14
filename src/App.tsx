@@ -2195,9 +2195,15 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
   const dealerHeaderChoice = dealerHeaderLogos?.primary ?? null
   const dealerHeroChoice = dealerHeroLogos?.primary ?? null
   const headerSlots = dealerHeaderLogos?.slots ?? ['primary']
-  const headerPrimaryLink = brandLook && dealerHeaderChoice?.logoUrl ? dealerLogoAnchor(brandLook, headerSlots[0] ?? 'primary') : null
-  const headerSecondaryLink = brandLook && dealerHeaderLogos?.showPair && dealerHeaderLogos.secondary?.logoUrl ? dealerLogoAnchor(brandLook, headerSlots[1] ?? 'secondary') : null
-  const headerLogosLinked = Boolean(headerPrimaryLink || headerSecondaryLink)
+  // Header logos always go to this visualizer's home (the same in-page switch as the Home button, so a build in progress is kept).
+  // A saved logo website address no longer links the header logo; it only keeps the Home button showing as before.
+  const headerHasLogoWebsite = Boolean((brandLook && dealerHeaderChoice?.logoUrl && dealerLogoAnchor(brandLook, headerSlots[0] ?? 'primary')) || (brandLook && dealerHeaderLogos?.showPair && dealerHeaderLogos.secondary?.logoUrl && dealerLogoAnchor(brandLook, headerSlots[1] ?? 'secondary')))
+  const visualizerHomeHref = dealerSlug ? '/' + dealerSlug : '/'
+  const goHomeFromLogo = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    void showScreen('home')
+  }
   const showHeaderLogo = dealerLocations?.explicit ? Boolean(dealerHeaderChoice) : (screen !== 'home' || dealerLogoLayout?.placement === 'header')
 
   return (
@@ -2213,27 +2219,21 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
           <div className="dealer-header-spacer" aria-hidden="true" />
           <div className="dealer-header-brand">
             {showHeaderLogo && (
-              headerLogosLinked ? (
-                <div className="dealer-brand-home">
-                  <DealerBrandMark brand={brandLook} onDarkBackground={dealerLogoLayout?.headerIsDark ?? false} logoUrl={dealerHeaderChoice?.logoUrl ?? null} secondaryLogoUrl={dealerHeaderLogos?.showPair ? dealerHeaderLogos.secondary?.logoUrl : null} contrastContainer={dealerHeaderChoice?.needsContrastContainer ?? false} primaryLink={headerPrimaryLink} secondaryLink={headerSecondaryLink} slots={headerSlots} />
-                </div>
-              ) : (
-                <button className="dealer-brand-home" type="button" aria-label={`Go to ${brandLook.companyName} Door Builder home`} onClick={() => showScreen('home')}>
-                  <DealerBrandMark brand={brandLook} onDarkBackground={dealerLogoLayout?.headerIsDark ?? false} logoUrl={dealerHeaderChoice?.logoUrl ?? null} secondaryLogoUrl={dealerHeaderLogos?.showPair ? dealerHeaderLogos.secondary?.logoUrl : null} contrastContainer={dealerHeaderChoice?.needsContrastContainer ?? false} slots={headerSlots} />
-                </button>
-              )
+              <a className="dealer-brand-home" href={visualizerHomeHref} aria-label={`Go to ${brandLook.companyName} Door Builder home`} onClick={goHomeFromLogo}>
+                <DealerBrandMark brand={brandLook} onDarkBackground={dealerLogoLayout?.headerIsDark ?? false} logoUrl={dealerHeaderChoice?.logoUrl ?? null} secondaryLogoUrl={dealerHeaderLogos?.showPair ? dealerHeaderLogos.secondary?.logoUrl : null} contrastContainer={dealerHeaderChoice?.needsContrastContainer ?? false} slots={headerSlots} />
+              </a>
             )}
           </div>
           <div className="dealer-header-actions">
-            {(headerLogosLinked || !showHeaderLogo) && screen !== 'home' && <button className="home-return" type="button" aria-label={`Go to ${brandLook.companyName} Door Builder home`} onClick={() => showScreen('home')}><HomeIcon size={17} /><span>Home</span></button>}
+            {(headerHasLogoWebsite || !showHeaderLogo) && screen !== 'home' && <button className="home-return" type="button" aria-label={`Go to ${brandLook.companyName} Door Builder home`} onClick={() => showScreen('home')}><HomeIcon size={17} /><span>Home</span></button>}
             {brandLook.websiteUrl && <a className="dealer-website-link" href={brandLook.websiteUrl} target="_blank" rel="noopener noreferrer">Visit Our Website <ExternalLink size={15} /></a>}
             {isMainHgiBrand(brandLook) && <div className="header-dealer-cta"><span>Want this door? <strong>Connect with a Dealer</strong></span><a href="https://homeguardindustries.com/find-a-home-guard-dealer-hub/" target="_blank" rel="noreferrer">Find a Dealer <ExternalLink size={14} /></a></div>}
           </div>
         </> : <>
           <div className="brand">
-              <button className="brand-home" type="button" aria-label="Go to home page" onClick={() => showScreen('home')}>
+              <a className="brand-home" href={visualizerHomeHref} aria-label="Go to home page" onClick={goHomeFromLogo}>
                 <img src="/assets/branding/hgi-logo-black.webp" alt="Home Guard Industries Doors and Windows" />
-              </button>
+              </a>
               {screen !== 'home' && <span className="app-name"><strong>Home Guard Door Builder</strong></span>}
           </div>
           <div className="header-actions">
