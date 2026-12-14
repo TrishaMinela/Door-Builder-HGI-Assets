@@ -329,7 +329,7 @@
 /* Short laptops: keep the prompt button above the Previous/Next bar. */
 @media (min-width: 901px) and (max-height: 940px) {
   .configuration-step:has(.popular-styles) .builder-options-scroll [data-equal-product-grid].door-configuration-grid {
-    --product-image-height: 96px;
+    --product-image-height: 64px;
   }
 
   .configuration-step:has(.popular-styles) .section-heading {
@@ -348,7 +348,8 @@
   }
 
   .popular-styles {
-    margin-top: 10px;
+    margin-top: 8px;
+    margin-bottom: 20px;
   }
 
   .popular-styles-launch {
