@@ -42,6 +42,8 @@ writeFinderProgress({ ...progress, featuredDoorId: 'gallery-door' })
 writeFinderProgress({ ...progress, selected: 1 })
 assert.equal(readFinderProgress()?.featuredDoorId, 'gallery-door')
 assert.equal(readFinderProgress()?.selected, 1)
+writeFinderProgress({ ...progress, step: 'popular' } as typeof progress)
+assert.equal(readFinderProgress()?.step, 'photo', 'a saved popular-styles step returns to the photo step')
 writeFinderProgress(progress)
 
 const photo = new Blob(['house-a'], { type: 'image/jpeg' })

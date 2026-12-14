@@ -13,7 +13,7 @@ const DB_STORE = 'blobs'
 const SESSION_VERSION = 1
 
 export type DoorTab = 'door' | 'house'
-export type FinderStep = 'photo' | 'style' | 'glass' | 'results' | 'popular'
+export type FinderStep = 'photo' | 'style' | 'glass' | 'results'
 
 export type FinderProgress = {
   version?: number
@@ -84,8 +84,10 @@ export function readFinderProgress(mode: FinderSessionMode = currentFinderSessio
     void purgeMismatchedImages(mode)
     return null
   }
-  if (progress.step === ('details' as FinderStep)) progress.step = 'results'
-  if (progress.step !== 'photo' && progress.step !== 'style' && progress.step !== 'glass' && progress.step !== 'results' && progress.step !== 'popular') progress.step = 'photo'
+  const storedStep = progress.step as string
+  if (storedStep === 'popular') progress.step = 'photo'
+  else if (storedStep === 'details') progress.step = 'results'
+  else if (storedStep !== 'photo' && storedStep !== 'style' && storedStep !== 'glass' && storedStep !== 'results') progress.step = 'photo'
   progress.tabs = progress.tabs && typeof progress.tabs === 'object' ? progress.tabs : {}
   if (typeof progress.popularStyleId !== 'string') progress.popularStyleId = ''
   return progress
