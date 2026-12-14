@@ -242,3 +242,7 @@
   .find-door-marquee-track{position:relative;width:max-content;height:auto}
   .find-door-marquee-set[aria-hidden="true"]{display:none}
 }
+
+/* PSW only: name and email character counters on the Find My Door contact form. */
+.find-door-counter{font-size:11px;font-weight:400;color:#5b6669}
+.find-door-counter-over{color:#9d3f31;font-weight:600}

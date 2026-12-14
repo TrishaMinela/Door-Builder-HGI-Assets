@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { createCipheriv, randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import submitDoorBuilder, { settleHubSpotDeliveries } from '../api/submit-door-builder'
 import {
-  classifyHubSpotResponse, decryptHubSpotWebhook, deliverHubSpotPayload, hubSpotDeliveryEnabled, resolveHubSpotDestination, setHubSpotRetrySleepForTests,
+  classifyHubSpotResponse, decryptHubSpotWebhook, deliverHubSpotPayload, HUBSPOT_BACKOFF_MS, HUBSPOT_MAX_ATTEMPTS, HUBSPOT_RETRY_BUDGET_MS, hubSpotDeliveryEnabled, resolveHubSpotDestination, setHubSpotRetrySleepForTests,
   setHubSpotTransportForTests, validateHubSpotWebhookUrl, type HubSpotDeliveryStore,
 } from '../server/dealerHubSpotWebhook'
-import { classifyTransportResult, type PostWebhookInput, type TransportResult } from '../server/safeWebhookTransport'
-import { customerNotesLimit, customerNotesTooLong, fitGeneratedNote, NOTES_TOO_LONG_MESSAGE, PSW_NOTES_MAX_CHARS } from '../src/utils/customerNotes'
+import { classifyTransportResult, MAX_RETRY_AFTER_MS, retryAfterMs, type PostWebhookInput, type TransportResult } from '../server/safeWebhookTransport'
+import { customerEmailTooLong, customerNameTooLong, customerNotesLimit, customerNotesTooLong, EMAIL_TOO_LONG_MESSAGE, fitGeneratedNote, NAME_TOO_LONG_MESSAGE, NOTES_TOO_LONG_MESSAGE, pswContactLengthError, PSW_EMAIL_MAX_CHARS, PSW_NAME_MAX_CHARS, PSW_NOTES_MAX_CHARS } from '../src/utils/customerNotes'
 import { buildPhaHubSpotPayload, customerComments, HUBSPOT_FIELD_MAX_CHARS, hubSpotFieldViolations, PHA_HUBSPOT_FIELDS, type PhaHubSpotPayload, type StandardLeadFields } from '../server/phaHubSpotPayload'
 import { captureSourceBrand, PHA_SOURCE_BRANDS, storedSourceBrand, validSourceBrand, type SourceBrandStorage } from '../src/utils/sourceBrand'
 import { buildDoorBuilderSubmissionPayload, withSourceBrand, type DoorBuilderSubmissionRequest } from '../src/utils/submission'
@@ -318,6 +319,70 @@ for (const step of [400, 401, 404, 302, { kind: 'not_sent', code: 'TLS_ERROR' },
   assert.equal(seen.length, 1)
 }
 
+
+// ---------- 5b. HTTP 429 retries: bounded attempts, Retry-After honoured and capped, default back-off, time budget ----------
+{
+  assert.equal(HUBSPOT_MAX_ATTEMPTS, 3, 'at most 3 attempts in total')
+  assert.equal(MAX_RETRY_AFTER_MS, 10_000, 'Retry-After wait capped at 10 s')
+  assert.deepEqual([...HUBSPOT_BACKOFF_MS], [2000, 6000], 'default back-off when Retry-After is absent')
+  assert.equal(retryAfterMs(null), null)
+  assert.equal(retryAfterMs('soon'), null, 'unreadable Retry-After falls back to the default back-off')
+  assert.equal(retryAfterMs('0'), 0)
+  assert.equal(retryAfterMs('4'), 4000)
+  assert.equal(retryAfterMs('3600'), 10_000)
+  const nowMs = Date.parse('2026-12-15T00:00:00Z')
+  assert.equal(retryAfterMs(new Date(nowMs + 5000).toUTCString(), nowMs), 5000, 'HTTP-date Retry-After')
+  assert.equal(retryAfterMs(new Date(nowMs + 600_000).toUTCString(), nowMs), 10_000, 'HTTP-date Retry-After capped')
+  const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')) as { functions: Record<string, { maxDuration: number }> }
+  const maxDurationMs = vercel.functions['api/submit-door-builder.ts'].maxDuration * 1000
+  assert.equal(maxDurationMs, 60_000)
+  // Worst allowed background run: budget + one full attempt + one ledger claim timeout.
+  assert.ok(HUBSPOT_RETRY_BUDGET_MS + 8_000 + 5_000 < maxDurationMs, 'retry budget fits inside maxDuration')
+
+  type R429 = { status: number; retryAfter: string | null }
+  const script429 = (steps: (R429 | number | TransportResult)[], seen: PostWebhookInput[], clock: { t: number }, perAttemptMs = 0) => async (input: PostWebhookInput): Promise<TransportResult> => {
+    seen.push(input)
+    clock.t += perAttemptMs
+    const step = steps.shift() ?? 202
+    if (typeof step === 'number') return { kind: 'response', status: step, retryAfter: null }
+    if ('status' in step) return { kind: 'response', status: step.status, retryAfter: step.retryAfter }
+    return step
+  }
+  const run429 = async (steps: (R429 | number | TransportResult)[], perAttemptMs = 0) => {
+    const book = ledger(); const seen: PostWebhookInput[] = []
+    const id = randomUUID()
+    const clock = { t: 0 }
+    const waited: number[] = []
+    const result = await deliverHubSpotPayload({ url: HUBSPOT_URL, pinnedHost: HUBSPOT_HOST, submissionId: id, payload: sample, store: book.storeFor(id), post: script429([...steps], seen, clock, perAttemptMs), sleep: async (ms) => { waited.push(ms); clock.t += ms }, now: () => clock.t })
+    return { result, posts: seen.length, waited, rows: book.rows.get(id)!.map((row) => row.status) }
+  }
+  const r429 = (retryAfter: string | null): R429 => ({ status: 429, retryAfter })
+  // Retry-After honoured (seconds), then accepted.
+  assert.deepEqual(await run429([r429('4'), 202]), { result: 'succeeded', posts: 2, waited: [4000], rows: ['failed', 'succeeded'] })
+  // Retry-After capped at 10 s.
+  assert.deepEqual((await run429([r429('120'), 202])).waited, [10_000])
+  // No Retry-After, or unreadable: default back-off 2 s then 6 s.
+  assert.deepEqual((await run429([r429(null), r429(null), 202])).waited, [2000, 6000])
+  assert.deepEqual((await run429([r429('later'), r429('later'), 202])).waited, [2000, 6000])
+  // Always 429: exactly 3 attempts, then failed (never more).
+  assert.deepEqual(await run429([r429('1'), r429('1'), r429('1'), 202]), { result: 'failed', posts: 3, waited: [1000, 1000], rows: ['failed', 'failed', 'failed'] })
+  // Time budget: slow attempts use up the budget, so the next retry is not started; recorded failed.
+  const slow = await run429([r429('10'), r429('10'), 202], 20_000)
+  assert.deepEqual(slow, { result: 'failed', posts: 2, waited: [10_000], rows: ['failed', 'failed'] })
+  const exhausted = await run429([r429(null), 202], 46_000)
+  assert.deepEqual(exhausted, { result: 'failed', posts: 1, waited: [], rows: ['failed'] })
+  // The same budget also bounds retries for "never sent" failures.
+  const dnsSlow = await run429([{ kind: 'not_sent', code: 'DNS_ERROR' }, 202], 44_000)
+  assert.equal(dnsSlow.result, 'failed')
+  assert.equal(dnsSlow.posts, 1)
+  // Ambiguous outcomes are never retried, even with budget left.
+  for (const step of [{ kind: 'ambiguous', code: 'TIMEOUT' }, 503, 408] as (TransportResult | number)[]) {
+    const amb = await run429([step, 202])
+    assert.equal(amb.result, 'needs_review')
+    assert.equal(amb.posts, 1)
+  }
+}
+
 // ---------- 6. Full submission handler: dealer isolation, storage, Zapier unchanged ----------
 process.env.NODE_ENV = 'production'
 process.env.VERCEL_ENV = 'production'
@@ -584,6 +649,59 @@ assert.equal(fitGeneratedNote('y'.repeat(800), 'diligent').length, 800, 'Find My
     const run = await submit(body)
     assert.equal(run.status, 200, `${slug || 'main'} notes stay unlimited`)
     assert.ok(String((posts(run, 'https://hooks.zapier.com')[0].body as Record<string, unknown>).notes).startsWith('z'.repeat(5000)))
+  }
+}
+
+
+// ---------- 9. PSW customer name and email limits (client helpers + server), other dealers unlimited ----------
+assert.equal(PSW_NAME_MAX_CHARS, 100)
+assert.equal(PSW_EMAIL_MAX_CHARS, 254)
+assert.equal(customerNameTooLong('a'.repeat(100), 'psw'), false)
+assert.equal(customerNameTooLong('a'.repeat(101), 'psw'), true)
+assert.equal(customerEmailTooLong(`${'a'.repeat(242)}@example.com`, 'psw'), false, '254 characters')
+assert.equal(customerEmailTooLong(`${'a'.repeat(243)}@example.com`, 'psw'), true, '255 characters')
+for (const slug of ['diligent', 'wdm', '', null]) {
+  assert.equal(customerNameTooLong('a'.repeat(900), slug), false, String(slug))
+  assert.equal(customerEmailTooLong(`${'a'.repeat(900)}@example.com`, slug), false, String(slug))
+  assert.equal(pswContactLengthError({ full_name: 'a'.repeat(900), email: 'b'.repeat(900) }, slug), null, String(slug))
+}
+assert.equal(pswContactLengthError({ first_name: 'x'.repeat(101), full_name: 'Jo' }, 'psw'), NAME_TOO_LONG_MESSAGE, 'crafted first_name')
+assert.equal(pswContactLengthError({ last_name: 'x'.repeat(101), full_name: 'Jo' }, 'psw'), NAME_TOO_LONG_MESSAGE, 'crafted last_name')
+{
+  process.env.DOOR_BUILDER_HUBSPOT_DELIVERY_ENABLED = 'true'
+  hubSpotRows = [goodRow]
+  const withContact = (slug: string, fullName: string, email: string, extra: Record<string, unknown> = {}) => {
+    const body = requestBody(slug, slug === 'psw' ? { sourceBrand: 'peoriasiding' } : {})
+    return { ...body, ...buildDoorBuilderSubmissionPayload({ contact: { ...contact, fullName, email }, configuration: frenchConfiguration, submittedAt: '2026-12-15T02:30:00.000Z' }), ...extra }
+  }
+  const nothingSavedOrSent = (run: Awaited<ReturnType<typeof submit>>) => run.calls.filter((call) => call.method === 'POST').length === 0
+  const longName = await submit(withContact('psw', `${'A'.repeat(60)} ${'B'.repeat(60)}`, 'ok@example.invalid'))
+  assert.equal(longName.status, 400)
+  assert.deepEqual(longName.result, { error: NAME_TOO_LONG_MESSAGE })
+  assert.ok(nothingSavedOrSent(longName), 'nothing saved or sent')
+  const longEmail = await submit(withContact('psw', 'Testy McSample', `${'a'.repeat(250)}@example.invalid`))
+  assert.equal(longEmail.status, 400)
+  assert.deepEqual(longEmail.result, { error: EMAIL_TOO_LONG_MESSAGE })
+  assert.ok(nothingSavedOrSent(longEmail), 'nothing saved or sent')
+  const crafted = await submit(withContact('psw', 'Testy McSample', 'ok@example.invalid', { last_name: 'L'.repeat(101) }))
+  assert.equal(crafted.status, 400, 'crafted last_name refused')
+  assert.ok(nothingSavedOrSent(crafted))
+  const okName = `${'A'.repeat(49)} ${'B'.repeat(50)}`
+  const okEmail = `${'a'.repeat(238)}@example.invalid`
+  assert.equal([...okName].length, 100)
+  assert.equal([...okEmail].length, 254)
+  const ok = await submit(withContact('psw', okName, okEmail))
+  assert.equal(ok.status, 200, 'exactly at the limits is accepted')
+  const hub = posts(ok, 'https://api-na1.hubapi.com')[0].body as PhaHubSpotPayload
+  assert.equal(hub.first_name, 'A'.repeat(49))
+  assert.equal(hub.last_name, 'B'.repeat(50))
+  assert.equal(hub.email, okEmail)
+  for (const slug of ['diligent', 'wdm', '']) {
+    const body = withContact(slug, `${'A'.repeat(300)} ${'B'.repeat(300)}`, `${'a'.repeat(300)}@example.invalid`)
+    if (!slug) delete (body as Record<string, unknown>).dealerSlug
+    const run = await submit(body)
+    assert.equal(run.status, 200, `${slug || 'main'} names and emails stay unlimited`)
+    assert.equal((posts(run, 'https://hooks.zapier.com')[0].body as Record<string, unknown>).first_name, 'A'.repeat(300))
   }
 }
 

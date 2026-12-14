@@ -74,7 +74,9 @@ HubSpot does not document any idempotency-key support for "When a webhook is rec
 
 Why 5xx needs review: a 500/502/503/504 can come after HubSpot already enrolled the record (a gateway timeout in front of a working backend, for example), so retrying could start the workflow twice. Why 429 is retried: a 429 is an explicit "too many requests, try again later" rejection rather than a processing failure, so we treat it as not processed. HubSpot does not document this for workflow webhook triggers specifically; if that is not acceptable, moving 429 to needs_review is a one-line change in `classifyTransportResult`. "failed" means known not delivered; "needs_review" means it may have been delivered.
 
-needs_review rows (and attempts whose lease ran out without a result) are listed under **Needs review** on the Portal HubSpot card and logged as `[hubspot-webhook] needs_review` in the Door Builder function logs. A Super Admin can **Resend…** one of them after a confirmation dialog: it is sent once with the same submission ID, through `claim_dealer_lead_webhook_resend`, which refuses if that submission already has a success, an attempt in flight or a newer attempt, if the payload was too long, or if the webhook address changed since.
+**429 retry bounds:** at most 3 attempts in total; `Retry-After` is honoured when HubSpot sends it (seconds or an HTTP date) and capped at 10 s; when it is missing or unreadable the default back-off is 2 s before attempt 2 and 6 s before attempt 3. Retries also stop when 45 s have passed since the delivery started (`HUBSPOT_RETRY_BUDGET_MS`): the delivery is then recorded as failed (known not delivered) and can be resent from the Portal. Worst allowed background run: 45 s budget + one 8 s attempt + one 5 s ledger timeout = 58 s, inside the function's 60 s `maxDuration`. The time before the background delivery starts (saving the lead, Zapier) is not counted in the budget, but a run cut off by `maxDuration` leaves its attempt row in flight until the lease expires, and it then shows as needs review, so it is never resent automatically. Tests: section 5b of `scripts/verifyPhaHubSpotPayload.ts`.
+
+needs_review rows (and attempts whose lease ran out without a result) are listed under **Needs review** on the Portal HubSpot card, and failed deliveries whose latest attempt failed are listed under **Failed** and logged as `[hubspot-webhook] needs_review` in the Door Builder function logs. A Super Admin can **Resend…** one of them after typing `RESEND THIS LEAD` in the confirmation dialog: it is sent once with the same submission ID, through `claim_dealer_lead_webhook_resend`, which refuses if that submission already has a success, an attempt in flight or a newer attempt, if the payload was too long, or if the webhook address changed since.
 
 ### Webhook URL rules (no host allowlist)
 
@@ -99,14 +101,15 @@ Run `npm run report:pha-hubspot-lengths`. It takes the longest catalog value for
 | phone | 20 (form limit) |
 | postal_code | 10 (form limit) |
 | notes | 500 on the PSW visualizer (counter + server check) |
-| first_name, last_name, email | no form limit today |
+| first_name, last_name | 100 each on the PSW visualizer (full name up to 100) |
+| email | 254 on the PSW visualizer |
 
 **PSW notes limit:** the PSW quote form shows "n / 500 characters" under Notes, turns red over 500 and will not submit; `api/submit-door-builder.ts` also returns 400 for a PSW lead whose own notes (without the automatic "Working with a dealer" line) are over 500. Characters are Unicode code points, as HubSpot counts them. Find My Door's own generated note is kept within 500 for PSW. Every other dealer and the main visualizer keep unlimited notes. Code: `src/utils/customerNotes.ts`, `src/components/QuoteForm.tsx`, `src/App.tsx`.
 
-A very long name or email can still pass 500; such a lead is flagged `FIELD_TOO_LONG` instead of being cut.
+**PSW name and email limits:** the PSW quote form and the PSW Find My Door contact form show "n / 100 characters" under Full name and "n / 254 characters" under Email, turn red over the limit and will not submit. `api/submit-door-builder.ts` returns 400 before anything is saved or sent when a PSW lead's full name is over 100 characters, or its `first_name` or `last_name` (submitted or split from the full name) is over 100, or its email is over 254. Because the full name is split into first name (first word) and last name (the rest), both HubSpot name fields stay within 100. Other dealers and the main visualizer are unchanged. `FIELD_TOO_LONG` stays as the backstop for any field over 500.
 
 ## Tests
 
-- `npm run test:pha-hubspot`: payload, source, retry table, needs_review, notes limit, and the full submission handler with HubSpot failing, timing out, throwing or hanging (lead, master Zapier, PSW Zapier and customer response identical to HubSpot-off). Synthetic data and mocked HTTP only.
+- `npm run test:pha-hubspot`: payload, source, retry table, 429 bounds and time budget, needs_review, notes limit, name/email limits, and the full submission handler with HubSpot failing, timing out, throwing or hanging (lead, master Zapier, PSW Zapier and customer response identical to HubSpot-off). Synthetic data and mocked HTTP only.
 - `npm run test:safe-webhook-transport`: URL rules, blocked ranges, DNS rebinding, and real HTTPS behaviour against a throwaway local TLS server (accepted-then-timeout, reset, redirect, TLS error, refused, connect timeout).
 - `npm run test:pha-source-brand:ui`: Playwright on a local Vite server with every `/api` call mocked in the browser. All six `source` values survive refresh, the build, the quote form and the Find My Door handoff; PSW notes counter and limit; other dealers unchanged.

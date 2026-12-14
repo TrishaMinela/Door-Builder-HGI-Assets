@@ -40,7 +40,15 @@ const DELIVERIES = 'dealer_lead_webhook_destination_deliveries'
 
 export const HUBSPOT_MAX_ATTEMPTS = 3
 export const HUBSPOT_ATTEMPT_TIMEOUT_MS = 8_000
-const BACKOFF_MS = [2_000, 6_000]
+/** Default waits before retry 2 and retry 3 when no Retry-After is supplied (or it is unreadable). */
+export const HUBSPOT_BACKOFF_MS = [2_000, 6_000] as const
+/**
+ * The delivery runs in the background (waitUntil) of api/submit-door-builder,
+ * whose maxDuration is 60 s. Retries stop once this much time has passed since
+ * the delivery started, so even the slowest allowed run stays inside it:
+ * 45 s budget + one 8 s attempt + ledger writes (5 s claim timeout) < 60 s.
+ */
+export const HUBSPOT_RETRY_BUDGET_MS = 45_000
 
 const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 let defaultSleep = realSleep
@@ -250,11 +258,16 @@ export async function deliverHubSpotPayload(input: {
   sleep?: (ms: number) => Promise<void>
   maxAttempts?: number
   timeoutMs?: number
+  budgetMs?: number
+  now?: () => number
 }): Promise<HubSpotDeliveryResult> {
   const post = input.post ?? defaultPost
   const sleep = input.sleep ?? defaultSleep
   const maxAttempts = input.maxAttempts ?? HUBSPOT_MAX_ATTEMPTS
   const timeoutMs = input.timeoutMs ?? HUBSPOT_ATTEMPT_TIMEOUT_MS
+  const budgetMs = input.budgetMs ?? HUBSPOT_RETRY_BUDGET_MS
+  const now = input.now ?? Date.now
+  const startedAt = now()
   let destination: string
   try { destination = validateHubSpotWebhookUrl(input.url) } catch { return 'failed' }
 
@@ -304,7 +317,14 @@ export async function deliverHubSpotPayload(input: {
       await input.store.recordDestinationResult({ status: 'failed', httpStatus: outcome.httpStatus, errorCode: outcome.errorCode })
       return 'failed'
     }
-    await sleep(outcome.retryAfterMs ?? BACKOFF_MS[attemptNumber - 1] ?? BACKOFF_MS[BACKOFF_MS.length - 1])
+    const waitMs = outcome.retryAfterMs ?? HUBSPOT_BACKOFF_MS[attemptNumber - 1] ?? HUBSPOT_BACKOFF_MS[HUBSPOT_BACKOFF_MS.length - 1]
+    // Bounded by the function's maxDuration: never start another attempt after the budget.
+    if (now() - startedAt + waitMs >= budgetMs) {
+      await input.store.recordDestinationResult({ status: 'failed', httpStatus: outcome.httpStatus, errorCode: outcome.errorCode })
+      console.warn('[hubspot-webhook] retry skipped: time budget used', { submissionId: input.submissionId, attemptNumber })
+      return 'failed'
+    }
+    await sleep(waitMs)
   }
   return 'failed'
 }

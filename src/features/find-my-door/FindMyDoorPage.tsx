@@ -10,7 +10,7 @@ import type { ContactForm } from '../../types'
 import { dealerBrandStyle, dealerLocationLogos, dealerLogoLocations } from '../../utils/dealerBranding'
 import { appearanceMode } from '../../utils/doorBuilderAppearance'
 import { isValidDealerSlug, normalizeDealerSlug } from '../../utils/dealerSlug'
-import { fitGeneratedNote } from '../../utils/customerNotes'
+import { customerEmailTooLong, customerNameTooLong, EMAIL_TOO_LONG_MESSAGE, fitGeneratedNote, NAME_TOO_LONG_MESSAGE, pswContactLimitsApply, PSW_EMAIL_MAX_CHARS, PSW_NAME_MAX_CHARS } from '../../utils/customerNotes'
 import { buildDoorBuilderSubmissionPayload, submitQuote } from '../../utils/submission'
 import type { DoorBuilderDraftConfiguration } from '../../utils/doorBuilderDraft'
 import { defaultContactGate, FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH, findMyDoorShowsContactForm, loadContactGate, presentFindMyDoorAsDealer, readPublicContactSetting, skipFindMyDoorContact, writePublicContactSetting, type ContactFormSetting } from './contactFormGate'
@@ -83,12 +83,15 @@ function dealerFromLocation() {
   return isValidDealerSlug(value) ? value : null
 }
 
-function contactErrors(contact: ContactForm) {
+function contactErrors(contact: ContactForm, dealerSlug: string | null = null) {
   const errors: Partial<Record<keyof ContactForm, string>> = {}
   if (!contact.fullName.trim()) errors.fullName = 'Please enter your name.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim())) errors.email = 'Enter a valid email address.'
   if (!/^[+]?[\d\s().-]{7,20}$/.test(contact.phone.trim())) errors.phone = 'Enter a valid phone number.'
   if (!/^\d{5}(-\d{4})?$/.test(contact.zip.trim())) errors.zip = 'Enter a valid ZIP code.'
+  // PSW only: visible name and email limits (same as the Door Builder quote form).
+  if (!errors.fullName && customerNameTooLong(contact.fullName, dealerSlug)) errors.fullName = NAME_TOO_LONG_MESSAGE
+  if (!errors.email && customerEmailTooLong(contact.email, dealerSlug)) errors.email = EMAIL_TOO_LONG_MESSAGE
   return errors
 }
 
@@ -312,7 +315,7 @@ export function FindMyDoorPage() {
   const submitLead = async (event?: FormEvent) => {
     event?.preventDefault()
     if (!current || sending) return
-    const nextErrors = contactErrors(contact)
+    const nextErrors = contactErrors(contact, dealerSlug)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
     if (sent) return
@@ -463,7 +466,7 @@ export function FindMyDoorPage() {
   }
 
   const touch = (key: keyof ContactForm) => {
-    const next = contactErrors(contact)
+    const next = contactErrors(contact, dealerSlug)
     setErrors((currentErrors) => ({ ...currentErrors, [key]: next[key] }))
   }
 
@@ -579,8 +582,8 @@ export function FindMyDoorPage() {
         <h1>Where should we send it?</h1>
         <p className="find-door-lead">A dealer follows up from here. Your ZIP stays with the quote.</p>
         <div className="find-door-fields">
-          <label htmlFor="find-door-name">Full name<input id="find-door-name" name="fullName" autoComplete="name" value={contact.fullName} aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? 'find-door-name-error' : undefined} onBlur={() => touch('fullName')} onChange={(event) => setContact({ ...contact, fullName: event.target.value })} />{errors.fullName && <small id="find-door-name-error">{errors.fullName}</small>}</label>
-          <label htmlFor="find-door-email">Email<input id="find-door-email" name="email" type="email" autoComplete="email" value={contact.email} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'find-door-email-error' : undefined} onBlur={() => touch('email')} onChange={(event) => setContact({ ...contact, email: event.target.value })} />{errors.email && <small id="find-door-email-error">{errors.email}</small>}</label>
+          <label htmlFor="find-door-name">Full name<input id="find-door-name" name="fullName" autoComplete="name" value={contact.fullName} aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? 'find-door-name-error' : undefined} onBlur={() => touch('fullName')} onChange={(event) => setContact({ ...contact, fullName: event.target.value })} />{errors.fullName && <small id="find-door-name-error">{errors.fullName}</small>}</label>{pswContactLimitsApply(dealerSlug) && <span id="find-door-name-count" className={`find-door-counter${[...contact.fullName.trim()].length > PSW_NAME_MAX_CHARS ? ' find-door-counter-over' : ''}`} aria-live="polite">{[...contact.fullName.trim()].length} / {PSW_NAME_MAX_CHARS} characters{[...contact.fullName.trim()].length > PSW_NAME_MAX_CHARS ? ` · ${[...contact.fullName.trim()].length - PSW_NAME_MAX_CHARS} over the limit` : ''}</span>}
+          <label htmlFor="find-door-email">Email<input id="find-door-email" name="email" type="email" autoComplete="email" value={contact.email} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'find-door-email-error' : undefined} onBlur={() => touch('email')} onChange={(event) => setContact({ ...contact, email: event.target.value })} />{errors.email && <small id="find-door-email-error">{errors.email}</small>}</label>{pswContactLimitsApply(dealerSlug) && <span id="find-door-email-count" className={`find-door-counter${[...contact.email.trim()].length > PSW_EMAIL_MAX_CHARS ? ' find-door-counter-over' : ''}`} aria-live="polite">{[...contact.email.trim()].length} / {PSW_EMAIL_MAX_CHARS} characters{[...contact.email.trim()].length > PSW_EMAIL_MAX_CHARS ? ` · ${[...contact.email.trim()].length - PSW_EMAIL_MAX_CHARS} over the limit` : ''}</span>}
           <label htmlFor="find-door-phone">Phone<input id="find-door-phone" name="phone" type="tel" autoComplete="tel" value={contact.phone} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? 'find-door-phone-error' : undefined} onBlur={() => touch('phone')} onChange={(event) => setContact({ ...contact, phone: event.target.value })} />{errors.phone && <small id="find-door-phone-error">{errors.phone}</small>}</label>
           <label htmlFor="find-door-zip">ZIP code<input id="find-door-zip" name="zip" autoComplete="postal-code" inputMode="numeric" value={contact.zip} aria-invalid={!!errors.zip} aria-describedby={errors.zip ? 'find-door-zip-error' : undefined} onBlur={() => touch('zip')} onChange={(event) => setContact({ ...contact, zip: event.target.value })} />{errors.zip && <small id="find-door-zip-error">{errors.zip}</small>}</label>
         </div>

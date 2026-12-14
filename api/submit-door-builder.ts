@@ -3,7 +3,7 @@ import { DealerResolutionError, resolveDealerIdentity } from '../server/dealerRe
 import { deliverDealerWebhookCopy, lookupStoredDealerWebhook, recordDealerWebhookFailure, resolveDealerCopyPlan } from '../server/doorBuilderLeadWebhook.js'
 import { dealerMayUseHubSpotPha, deliverDealerHubSpotLead, hubSpotDeliveryEnabled } from '../server/dealerHubSpotWebhook.js'
 import { dealerUsesSourceBrand, validSourceBrand } from '../src/utils/sourceBrand.js'
-import { customerNotesTooLong, NOTES_TOO_LONG_MESSAGE } from '../src/utils/customerNotes.js'
+import { customerNotesTooLong, NOTES_TOO_LONG_MESSAGE, pswContactLengthError } from '../src/utils/customerNotes.js'
 import { customerComments } from '../server/phaHubSpotPayload.js'
 import { isHiddenDecorativeGlass } from '../src/data/customerGlassAvailability.js'
 import { assertCustomerFinish } from '../src/utils/customerFinish.js'
@@ -317,6 +317,11 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   // PSW only: the customer's own notes (without the auto "Working with a dealer:" line) must fit HubSpot's 500 characters.
   if (dealer && customerNotesTooLong(customerComments(attributedPayload.notes), dealer.slug)) {
     response.status(400).json({ error: NOTES_TOO_LONG_MESSAGE }); return
+  }
+  // PSW only: name and email limits, so HubSpot's first_name, last_name and email can never exceed 500 characters.
+  const contactLengthError = dealer ? pswContactLengthError(attributedPayload, dealer.slug) : null
+  if (contactLengthError) {
+    response.status(400).json({ error: contactLengthError }); return
   }
   const dealerId = dealer?.id ?? null
   const sourceBrand = verifiedSourceBrand(dealer, source)
