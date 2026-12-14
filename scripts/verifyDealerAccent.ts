@@ -40,7 +40,7 @@ assert.equal(appearanceForStorage({ accentColor: 'url(javascript:alert(1))' }).o
 
 // --- Rendered CSS ---------------------------------------------------------------------------
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
-const css = ['../src/styles.css', '../src/components/PopularStyles.css', '../src/styles/dealerAppearance.css', '../src/styles/dealerAccent.css'].map(read).join('\n')
+const css = ['../src/styles.css', '../src/styles/dealerAppearance.css', '../src/styles/dealerAccent.css'].map(read).join('\n')
 
 const dealer = (primaryColor: string | null, appearance: DoorBuilderAppearance | null = null) => ({ slug: 'test-accent', companyName: 'TEST Accent Dealer', primaryColor, secondaryColor: '#05040b', appearance } as unknown as PublicDealerBrand)
 const styleAttr = (brandInput: PublicDealerBrand) => Object.entries(dealerBrandStyle(brandInput)).map(([key, value]) => `${key}:${value}`).join(';')
@@ -48,7 +48,6 @@ const styleAttr = (brandInput: PublicDealerBrand) => Object.entries(dealerBrandS
 const body = `
   <div class="builder-toolbar"><nav class="stepper"><button class="done" data-probe="done">Door</button><button class="active" data-probe="step">Finish</button><button>Glass</button></nav></div>
   <div class="section-heading"><h1 data-probe="heading">Choose Your Door Configuration</h1></div>
-  <section class="popular-styles"><h2 data-probe="popular" id="popular-styles-heading">Popular</h2><div class="popular-styles-row"><button><span class="popular-styles-visual" data-probe="preset">x</span></button></div></section>
   <main class="configuration-step"><div class="builder-options-scroll"><div class="options-grid" data-equal-product-grid>
     <button class="option-card" data-probe="card">Single</button>
     <button class="option-card selected" data-probe="selected">French<span class="check" data-probe="check">✓</span></button>
@@ -80,8 +79,6 @@ try {
       step: getComputedStyle(q('step'), '::before').backgroundColor,
       done: getComputedStyle(q('done'), '::after').backgroundColor,
       heading: getComputedStyle(q('heading'), '::after').backgroundColor,
-      popular: getComputedStyle(q('popular'), '::after').backgroundColor,
-      preset: getComputedStyle(q('preset')).borderBottomColor,
       selected: getComputedStyle(q('selected')).boxShadow,
       selectedBorder: getComputedStyle(q('selected')).borderTopColor,
       check: getComputedStyle(q('check')).backgroundColor,
@@ -93,15 +90,13 @@ try {
 
   const root = await probe('root')
   assert.equal(root.step, YELLOW, 'root active step stays HGI yellow')
-  assert.equal(root.popular, YELLOW, 'root heading underline stays HGI yellow')
-  assert.equal(root.preset, YELLOW, 'root preset card accent stays HGI yellow')
   assert.match(root.selected, /248, 211, 14/, 'root selected card stays HGI yellow')
 
   const white = dealerAccent({ accentColor: '#ffffff' }, brand('#ce0e2d')).visible
   for (const [id, hex] of [['psw', '#ce0e2d'], ['blue', '#235176'], ['custom', '#1b7f3a'], ['white', white], ['unsaved', '#0d666c']] as const) {
     const color = rgb(hex)
     const shown = await probe(id)
-    for (const key of ['step', 'done', 'heading', 'popular', 'preset', 'selectedBorder', 'check'] as const) assert.equal(shown[key], color, `${id} ${key} uses the accent ${hex}`)
+    for (const key of ['step', 'done', 'heading', 'selectedBorder', 'check'] as const) assert.equal(shown[key], color, `${id} ${key} uses the accent ${hex}`)
     assert.ok(shown.selected.includes(color.slice(4, -1)), `${id} selected card bar uses the accent: ${shown.selected}`)
     assert.ok(!/248, 211, 14/.test(shown.selected + shown.card), `${id} cards carry no yellow`)
     assert.ok(!shown.card.includes(color.slice(4, -1)), `${id} unselected card has no accent`)

@@ -4,7 +4,7 @@ import { deliverDealerWebhookCopy, lookupStoredDealerWebhook, recordDealerWebhoo
 import { isHiddenDecorativeGlass } from '../src/data/customerGlassAvailability.js'
 import { assertCustomerFinish } from '../src/utils/customerFinish.js'
 import type { Finish } from '../src/types.js'
-import { findMyDoorSafeModeEnabled, SAFE_MODE_BLOCKED_DESTINATIONS } from '../server/findMyDoorSafeModeFlag.js'
+import { findMyDoorLeadDeliveryBlocked, findMyDoorSafeModeEnabled, SAFE_MODE_BLOCKED_DESTINATIONS } from '../server/findMyDoorSafeModeFlag.js'
 
 type ApiRequest = { method?: string; body?: unknown }
 declare const process: { env: Record<string, string | undefined> }
@@ -210,6 +210,8 @@ function errorMessage(reason: unknown) {
 
 export default async function handler(request: ApiRequest, response: ApiResponse) {
   response.setHeader('Content-Type', 'application/json')
+  if (findMyDoorSafeModeEnabled()) response.setHeader('X-Find-My-Door-Safe-Mode', '1')
+  else if (findMyDoorLeadDeliveryBlocked()) response.setHeader('X-Find-My-Door-Leads', 'blocked')
   if (request.method !== 'POST') { response.setHeader('Allow', 'POST'); response.status(405).json({ error: 'Method not allowed.' }); return }
 
   const source = parseBody(request.body)
@@ -233,7 +235,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     || [payload.main_door_glass, payload.sidelite_glass, typeof sideliteGlass?.glass === 'string' ? sideliteGlass.glass : ''].some(name => isHiddenDecorativeGlass({ name }))
   if (hidden) { response.status(400).json({ error: 'Please choose an available glass option before submitting.' }); return }
 
-  if (findMyDoorSafeModeEnabled()) {
+  if (findMyDoorLeadDeliveryBlocked()) {
     const wouldHaveSent = {
       submissionId,
       dealerSlug: typeof source.dealerSlug === 'string' ? source.dealerSlug.trim() : '',
@@ -241,9 +243,15 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       doorConfiguration,
       personifyCustomFields: personifyCustomFields(payload),
     }
-    console.info('[find-my-door:safe-mode] lead blocked', { destinations: SAFE_MODE_BLOCKED_DESTINATIONS, wouldHaveSent })
-    response.setHeader('X-Find-My-Door-Safe-Mode', '1')
-    response.status(200).json({ ok: true, safeMode: true, destinations: SAFE_MODE_BLOCKED_DESTINATIONS, wouldHaveSent })
+    if (findMyDoorSafeModeEnabled()) {
+      console.info('[find-my-door:safe-mode] lead blocked', { destinations: SAFE_MODE_BLOCKED_DESTINATIONS, wouldHaveSent })
+      response.setHeader('X-Find-My-Door-Safe-Mode', '1')
+      response.status(200).json({ ok: true, safeMode: true, destinations: SAFE_MODE_BLOCKED_DESTINATIONS, wouldHaveSent })
+      return
+    }
+    console.info('[find-my-door:leads] blocked', { destinations: SAFE_MODE_BLOCKED_DESTINATIONS })
+    response.setHeader('X-Find-My-Door-Leads', 'blocked')
+    response.status(200).json({ ok: true, safeMode: false, leadsBlocked: true, destinations: SAFE_MODE_BLOCKED_DESTINATIONS })
     return
   }
 

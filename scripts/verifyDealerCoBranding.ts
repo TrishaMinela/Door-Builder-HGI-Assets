@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { brandContrastVars } from '../src/utils/contrast'
 import { readFile } from 'node:fs/promises'
 import dealerContext from '../api/dealer-context'
 import { brandColorContrast, dealerBrandStyle, dealerCustomFontCss, dealerInitials, dealerLogo, dealerLogoPlacement, isLightBrandColor } from '../src/utils/dealerBranding'
@@ -127,11 +128,12 @@ assert.deepEqual(dealerBrandStyle(publicBrand), {
   '--dealer-primary': dealer.primary_color,
   '--dealer-primary-foreground': '#ffffff',
   '--dealer-secondary': dealer.secondary_color,
-  '--dealer-secondary-foreground': '#101417',
+  '--dealer-secondary-foreground': '#000000',
   '--peacock': dealer.primary_color,
   '--green': dealer.primary_color,
   '--dealer-accent': dealer.primary_color,
   '--dealer-accent-foreground': '#ffffff',
+  ...brandContrastVars({ button: dealer.primary_color, accent: dealer.primary_color }),
 })
 assert.deepEqual(dealerBrandStyle({ ...publicBrand, primaryColor: 'url(javascript:bad)', secondaryColor: 'red;display:none' }), {
   '--dealer-primary': '#0d666c',
@@ -142,13 +144,17 @@ assert.deepEqual(dealerBrandStyle({ ...publicBrand, primaryColor: 'url(javascrip
   '--green': '#0d666c',
   '--dealer-accent': '#0d666c',
   '--dealer-accent-foreground': '#ffffff',
+  '--brand-text': '#0d666c',
+  '--brand-ink': '#ffffff',
+  '--accent-text': '#0d666c',
+  '--accent-ink': '#ffffff',
 })
 // The accent matches the effective Button color unless a custom Accent Color is saved (see verifyDealerAccent.ts).
 const accentOf = (overrides: Partial<PublicDealerBrand>) => dealerBrandStyle({ ...publicBrand, ...overrides })['--dealer-accent' as keyof ReturnType<typeof dealerBrandStyle>]
 assert.equal(accentOf({ primaryColor: null }), '#0d666c')
 assert.equal(accentOf({ primaryColor: '#CE0E2D' }), '#ce0e2d')
 assert.equal(accentOf({ primaryColor: '#CE0E2D', appearance: { accentColor: '#1b7f3a' } }), '#1b7f3a')
-assert.equal(dealerBrandStyle({ ...publicBrand, primaryColor: '#f7e56b' })['--dealer-primary-foreground' as keyof ReturnType<typeof dealerBrandStyle>], '#101417')
+assert.equal(dealerBrandStyle({ ...publicBrand, primaryColor: '#f7e56b' })['--dealer-primary-foreground' as keyof ReturnType<typeof dealerBrandStyle>], '#000000')
 assert.equal(isLightBrandColor('#111827'), false)
 assert.equal(isLightBrandColor('#f0b429'), true)
 assert.ok(brandColorContrast('#2456a6', '#f0b429') >= 3)

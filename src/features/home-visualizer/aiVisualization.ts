@@ -139,7 +139,7 @@ export async function generateAiVisualization(input: {
     throw new AiVisualizationError('AI visualization is temporarily unavailable. Please try again later.', 'AI_TEMPORARILY_UNAVAILABLE', '', { cause: error })
   }
   const rawBody = await response.text()
-  let result: { image?: string; error_code?: string; user_message?: string; request_id?: string } | null
+  let result: { image?: string; error_code?: string; user_message?: string; request_id?: string; safeMode?: boolean } | null
   try { result = JSON.parse(rawBody) } catch { result = null }
   const responseRequestId = result?.request_id || response.headers.get('x-request-id') || ''
   input.onResponseRequestId?.(responseRequestId)
@@ -149,5 +149,5 @@ export async function generateAiVisualization(input: {
   }
   if (typeof result?.image !== 'string' || !result.image.startsWith('data:image/jpeg;base64,')) throw new AiVisualizationError('We couldn’t create your visualization right now. Please try again.', 'AI_GENERATION_FAILED', responseRequestId)
   await validateVisualizationImage(result.image, input.signal, new AiVisualizationError('The visualization image could not be loaded. Please try again.', 'RESULT_IMAGE_FAILED', responseRequestId))
-  return { image: result.image, requestId: responseRequestId }
+  return { image: result.image, requestId: responseRequestId, sessionMode: result.safeMode === true ? 'safe' as const : 'live' as const }
 }

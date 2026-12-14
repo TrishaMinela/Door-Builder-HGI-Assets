@@ -1,4 +1,5 @@
 import type { KnownStructure } from './entranceStructure.js'
+import { currentFinderSessionMode, type FinderSessionMode } from './finderSessionMode.js'
 import { drawEntrances, type RankedRecommendation } from './recommendEntrance.js'
 import { hashSeed } from './recommendationVariety.js'
 import type { HouseReading, LightPreference, StyleMood } from './types.js'
@@ -15,6 +16,7 @@ export type RecommendationRequest = {
 }
 
 type SavedSet = { seed: string; order: string[]; generation: number; relaxations: string[] }
+type StoreFile = { version: 1; mode: FinderSessionMode; sets: Record<string, SavedSet | string> }
 
 export function recommendationInputKey(photoKey: string, mood: StyleMood, light: LightPreference, structure: KnownStructure) {
   return [
@@ -26,15 +28,19 @@ export function recommendationInputKey(photoKey: string, mood: StyleMood, light:
 function readStore(): Record<string, SavedSet | string> {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY)
-    const parsed = raw ? JSON.parse(raw) as Record<string, SavedSet | string> : {}
-    return parsed && typeof parsed === 'object' ? parsed : {}
+    if (!raw) return {}
+    const parsed = JSON.parse(raw) as StoreFile
+    if (parsed?.version === 1 && parsed.mode === currentFinderSessionMode() && parsed.sets && typeof parsed.sets === 'object') return parsed.sets
+    sessionStorage.removeItem(STORAGE_KEY)
+    return {}
   } catch {
     return {}
   }
 }
 
 function writeStore(store: Record<string, SavedSet | string>) {
-  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(store)) } catch { /* private browsing */ }
+  const file: StoreFile = { version: 1, mode: currentFinderSessionMode(), sets: store }
+  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(file)) } catch { /* private browsing */ }
 }
 
 function savedSet(store: Record<string, SavedSet | string>, inputKey: string): SavedSet | null {

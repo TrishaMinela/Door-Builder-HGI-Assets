@@ -1,15 +1,18 @@
-import { ArrowRight, Check, Eye } from 'lucide-react'
+import { ArrowRight, Check, Eye, RotateCcw } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import './SubmissionConfirmation.css'
 
 type Props = {
   fullName: string
-  onContinue: () => void
-  onReview: () => void
+  email: string
+  /** True when the customer asked for the PDF download; the browser has already saved it. */
+  pdfDownloaded: boolean
+  onTryVisualizer: () => void
+  onStartNewBuild: () => void
 }
 
-/** Confirmation for the completed quote/PDF flow only. No submission side effects. */
-export function SubmissionConfirmation({ fullName, onContinue, onReview }: Props) {
+/** The dedicated screen shown after a successful submission. It replaces the builder; no submission side effects. */
+export function SubmissionConfirmation({ fullName, email, pdfDownloaded, onTryVisualizer, onStartNewBuild }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   useLayoutEffect(() => {
     // The form may have been scrolled to its submit button. Start the new
@@ -22,16 +25,20 @@ export function SubmissionConfirmation({ fullName, onContinue, onReview }: Props
     <span className="submission-confirmation-icon" aria-hidden="true"><Check size={32} /></span>
     <small>Configuration received</small>
     <h1 id="customer-form-title" ref={heading} tabIndex={-1}>Thanks, {fullName}.</h1>
-    <p>Your configuration PDF has been prepared. You can now see the same configured door on a photo of your home.</p>
+    {pdfDownloaded
+      ? <p>Your configuration PDF has been prepared. You can now see the same configured door on a photo of your home.</p>
+      : <p>Your configuration PDF will be sent to <strong>{email}</strong>.</p>}
     <div className="submission-confirmation-next">
       <h2>Next: View your door on your home</h2>
       <p>Upload a clear entrance photo and follow the guided placement steps.</p>
     </div>
     <div className="submission-confirmation-actions">
-      <button className="post-submit-visualizer-button" type="button" onClick={onContinue}>
-        <Eye size={19} aria-hidden="true" /><span>Continue to Home Visualizer</span><ArrowRight size={17} aria-hidden="true" />
+      <button className="post-submit-visualizer-button" type="button" onClick={onTryVisualizer}>
+        <Eye size={19} aria-hidden="true" /><span>Try the Door Visualizer</span><ArrowRight size={17} aria-hidden="true" />
       </button>
-      <button className="submission-confirmation-review" type="button" onClick={onReview}>Return to Review</button>
+      <button className="submission-confirmation-new-build" type="button" onClick={onStartNewBuild}>
+        <RotateCcw size={17} aria-hidden="true" /><span>Start a New Build</span>
+      </button>
     </div>
   </div>
 }

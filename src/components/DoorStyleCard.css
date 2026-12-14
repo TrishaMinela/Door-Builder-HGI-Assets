@@ -31,7 +31,7 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  color: var(--peacock);
+  color: var(--brand-text,var(--peacock));
 }
 .door-details-trigger svg { flex: none; }
 .door-image-check {
@@ -44,7 +44,7 @@
   height: 26px;
   border-radius: 50%;
   background: var(--peacock);
-  color: #fff;
+  color: var(--brand-ink,#fff);
   pointer-events: none;
 }
 .door-image-select:focus-visible,.door-details-trigger:focus-visible,.door-details-dialog button:focus-visible {
@@ -68,15 +68,15 @@
 .door-details-dialog[open] { display: flex; flex-direction: column; }
 .door-details-dialog::backdrop { background: #05040b99; }
 .door-details-header { display: flex; justify-content: flex-end; flex: none; padding: 8px 8px 0; }
-.door-details-header button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--peacock); }
+.door-details-header button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--brand-text,var(--peacock)); }
 .door-details-body { min-height: 0; padding: 0 24px 16px; overflow-y: auto; overscroll-behavior: contain; }
 .door-details-image { display: block; width: 100%; height: min(38dvh,320px); object-fit: contain; object-position: center; margin: 0 0 16px; }
 .door-details-body dl { margin: 12px 0 0; font-size: 14px; line-height: 1.5; }
 .door-details-body dt { font-weight: 600; margin-bottom: 4px; }
 .door-details-body dd { margin: 0; color: #536267; }
 .door-details-actions { display: flex; justify-content: flex-end; flex: none; border-top: 1px solid #d7dee1; padding: 12px 24px max(12px,env(safe-area-inset-bottom)); }
-.door-details-actions button { min-height: 44px; padding: 10px 20px; border: 1px solid var(--peacock); border-radius: var(--radius-control,4px); background: var(--peacock); color: #fff; }
-.door-details-actions button:disabled { background: #e4f1f1; color: var(--peacock); cursor: default; }
+.door-details-actions button { min-height: 44px; padding: 10px 20px; border: 1px solid var(--peacock); border-radius: var(--radius-control,4px); background: var(--peacock); color: var(--brand-ink,#fff); }
+.door-details-actions button:disabled { background: #e4f1f1; color: var(--brand-text,var(--peacock)); cursor: default; }
 @media(max-width:600px) {
   .door-details-body { padding-inline: 16px; }
   .door-details-actions { padding-inline: 16px; }

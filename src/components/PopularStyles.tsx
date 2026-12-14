@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { POPULAR_STYLES } from '../data/popularStyles'
+import { STYLE_LIBRARY } from '../data/popularStyles'
 import './PopularStyles.css'
 
 type Props = {
@@ -21,7 +21,7 @@ function StyleImage({ src, lazy }: { src: string; lazy?: boolean }) {
 
 export function PopularStyles({ selectedId, onSelect }: Props) {
   const [open, setOpen] = useState(Boolean(selectedId))
-  const promptThumbs = promptThumbIds.map((id) => POPULAR_STYLES.find((style) => style.id === id)).filter((style) => style != null)
+  const promptThumbs = promptThumbIds.map((id) => STYLE_LIBRARY.find((style) => style.id === id)).filter((style) => style != null)
 
   useEffect(() => {
     if (selectedId) setOpen(true)
@@ -52,7 +52,7 @@ export function PopularStyles({ selectedId, onSelect }: Props) {
           <h2>Some of our styles</h2>
           <p className="popular-styles-note">These are not all the doors we offer. This is just a selection.</p>
           <div className="popular-styles-row">
-            {POPULAR_STYLES.map((style) => {
+            {STYLE_LIBRARY.map((style) => {
               const selected = selectedId === style.id
               return (
                 <button

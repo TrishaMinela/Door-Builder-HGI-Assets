@@ -1,7 +1,7 @@
-/* Only the completed quote/PDF confirmation; not the upload handoff or builder. */
+/* The post-submission success screen only; not the upload handoff or builder. */
 .app.customer-form-app:has(.submission-confirmation){height:auto;min-height:100dvh;overflow:visible}
 .customer-form-app>.customer-form-page:has(.submission-confirmation){
-  display:flex;flex:1 0 auto;height:auto;min-height:0;overflow:visible;padding:clamp(24px,4vw,48px)24px;
+  display:flex;flex:1 0 auto;justify-content:center;height:auto;min-height:0;overflow:visible;padding:clamp(24px,4vw,48px)24px;
 }
 .customer-form-app .customer-form-screen:has(>.submission-confirmation){margin:0 auto;padding:0;align-self:center}
 .customer-form-screen:has(>.submission-confirmation)>.back{display:none}
@@ -37,8 +37,8 @@
 .submission-confirmation-actions>button svg{flex-shrink:0}
 .customer-form-screen .submission-confirmation .post-submit-visualizer-button{animation:none}
 .submission-confirmation .post-submit-visualizer-button::after{content:none}
-.customer-form-screen .submission-confirmation-actions>.submission-confirmation-review{
-  background:transparent;color:var(--peacock);border:1px solid #b9cecf;box-shadow:none;
+.customer-form-screen .submission-confirmation-actions>.submission-confirmation-new-build{
+  background:transparent;color:var(--brand-text,var(--peacock));border:1px solid #b9cecf;box-shadow:none;
 }
 @media(max-width:900px){
   .customer-form-app>.customer-form-page:has(.submission-confirmation){margin-top:var(--mobile-header-height);min-height:calc(100dvh - var(--mobile-header-height))}

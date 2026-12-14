@@ -6,6 +6,7 @@ import { decideStructure, type EntranceAnalysis } from '../src/features/find-my-
 import { LIGHT_CHOICES, STYLE_CHOICES, type LightPreference, type StyleMood } from '../src/features/find-my-door/types.js'
 import { allowFindMyDoorAnalysis } from '../server/findMyDoorAnalysisLimit.js'
 import { findMyDoorSafeModeEnabled, safeEntranceAnalysis } from '../server/findMyDoorSafeMode.js'
+import { findMyDoorLeadDeliveryBlocked } from '../server/findMyDoorSafeModeFlag.js'
 
 type ApiRequest = { method?: string; body?: unknown; headers?: Record<string, string | string[] | undefined> }
 type ApiResponse = { status: (code: number) => ApiResponse; json: (body: unknown) => void; setHeader: (name: string, value: string) => void }
@@ -101,6 +102,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   response.setHeader('Content-Type', 'application/json')
   response.setHeader('Cache-Control', 'no-store')
   response.setHeader('X-Request-Id', requestId)
+  if (findMyDoorSafeModeEnabled()) response.setHeader('X-Find-My-Door-Safe-Mode', '1')
+  else if (findMyDoorLeadDeliveryBlocked()) response.setHeader('X-Find-My-Door-Leads', 'blocked')
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'POST')
     respond(response, 405, { error: 'Method not allowed.' })
