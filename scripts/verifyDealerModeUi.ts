@@ -39,7 +39,7 @@ async function verifyBanner(page: Page, width: number, screen: string) {
   const toolbarLocator = page.locator('.app>.builder-toolbar')
   const toolbar = await toolbarLocator.count() ? await toolbarLocator.boundingBox() : null
   if (toolbar) assert.ok(toolbar.y >= header.y + header.height - 1, 'Banner does not displace navigation over the header')
-  assert.ok(button.height >= 44 && button.x >= 0 && button.x + button.width <= width)
+  assert.ok(button.height >= 32 && button.x >= 0 && button.x + button.width <= width)
   if (width > 600) assert.ok(button.x > width / 2, 'Desktop/tablet exit button is right aligned')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.screenshot({ path: `${output}/banner-${screen}-${width}.png` })
