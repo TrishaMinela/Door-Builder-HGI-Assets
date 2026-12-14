@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { ArrowLeft, ArrowRight, Check, Download, ExternalLink, Eye, FileText, HelpCircle, Home as HomeIcon, RotateCcw, Send, ShieldCheck } from 'lucide-react'
 import { DoorPreview, type DoorPreviewProps } from './components/DoorPreview'
+import { PopularStyles } from './components/PopularStyles'
 import { DoorStyleCard } from './components/DoorStyleCard'
 import { FindMyDoorLink } from './features/find-my-door/FindMyDoorLink'
 import { clearFindMyDoorLaunch, readFindMyDoorLaunch } from './features/find-my-door/launch'
@@ -27,6 +28,7 @@ import { usePublishedCatalogShadow } from './published-catalog/usePublishedCatal
 import { useProductCardLayout } from './utils/useProductCardLayout'
 import { safeDynamicImport } from './utils/staleChunkRecovery'
 import { doorStyles, finishes, glassOptions } from './data/options'
+import { popularStyleIdMatching, STYLE_LIBRARY } from './data/popularStyles'
 import { hardwareDisplayName, hardwareOptions } from './data/hardware'
 import { autoGrainForDoorLine, doorLineChoicesForStyle, doorStyleSupportsGlass, finishesForStyle, finishTypesForDoorLine, glassDoorCodes, resolveDoorProduct } from './data/productCatalog'
 import { approvedPrivacyGlassIds } from './data/privacyGlass'
@@ -1566,6 +1568,61 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
     startOver()
   }
 
+  const applyPopularStyle = (popularStyleId: string) => {
+    const preset = STYLE_LIBRARY.find((item) => item.id === popularStyleId)
+    if (!preset) return
+    const config = preset.configuration
+    const finishId = config.selectedFinishType === 'stain' ? config.selectedStain : config.selectedPaint
+    setReturningFromVisualizer(false)
+    setEditReturnTo(null)
+    setEditPageId(null)
+    setEditReturnError('')
+    setSubmitted(false)
+    setBuilderPreviewView('Exterior')
+    setSelectedDoorConfigurationType(config.selectedDoorConfigurationType)
+    setStyleId(config.styleId)
+    setDoorLineId(config.doorLineId)
+    setGrainId(config.grainId)
+    setSidelites(config.sidelites)
+    setSideliteStyleId(config.sideliteStyleId)
+    setSideliteGlassCategory(config.sideliteGlassCategory)
+    setSideliteGlassId(config.sideliteGlassId)
+    setSideliteGlassGroupKey(config.sideliteGlassGroupKey)
+    setSideliteGlassVariantConfirmed(config.sideliteGlassVariantConfirmed)
+    setSideliteGridLocation(config.sideliteGridLocation)
+    setSideliteGridStyle(config.sideliteGridStyle)
+    setSideliteGridPattern(config.sideliteGridPattern)
+    setSideliteGridColor(config.sideliteGridColor)
+    setSideliteGridWidth(config.sideliteGridWidth)
+    setSelectedFinishType(config.selectedFinishType)
+    setSelectedPaint(config.selectedPaint)
+    setSelectedStain(config.selectedStain)
+    setJambType(config.jambType || 'timber')
+    setJambFinishType(config.jambFinishType)
+    setJambFinishColor(config.jambFinishColor)
+    setJambFinishOverridden(false)
+    setSelectedGlassCategory(config.selectedGlassCategory)
+    setGlassId(config.glassId)
+    setSelectedGlassGroupKey(config.selectedGlassGroupKey)
+    setGlassVariantConfirmed(config.glassVariantConfirmed)
+    setGlassFrameColorMode(config.glassFrameColorMode)
+    setGlassFrameFinishId(config.glassFrameFinishId)
+    setGlassFrameFinishType(config.glassFrameFinishType)
+    setGridPathId(config.gridPathId)
+    setGridStyle(config.gridStyle)
+    setGridPattern(config.gridPattern)
+    setGridColor(config.gridColor)
+    setGridWidth(config.gridWidth)
+    setHardwareId(config.hardwareId)
+    setDoubleDoorLockPrep(config.doubleDoorLockPrep)
+    setDoorSwingId(config.doorSwingId)
+    lastGlassParent.current = `${config.styleId}|${config.doorLineId}|${config.grainId}`
+    lastJambDoorFinishId.current = finishId
+    lastGlassFrameDoorFinishId.current = finishId
+    setScreen('builder')
+    setStep(99)
+  }
+
   const canVisitStep = (target: number) => {
     const targetStep = steps[target]
     if (!targetStep) return false
@@ -2119,6 +2176,15 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
   }
 
   // What the page looks like: the dealer's branding on a dealer link, the saved Main HGI branding on the root (only after a Super Admin saved one), otherwise the built-in look. Leads, PDFs, title and dealer attribution still use dealerBrand only.
+  const activePopularStyleId = popularStyleIdMatching({
+    selectedDoorConfigurationType, styleId, doorLineId, grainId, sidelites, sideliteStyleId,
+    sideliteGlassCategory, sideliteGlassId, sideliteGlassGroupKey, sideliteGlassVariantConfirmed,
+    sideliteGridLocation, sideliteGridStyle, sideliteGridPattern, sideliteGridColor, sideliteGridWidth,
+    selectedFinishType, selectedPaint, selectedStain, jambType, jambFinishType, jambFinishColor,
+    jambFinishOverridden, selectedGlassCategory, glassId, selectedGlassGroupKey, glassVariantConfirmed,
+    glassFrameColorMode, glassFrameFinishId, glassFrameFinishType, gridPathId, gridStyle, gridPattern,
+    gridColor, gridWidth, hardwareId, doubleDoorLockPrep, doorSwingId,
+  })
   const brandLook = dealerBrand ?? mainBrand
   const dealerLogoLayout = brandLook ? dealerLogoPlacement(brandLook) : null
   // Header and Hero logos come from the dealer's saved location choices; dealers who never saved one keep the
@@ -2360,6 +2426,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
                 {currentPage === 'hardware' && sortByDisplayLabel(hardwareStyleGroups, options => options[0].style).map((options) => <HardwareOptionCard key={`${options[0].manufacturer}-${options[0].style}`} options={options} selectedId={hardwareId} onSelect={(option) => selectHardware(option.id)} />)}
                 {currentPage === 'door-swing' && swingSelectionOptions.map((item) => <OptionCard key={item.id} title={`${item.id} – ${item.name}`} eyebrow="Door swing" selected={doorSwingId === item.id} onClick={() => selectDoorSwing(item.id)} visual={<img className="door-swing-image" src={item.image} alt="" loading="lazy" decoding="async" />} />)}
               </div>
+              {currentPage === 'door-configuration' && <PopularStyles selectedId={activePopularStyleId} onSelect={applyPopularStyle} />}
             </div>
           </div>}
 

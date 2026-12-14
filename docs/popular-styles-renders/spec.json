@@ -1,0 +1,487 @@
+[
+  {
+    "id": "modern-farmhouse",
+    "name": "Modern Farmhouse",
+    "cardDetail": "Black 3/4 lite",
+    "libraryPath": "/popular-styles/01-modern-farmhouse.png",
+    "currentFile": "current/01-modern-farmhouse.png",
+    "currentPixels": "155x320",
+    "configuration": "single",
+    "style": "F48 3/4 Lite (f48-3-4-lite)",
+    "line": "Smooth Steel",
+    "finish": "Paint, Black",
+    "glass": "Clear glass with grids, SDL, 4 Lite",
+    "sidelites": "none",
+    "hardware": "Schlage Century Handleset, Matte Black, left",
+    "libraryExpects": {
+      "filename": "01-modern-farmhouse.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/01-modern-farmhouse.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "01-modern-farmhouse.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 310,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "craftsman",
+    "name": "Craftsman",
+    "cardDetail": "Fir with nutmeg stain",
+    "libraryPath": "/popular-styles/02-craftsman.png",
+    "currentFile": "current/02-craftsman.png",
+    "currentPixels": "155x320",
+    "configuration": "single",
+    "style": "CR14 Craftsman 1/4 Rectangle (cr14-craftsman-1-4-rectangle)",
+    "line": "Signature Series Fiberglass Grained",
+    "grain": "Fir",
+    "finish": "Stain, Nutmeg",
+    "glass": "Craftsman divided lites",
+    "sidelites": "none",
+    "hardware": "Baldwin Adirondack, Dark Bronze, right",
+    "libraryExpects": {
+      "filename": "02-craftsman.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/02-craftsman.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "02-craftsman.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 310,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "farmhouse-sidelites",
+    "name": "Farmhouse with Sidelites",
+    "cardDetail": "Forest, two sidelites",
+    "libraryPath": "/popular-styles/03-farmhouse-sidelites.png",
+    "currentFile": "current/03-farmhouse-sidelites.png",
+    "currentPixels": "261x320",
+    "configuration": "single",
+    "style": "F48 3/4 Lite (f48-3-4-lite)",
+    "line": "Smooth Steel",
+    "finish": "Paint, Forest",
+    "glass": "Clear glass with grids, SDL, 4 Lite",
+    "sidelites": "both sides, F48SL, clear grids, SDL, 4 Lite",
+    "hardware": "Schlage Century Handleset, Matte Black, left",
+    "libraryExpects": {
+      "filename": "03-farmhouse-sidelites.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/03-farmhouse-sidelites.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "03-farmhouse-sidelites.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 522,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "french-double",
+    "name": "French Double Door",
+    "cardDetail": "Black, locks on both doors",
+    "libraryPath": "/popular-styles/04-french-double.png",
+    "currentFile": "current/04-french-double.png",
+    "currentPixels": "292x320",
+    "configuration": "french",
+    "style": "F Full Lite (f-full-lite)",
+    "line": "Smooth Steel",
+    "finish": "Paint, Black",
+    "glass": "Clear glass with grids, SDL, 8 Lite",
+    "sidelites": "none",
+    "lockSetup": "Locks on both doors (DDLLBO)",
+    "hardware": "Schlage Century Handleset, Matte Black, left",
+    "libraryExpects": {
+      "filename": "04-french-double.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/04-french-double.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "04-french-double.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 584,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "stacked-3-lite",
+    "name": "Stacked 3 Lite",
+    "cardDetail": "Black, clear low-E",
+    "libraryPath": "/popular-styles/05-stacked-3-lite.png",
+    "currentFile": "current/05-stacked-3-lite.png",
+    "currentPixels": "155x320",
+    "configuration": "single",
+    "style": "3LT Stacked 3 Lite (3lt-stacked-3-lite)",
+    "line": "Smooth Steel",
+    "finish": "Paint, Black",
+    "glass": "Retro clear low-E, no grids",
+    "sidelites": "none",
+    "hardware": "Schlage Century Handleset, Matte Black, left",
+    "libraryExpects": {
+      "filename": "05-stacked-3-lite.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/05-stacked-3-lite.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "05-stacked-3-lite.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 310,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "retro-red-stacked-4-lite",
+    "name": "Retro Red Stacked 4 Lite",
+    "cardDetail": "Positive Red, stacked lites",
+    "libraryPath": "/popular-styles/06-retro-red-stacked-4-lite.png",
+    "currentFile": "current/06-retro-red-stacked-4-lite.png",
+    "currentPixels": "142x320",
+    "configuration": "single",
+    "style": "4LT Stacked 4 Lite (4lt-stacked-4-lite)",
+    "line": "Smooth Steel",
+    "finish": "Paint, Positive Red",
+    "glass": "Retro clear low-E, no grids",
+    "sidelites": "none",
+    "hardware": "Schlage Accent Lever with Deadbolt, Satin Nickel, left",
+    "libraryExpects": {
+      "filename": "06-retro-red-stacked-4-lite.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/06-retro-red-stacked-4-lite.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "06-retro-red-stacked-4-lite.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 284,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "retro-stepped-lites",
+    "name": "Retro Stepped Lites",
+    "cardDetail": "Orange Krate, chinchilla glass",
+    "libraryPath": "/popular-styles/07-retro-stepped-lites.png",
+    "currentFile": "current/07-retro-stepped-lites.png",
+    "currentPixels": "142x320",
+    "configuration": "single",
+    "style": "3STEP Three Lite Stepping Down From Lock Side",
+    "line": "Smooth Steel",
+    "finish": "Paint, Orange Krate",
+    "glass": "Chinchilla. Frosted is not in the customer glass list.",
+    "sidelites": "none",
+    "hardware": "Schlage Accent Lever with Deadbolt, Matte Black, left",
+    "libraryExpects": {
+      "filename": "07-retro-stepped-lites.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/07-retro-stepped-lites.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "07-retro-stepped-lites.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 284,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "navy-sidelites",
+    "name": "Navy with Sidelites",
+    "cardDetail": "Navy, full lite, two sidelites",
+    "libraryPath": "/popular-styles/08-navy-sidelites.png",
+    "currentFile": "current/08-navy-sidelites.png",
+    "currentPixels": "253x320",
+    "configuration": "single",
+    "style": "F Full Lite (f-full-lite)",
+    "line": "Smooth Steel",
+    "finish": "Paint, Navy",
+    "glass": "Clear glass with grids, SDL, 15 Lite",
+    "sidelites": "both sides, FSL, clear grids, SDL, 5 Lite",
+    "hardware": "Schlage Camelot Handleset, Bright Brass, left",
+    "libraryExpects": {
+      "filename": "08-navy-sidelites.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/08-navy-sidelites.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "08-navy-sidelites.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 506,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "mahogany-half-lite",
+    "name": "Mahogany Half Lite",
+    "cardDetail": "French Roast stain",
+    "libraryPath": "/popular-styles/09-mahogany-half-lite.png",
+    "currentFile": "current/09-mahogany-half-lite.png",
+    "currentPixels": "142x320",
+    "configuration": "single",
+    "style": "S Half Lite (s-half-lite)",
+    "line": "Signature Series Fiberglass Grained",
+    "grain": "Mahogany",
+    "finish": "Stain, French Roast",
+    "glass": "Clear glass with grids, SDL, 9 Lite",
+    "sidelites": "none",
+    "hardware": "Baldwin Santa Cruz, Venetian Bronze, right",
+    "libraryExpects": {
+      "filename": "09-mahogany-half-lite.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/09-mahogany-half-lite.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "09-mahogany-half-lite.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 284,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "light-oak-full-lite",
+    "name": "Light Oak Full Lite",
+    "cardDetail": "Harvest Wheat stain",
+    "libraryPath": "/popular-styles/10-light-oak-full-lite.png",
+    "currentFile": "current/10-light-oak-full-lite.png",
+    "currentPixels": "143x320",
+    "configuration": "single",
+    "style": "F Full Lite (f-full-lite)",
+    "line": "Signature Series Fiberglass Grained",
+    "grain": "Oak",
+    "finish": "Stain, Harvest Wheat",
+    "glass": "Clear glass with no grids",
+    "sidelites": "none",
+    "hardware": "Schlage Century Handleset, Matte Black, left",
+    "libraryExpects": {
+      "filename": "10-light-oak-full-lite.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/10-light-oak-full-lite.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "10-light-oak-full-lite.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 286,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "cottage-craftsman",
+    "name": "Cottage Craftsman",
+    "cardDetail": "Sage green, divided lites",
+    "libraryPath": "/popular-styles/11-cottage-craftsman.png",
+    "currentFile": "current/11-cottage-craftsman.png",
+    "currentPixels": "143x320",
+    "configuration": "single",
+    "style": "CR14PL Craftsman 1/4 Cottage",
+    "line": "Smooth Steel",
+    "finish": "Paint, Coastal Plain",
+    "glass": "Craftsman divided lites",
+    "sidelites": "none",
+    "hardware": "Baldwin Adirondack, Dark Bronze, right",
+    "libraryExpects": {
+      "filename": "11-cottage-craftsman.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/11-cottage-craftsman.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "11-cottage-craftsman.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 286,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "savannah-door",
+    "name": "Savannah Door",
+    "cardDetail": "Iron Ore, full lite",
+    "libraryPath": "/popular-styles/12-savannah-door.png",
+    "currentFile": "current/12-savannah-door.png",
+    "currentPixels": "285x320",
+    "configuration": "savannah",
+    "style": "F Full Lite (f-full-lite)",
+    "line": "Smooth Steel",
+    "finish": "Paint, Iron Ore",
+    "glass": "Clear glass with no grids",
+    "sidelites": "none",
+    "lockSetup": "Lock on main door only (DDLLAC)",
+    "hardware": "Schlage Plymouth Handleset, Satin Nickel, left, on the operating leaf",
+    "libraryExpects": {
+      "filename": "12-savannah-door.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/12-savannah-door.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "12-savannah-door.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 570,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "classic-six-panel",
+    "name": "Classic Six Panel",
+    "cardDetail": "Wineberry, no glass",
+    "libraryPath": "/popular-styles/13-classic-six-panel.png",
+    "currentFile": "current/13-classic-six-panel.png",
+    "currentPixels": "155x320",
+    "configuration": "single",
+    "style": "S1 Six Panel No Glass (s1-six-panel-no-glass)",
+    "line": "Smooth Steel",
+    "finish": "Paint, Wineberry",
+    "glass": "none",
+    "sidelites": "none",
+    "hardware": "Schlage Georgian Knob with Deadbolt, Bright Brass, left",
+    "libraryExpects": {
+      "filename": "13-classic-six-panel.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/13-classic-six-panel.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "13-classic-six-panel.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 310,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "flat-panel-slab",
+    "name": "Flat Panel Slab",
+    "cardDetail": "Iron Ore, no glass",
+    "libraryPath": "/popular-styles/14-flat-panel-slab.png",
+    "currentFile": "current/14-flat-panel-slab.png",
+    "currentPixels": "155x320",
+    "configuration": "single",
+    "style": "F1 Flush No Glass (f1-flush-no-glass)",
+    "line": "Smooth Steel",
+    "finish": "Paint, Iron Ore",
+    "glass": "none",
+    "sidelites": "none",
+    "hardware": "Schlage Latitude Lever with Deadbolt, Satin Nickel, left",
+    "libraryExpects": {
+      "filename": "14-flat-panel-slab.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/14-flat-panel-slab.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "14-flat-panel-slab.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 310,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  },
+  {
+    "id": "retro-twin-lite",
+    "name": "Retro Twin Lite",
+    "cardDetail": "Blue Bayou, full twin lite",
+    "libraryPath": "/popular-styles/15-retro-twin-lite.png",
+    "currentFile": "current/15-retro-twin-lite.png",
+    "currentPixels": "142x320",
+    "configuration": "single",
+    "style": "F764 Full Twin Lite (f764-full-twin-lite)",
+    "line": "Smooth Steel",
+    "finish": "Paint, Blue Bayou",
+    "glass": "Retro clear low-E, no grids",
+    "sidelites": "none",
+    "hardware": "Schlage Century Trim with Latitude Lever, Satin Nickel, left",
+    "libraryExpects": {
+      "filename": "15-retro-twin-lite.png",
+      "format": "png",
+      "servedFrom": "public/popular-styles/15-retro-twin-lite.png",
+      "displayedHeightPx": {
+        "maxWidth900": 116,
+        "minWidth1100": 132
+      },
+      "objectFit": "contain",
+      "recommendedReplacement": {
+        "filename": "15-retro-twin-lite.webp",
+        "format": "webp",
+        "heightPx": 640,
+        "widthPx": 284,
+        "note": "Drop-in WebP needs the thumbnail path in src/data/popularStyles.ts updated. A PNG with the current filename can replace the file with no code change."
+      }
+    }
+  }
+]
