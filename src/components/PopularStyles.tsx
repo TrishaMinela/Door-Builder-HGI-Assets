@@ -43,14 +43,14 @@ export function PopularStyles({ selectedId, onSelect }: Props) {
           ))}
         </span>
         <span className="popular-styles-launch-copy">
-          <strong>Not sure where to start?</strong>
-          <span className="popular-styles-launch-cta">See some of our styles</span>
+          <strong>Try a homeowner favorite.</strong>
+          <span className="popular-styles-launch-cta">See popular styles</span>
         </span>
       </button>
       {open && (
         <div id="popular-styles-library" className="popular-styles-library">
-          <h2>Some of our styles</h2>
-          <p className="popular-styles-note">These are not all the doors we offer. This is just a selection.</p>
+          <h2>Popular styles</h2>
+          <p className="popular-styles-note">Start with a favorite, then make it yours. Color, glass, and hardware can all be changed.</p>
           <div className="popular-styles-row">
             {STYLE_LIBRARY.map((style) => {
               const selected = selectedId === style.id
