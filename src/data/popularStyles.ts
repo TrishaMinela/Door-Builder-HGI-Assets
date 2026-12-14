@@ -325,7 +325,7 @@ export const STYLE_LIBRARY: PopularStyle[] = [
   style(
     'modern-farmhouse',
     'Modern Farmhouse',
-    'Black 3/4 lite',
+    'Black, divided glass',
     '/popular-styles/01-modern-farmhouse.png',
     {
       styleId: 'f48-3-4-lite',
@@ -361,7 +361,7 @@ export const STYLE_LIBRARY: PopularStyle[] = [
   style(
     'farmhouse-sidelites',
     'Farmhouse with Sidelites',
-    'Forest, two sidelites',
+    'Forest green, with sidelites',
     '/popular-styles/03-farmhouse-sidelites.png',
     {
       styleId: 'f48-3-4-lite',
@@ -387,7 +387,7 @@ export const STYLE_LIBRARY: PopularStyle[] = [
   style(
     'french-double',
     'French Double Door',
-    'Black, locks on both doors',
+    'Black, glass on both doors',
     '/popular-styles/04-french-double.png',
     {
       selectedDoorConfigurationType: 'french',
@@ -407,7 +407,7 @@ export const STYLE_LIBRARY: PopularStyle[] = [
   style(
     'stacked-3-lite',
     'Stacked 3 Lite',
-    'Black, clear low-E',
+    'Black, clear glass',
     '/popular-styles/05-stacked-3-lite.png',
     {
       styleId: '3lt-stacked-3-lite',
@@ -439,7 +439,7 @@ export const STYLE_LIBRARY: PopularStyle[] = [
   style(
     'retro-stepped-lites',
     'Retro Stepped Lites',
-    'Orange Krate, chinchilla glass',
+    'Orange Krate, privacy glass',
     '/popular-styles/07-retro-stepped-lites.png',
     {
       styleId: '3step-three-lite-stepping-down-from-lock-side',
@@ -455,7 +455,7 @@ export const STYLE_LIBRARY: PopularStyle[] = [
   style(
     'navy-sidelites',
     'Navy with Sidelites',
-    'Navy, full lite, two sidelites',
+    'Navy, glass and sidelites',
     '/popular-styles/08-navy-sidelites.png',
     {
       styleId: 'f-full-lite',
@@ -535,7 +535,7 @@ export const STYLE_LIBRARY: PopularStyle[] = [
   style(
     'savannah-door',
     'Savannah Door',
-    'Iron Ore, full lite',
+    'Iron Ore, with glass',
     '/popular-styles/12-savannah-door.png',
     {
       selectedDoorConfigurationType: 'savannah',
@@ -555,7 +555,7 @@ export const STYLE_LIBRARY: PopularStyle[] = [
   style(
     'classic-six-panel',
     'Classic Six Panel',
-    'Wineberry, no glass',
+    'Wineberry, solid panels',
     '/popular-styles/13-classic-six-panel.png',
     {
       styleId: 's1-six-panel-no-glass',
@@ -566,8 +566,8 @@ export const STYLE_LIBRARY: PopularStyle[] = [
   ),
   style(
     'flat-panel-slab',
-    'Flat Panel Slab',
-    'Iron Ore, no glass',
+    'Flat Panel',
+    'Iron Ore, smooth and solid',
     '/popular-styles/14-flat-panel-slab.png',
     {
       styleId: 'f1-flush-no-glass',
@@ -579,7 +579,7 @@ export const STYLE_LIBRARY: PopularStyle[] = [
   style(
     'retro-twin-lite',
     'Retro Twin Lite',
-    'Blue Bayou, full twin lite',
+    'Blue Bayou, twin glass',
     '/popular-styles/15-retro-twin-lite.png',
     {
       styleId: 'f764-full-twin-lite',
