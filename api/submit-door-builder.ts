@@ -1,3 +1,4 @@
+import { deliver, eligible } from '../server/leadPerfection.js'
 import { waitUntil } from '@vercel/functions'
 import { DealerResolutionError, resolveDealerIdentity } from '../server/dealerResolution.js'
 import { deliverDealerWebhookCopy, lookupStoredDealerWebhook, recordDealerWebhookFailure, resolveDealerCopyPlan } from '../server/doorBuilderLeadWebhook.js'
@@ -176,9 +177,10 @@ async function submitToSupabase(submissionId: string, payload: ZapierPayload, do
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!supabaseUrl || !serviceRoleKey) throw new Error('Supabase destination is not configured.')
   const { firstName, lastName } = splitName(payload.full_name)
+  const lp = eligible(dealerId, payload.dealer_slug, process.env)
   const result = await fetch(`${supabaseUrl}/rest/v1/leads?on_conflict=submission_id`, {
     method: 'POST',
-    headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, 'Content-Type': 'application/json', Prefer: lp ? 'resolution=ignore-duplicates,return=representation' : 'resolution=ignore-duplicates,return=minimal' },
     body: JSON.stringify({
       submission_id: submissionId, dealer_id: dealerId, first_name: firstName, last_name: lastName,
       email: payload.email, phone: payload.phone || null, zip: payload.postal_code || null,
@@ -187,6 +189,15 @@ async function submitToSupabase(submissionId: string, payload: ZapierPayload, do
   })
   if (!result.ok) throw new Error(`Supabase returned HTTP ${result.status}.`)
   scheduleOptaNotification(submissionId, payload.dealer_slug)
+  if (lp) {
+    // PostgREST returns [] for an ignored duplicate. Only use the newly persisted row.
+    const task = result.json().then(async rows => {
+      if (rows.length === 1 && rows[0].submission_id === submissionId.toLowerCase()) {
+        await deliver(rows[0], payload.dealer_slug, process.env, fetch)
+      }
+    }).catch(() => console.warn('Lead Perfection delivery needs review.'))
+    try { waitUntil(task) } catch { /* Local runtimes still run the promise. */ }
+  }
 }
 
 function scheduleOptaNotification(submissionId: string, dealerSlug: string) {
