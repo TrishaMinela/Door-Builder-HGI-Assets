@@ -31,6 +31,9 @@
    above the scrolling options. The style library sits under the configuration
    cards, so that step scrolls the intro and options together above the action
    bar. Other steps keep the pinned heading. */
+@media(min-width:901px) and (max-height:820px){
+  .app:not(.home-app) .builder-panel.configuration-step:has(.popular-styles){padding-top:14px}
+}
 @media(min-width:901px){
   .app:not(.home-app) .builder-panel.configuration-step .builder-step-body{display:contents}
   .app:not(.home-app) .builder-panel.configuration-step:has(.popular-styles){
