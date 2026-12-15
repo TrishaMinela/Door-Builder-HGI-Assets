@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { STYLE_LIBRARY } from '../data/popularStyles'
+import { INSPIRATION } from '../features/find-my-door/inspiration'
 import './PopularStyles.css'
 
 type Props = {
@@ -7,10 +8,7 @@ type Props = {
   onSelect: (id: string) => void
 }
 
-type LibraryStyle = (typeof STYLE_LIBRARY)[number]
-
 const HASH = '#popular-styles'
-const thumbSlots = [0, 1, 2]
 
 function StyleImage({ src, lazy }: { src: string; lazy?: boolean }) {
   const webp = src.replace(/\.png$/i, '.webp')
@@ -22,44 +20,27 @@ function StyleImage({ src, lazy }: { src: string; lazy?: boolean }) {
   )
 }
 
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-function CyclingDoor({ offset }: { offset: number }) {
-  const count = STYLE_LIBRARY.length
-  const [index, setIndex] = useState(offset % count)
-  const [previous, setPrevious] = useState<LibraryStyle | null>(null)
-  const current = STYLE_LIBRARY[index] ?? STYLE_LIBRARY[0]
-
+function HomePhotoStrip() {
   useEffect(() => {
-    if (prefersReducedMotion() || count < 2) return
-    let interval = 0
-    const start = window.setTimeout(() => {
-      const advance = () => {
-        setIndex((value) => {
-          setPrevious(STYLE_LIBRARY[value] ?? null)
-          return (value + thumbSlots.length) % count
-        })
-      }
-      interval = window.setInterval(advance, 2800)
-    }, offset * 950)
-    return () => {
-      window.clearTimeout(start)
-      window.clearInterval(interval)
+    for (const photo of INSPIRATION) {
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = photo.src
     }
-  }, [count, offset])
+  }, [])
 
-  useEffect(() => {
-    if (!previous) return
-    const clear = window.setTimeout(() => setPrevious(null), 700)
-    return () => window.clearTimeout(clear)
-  }, [previous, index])
+  const frames = (copy: boolean) => INSPIRATION.map((photo) => (
+    <span className={copy ? 'popular-styles-home popular-styles-home-copy' : 'popular-styles-home'} key={copy ? `${photo.id}-copy` : photo.id}>
+      <img src={photo.src} alt="" draggable={false} />
+    </span>
+  ))
 
   return (
-    <span className="popular-styles-cycle">
-      {previous && <StyleImage src={previous.thumbnail} />}
-      <StyleImage key={current.id} src={current.thumbnail} />
+    <span className="popular-styles-launch-thumbs" aria-hidden="true">
+      <span className="popular-styles-marquee-track">
+        {frames(false)}
+        {frames(true)}
+      </span>
     </span>
   )
 }
@@ -123,11 +104,7 @@ export function PopularStyles({ selectedId, onSelect }: Props) {
           className="popular-styles-launch"
           onClick={openLibrary}
         >
-          <span className="popular-styles-launch-thumbs" aria-hidden="true">
-            {thumbSlots.map((offset) => (
-              <CyclingDoor key={offset} offset={offset} />
-            ))}
-          </span>
+          <HomePhotoStrip />
           <span className="popular-styles-launch-copy">
             <strong>Need some inspiration?</strong>
             <span className="popular-styles-launch-sub">See our most popular styles on your own home.</span>
