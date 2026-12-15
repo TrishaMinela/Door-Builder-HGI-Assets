@@ -368,20 +368,82 @@
 
 @media (min-width: 901px) and (max-height: 820px) {
   .configuration-step:has(.popular-styles) .builder-options-scroll [data-equal-product-grid].door-configuration-grid {
-    --product-image-height: 72px;
+    --product-image-height: 56px;
+  }
+
+  .popular-styles {
+    margin-bottom: 8px;
   }
 
   .popular-styles-launch {
-    padding: 10px 14px;
+    padding: 8px 12px;
     gap: 12px;
   }
 
   .popular-styles-launch-copy strong {
-    font-size: 22px;
+    font-size: 20px;
   }
 
   .popular-styles-launch-thumbs {
-    height: 108px;
+    height: 72px;
+    flex-basis: 180px;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 640px) {
+  .app.builder-typography:has(.configuration-step) {
+    --type-h1: 24px;
+  }
+
+  .app:not(.home-app) .builder-panel.configuration-step:has(.popular-styles) {
+    padding-top: 6px;
+  }
+
+  .configuration-step:has(.popular-styles) .builder-options-scroll [data-equal-product-grid].door-configuration-grid {
+    --product-image-height: 40px;
+  }
+
+  .configuration-step:has(.popular-styles) .builder-options-scroll [data-equal-product-grid] .option-copy {
+    padding: 4px 8px;
+    gap: 2px;
+  }
+
+  .app.builder-typography .configuration-step:has(.popular-styles) .step-heading h1 {
+    margin-bottom: 4px !important;
+  }
+
+  .configuration-step:has(.popular-styles) .section-heading h1:after {
+    margin-top: 4px;
+  }
+
+  .popular-styles {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .popular-styles-launch {
+    padding: 4px 12px;
+    gap: 10px;
+  }
+
+  .popular-styles-launch-thumbs {
+    height: 52px;
+    flex-basis: 140px;
+  }
+
+  .popular-styles-launch-copy strong {
+    font-size: 16px;
+  }
+
+  .popular-styles-launch-cta {
+    min-height: 36px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .app:not(.home-app) .configuration-step:has(.popular-styles) .builder-actions {
+    min-height: 0;
+    padding: 6px 0;
   }
 }
 
