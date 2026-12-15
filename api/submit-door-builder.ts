@@ -177,7 +177,7 @@ async function submitToSupabase(submissionId: string, payload: ZapierPayload, do
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!supabaseUrl || !serviceRoleKey) throw new Error('Supabase destination is not configured.')
   const { firstName, lastName } = splitName(payload.full_name)
-  const lp = eligible(dealerId, payload.dealer_slug, process.env)
+  const lp = eligible(dealerId, payload.dealer_slug, process.env, submissionId.toLowerCase())
   const result = await fetch(`${supabaseUrl}/rest/v1/leads?on_conflict=submission_id`, {
     method: 'POST',
     headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, 'Content-Type': 'application/json', Prefer: lp ? 'resolution=ignore-duplicates,return=representation' : 'resolution=ignore-duplicates,return=minimal' },

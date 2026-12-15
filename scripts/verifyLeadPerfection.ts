@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { deliver, EUROTECH, mapLead } from '../server/leadPerfection'
 
-const env = { LP_DELIVERY_ENABLED: 'true', SUPABASE_URL: 'https://udbcnpjtwhmjzpjjhoph.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'mock' }
+const env = { LP_ONLY_SUBMISSION_ID: 'd13fe431-0f98-4ea0-a969-965542d163f6', LP_DELIVERY_ENABLED: 'true', SUPABASE_URL: 'https://udbcnpjtwhmjzpjjhoph.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'mock' }
 const lead = { dealer_id: EUROTECH, submission_id: 'd13fe431-0f98-4ea0-a969-965542d163f6', first_name: 'Alex', last_name: 'Example',
   phone: '(202) 555-0142', zip: '01234', email: 'alex@example.invalid', comments: 'Call Friday', door_configuration: { doorStyle: 'Oak', hardware: { finish: 'Black' } } }
 const settings = { enabled: true, srs_id: 1, utm_content: 'synthetic', utm_term: 'fixture' } // mock only
@@ -18,6 +18,22 @@ for (const patch of [{ srs_id: 0 }, { srs_id: 1.5 }, { utm_term: '' }, { utm_con
 for (const patch of [{ phone: 'bad' }, { zip: '' }, { first_name: 'a'.repeat(26) }, { email: 'a'.repeat(101) }]) {
   assert.throws(() => mapLead({ ...lead, ...patch }, settings))
 }
+// Check the complete serialized snapshot, including nested arrays and the final option.
+const prefix = 'Customer comments: Call Friday\nDoor configuration:\nfinish:\n  1: White\n  2: '
+const suffix = '\nhardware:\n  option: Satin nickel'
+for (const length of [1999, 2000, 2001, 8000, 8001, 9999, 10000, 10001]) {
+  const choice = 'x'.repeat(length - prefix.length - suffix.length)
+  const input = { ...lead, door_configuration: { finish: ['White', choice], hardware: { option: 'Satin nickel' } } }
+  if (length > 10000) { assert.throws(() => mapLead(input, settings)); continue }
+  const result = mapLead(input, settings)
+  assert.ok(result.notes.length <= 2000 && (result.Comments?.length ?? 0) <= 8000)
+  const restored = length <= 2000 ? result.notes : length <= 8000 ? result.Comments : result.notes + result.Comments
+  assert.equal(restored, prefix + choice + suffix)
+}
+const emoji = 'x'.repeat(1999 - prefix.length) + '🚪' + 'z'.repeat(6500)
+const unicode = mapLead({ ...lead, door_configuration: { finish: ['White', emoji] } }, settings)
+assert.ok(unicode.Comments?.startsWith('🚪'))
+assert.equal(unicode.notes + unicode.Comments, prefix + emoji)
 const forbidden = async (): Promise<Response> => { throw Error('unexpected network') }
 assert.equal(await deliver(lead, 'euro-tech', {}, forbidden), 'disabled')
 assert.equal(await deliver(lead, 'psw', env, forbidden), 'disabled')
@@ -56,6 +72,12 @@ for (const [expected, reply, code] of [
   assert.equal(posts, 1)
 }
 assert.equal(await deliver(lead, 'euro-tech', { ...env, LP_ONLY_SUBMISSION_ID: 'other' }, forbidden), 'disabled')
+
+for (const id of [undefined, '', '*', 'not-a-uuid', 'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa']) {
+  assert.equal(await deliver(lead, 'euro-tech', { ...env, LP_ONLY_SUBMISSION_ID: id }, forbidden), 'disabled')
+}
+assert.equal(await deliver(lead, 'euro-tech', { ...env, LP_DELIVERY_ENABLED: 'false' }, forbidden), 'disabled')
+assert.equal(await deliver(lead, 'euro-tech', env, async () => Response.json([{ ...settings, enabled: false }])), 'disabled')
 
 // Exercise the actual submission handler with every network boundary mocked.
 const { default: submit } = await import('../api/submit-door-builder')

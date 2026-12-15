@@ -1,8 +1,10 @@
 export const EUROTECH = 'f465dcd5-018b-4f48-a814-aa6072893144'
 const endpoint = 'https://lppost.leadperfection.com/g234/addlead'
 type Env = Record<string, string | undefined>
-export function eligible(id: string | null, slug: string, env: Env) {
+export function eligible(id: string | null, slug: string, env: Env, submissionId: string) {
   return id === EUROTECH && slug === 'euro-tech' && env.LP_DELIVERY_ENABLED === 'true'
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(submissionId)
+    && env.LP_ONLY_SUBMISSION_ID === submissionId
     && env.SUPABASE_URL?.replace(/\/+$/, '') === 'https://udbcnpjtwhmjzpjjhoph.supabase.co'
 }
 
@@ -38,6 +40,11 @@ export function mapLead(lead: Lead, settings: Settings) {
   // Keep the entire snapshot together when possible. Never drop overflow.
   if (details.length > 10000) throw Error('Manual review required')
   let split = details.length <= 2000 ? details.length : details.length <= 8000 ? 0 : 2000
+  // Prefer a whole line at the boundary when the remaining text still fits.
+  if (details.length > 8000) {
+    const boundary = details.lastIndexOf('\n', 1999) + 1
+    if (boundary >= details.length - 8000) split = boundary
+  }
   if (split && split < details.length && /[\uD800-\uDBFF]/.test(details[split - 1])) split--
   if (details.length - split > 8000) throw Error('Manual review required')
   return {
@@ -52,9 +59,7 @@ export function mapLead(lead: Lead, settings: Settings) {
 }
 
 export async function deliver(lead: Lead, slug: string, env: Env, request: typeof fetch) {
-  if (!eligible(lead.dealer_id, slug, env) || !env.SUPABASE_SERVICE_ROLE_KEY) return 'disabled'
-  // A first authorized test can be restricted to one preselected synthetic submission.
-  if (env.LP_ONLY_SUBMISSION_ID && env.LP_ONLY_SUBMISSION_ID !== lead.submission_id) return 'disabled'
+  if (!eligible(lead.dealer_id, slug, env, lead.submission_id) || !env.SUPABASE_SERVICE_ROLE_KEY) return 'disabled'
   const key = env.SUPABASE_SERVICE_ROLE_KEY
   const db = (path: string, method = 'GET', data?: object) =>
     request('https://udbcnpjtwhmjzpjjhoph.supabase.co/rest/v1/lp_' + path, {
