@@ -1,3 +1,4 @@
+import { embeddedDealer } from '../embed/route.js'
 import { dealerSlugFromPath, isValidDealerSlug } from './dealerSlug.js'
 
 /**
@@ -113,5 +114,9 @@ export function captureSourceBrand(location: { pathname: string; search: string 
 /** The remembered source for this dealer, or the empty-string fallback. */
 export function storedSourceBrand(dealerSlug: string | null | undefined, storage: SourceBrandStorage = browserSourceBrandStorage()) {
   if (!dealerUsesSourceBrand(dealerSlug)) return SOURCE_BRAND_FALLBACK
+  if (embeddedDealer) {
+    const sources = new URLSearchParams(window.location.search).getAll(SOURCE_BRAND_QUERY_PARAM)
+    return dealerSlug === embeddedDealer && sources.length === 1 ? validSourceBrand(sources[0]) : ''
+  }
   return validSourceBrand(safeGet(storage, sourceBrandStorageKey(dealerSlug!)))
 }

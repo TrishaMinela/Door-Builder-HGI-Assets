@@ -437,7 +437,7 @@ function EmptyDoorPreview() {
   )
 }
 
-function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerSlug: string | null; dealerBrand: PublicDealerBrand | null; mainBrand?: PublicDealerBrand | null }) {
+export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, returnToFinder }: { returnToFinder?: () => void; dealerSlug: string | null; dealerBrand: PublicDealerBrand | null; mainBrand?: PublicDealerBrand | null }) {
   const freshDoorStyleId = doorStyles.find(item => item.code === 'F')?.id ?? ''
   const [initialDraft] = useState(loadDoorBuilderDraft)
   const [findMyDoorLaunch] = useState(readFindMyDoorLaunch)
@@ -524,18 +524,18 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
   const [submitError, setSubmitError] = useState('')
   const [pendingCustomerAction, setPendingCustomerAction] = useState<null | 'download-pdf' | 'open-visualizer'>(visualizeLaunch && !visualizeSkipsForm ? 'open-visualizer' : null)
   const [completedCustomerAction, setCompletedCustomerAction] = useState<null | 'download-pdf' | 'open-visualizer'>(null)
-  const [customerFormCompleted, setCustomerFormCompleted] = useState(visualizeSkipsForm)
+  const [customerFormCompleted, setCustomerFormCompleted] = useState(visualizeSkipsForm || Boolean(returnToFinder && findMyDoorLaunch?.sent))
   const dealerSession = useDealerSession()
   const visualizeDealerOpened = useRef(false)
   useEffect(() => {
-    if (!visualizeLaunch || !findMyDoorLaunch?.photoKey) return
+    if ((!visualizeLaunch && !returnToFinder) || !findMyDoorLaunch?.photoKey) return
     let cancel = false
     void loadFinderPhoto(findMyDoorLaunch.photoKey).then((blob) => {
       if (cancel || !blob) return
       setVisualizePhoto(new File([blob], findMyDoorLaunch.photoName || 'house.jpg', { type: blob.type || 'image/jpeg' }))
     })
     return () => { cancel = true }
-  }, [visualizeLaunch, findMyDoorLaunch])
+  }, [visualizeLaunch, findMyDoorLaunch, returnToFinder])
   useEffect(() => {
     if (!visualizeLaunch || visualizeSkipsForm || visualizeDealerOpened.current) return
     let cancel = false
@@ -1632,6 +1632,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
   }
 
   const showScreen = async (next: 'home' | 'builder' | 'customer-form' | 'visualizer') => {
+    if (next === 'home' && returnToFinder) return returnToFinder()
     if (next === 'visualizer' && !customerFormCompleted && !(await dealerSession.verify())) {
       void (async () => {
         setPendingCustomerAction('open-visualizer')
@@ -2047,6 +2048,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
       })
       submissionAttemptRef.current = { fingerprint: submissionFingerprint, submissionId, succeeded: true }
       if (findMyDoorLaunch?.mode === 'visualize' && findMyDoorLaunch.popularStyleId) {
+        if (returnToFinder) window.dispatchEvent(new Event('hgi:finder-sent'))
         markFinderLeadSent({ id: submissionId, signature: `${contact.email.trim().toLowerCase()}|${contact.phone.trim()}|${findMyDoorLaunch.popularStyleId}` })
       }
       const completedAction = pendingCustomerAction
@@ -2168,7 +2170,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
   useInventoryShadow({styleId,lineId:doorLineId,grain:selectedGrain,finishType:selectedFinishType,glassId,sideliteStyle:sideliteStyleId,hardwareId},screen==='builder')
   usePublishedCatalogShadow(screen === 'builder')
 
-  const heroGenerationParam = new URLSearchParams(window.location.search).get('generateHeroDoor')
+  const heroGenerationParam = returnToFinder ? null : new URLSearchParams(window.location.search).get('generateHeroDoor')
   if (heroGenerationParam !== null) {
     const generationIndex = Number.parseInt(heroGenerationParam, 10)
     const generationDemo = homeDemoConfigurations[generationIndex]
@@ -2218,7 +2220,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
     >
       {brandLook && dealerCustomFontCss(brandLook) && <style>{dealerCustomFontCss(brandLook)}</style>}
       <div className="dealer-mode-banner-slot" ref={setDealerBannerTarget} />
-      <header>
+      {returnToFinder ? <button type="button" className="embed-return" onClick={returnToFinder}>← Back to my doors</button> : <header>
         {brandLook ? <>
           <div className="dealer-header-spacer" aria-hidden="true" />
           <div className="dealer-header-brand">
@@ -2246,7 +2248,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
           <div className="header-dealer-cta"><span>Want this door? <strong>Connect with a Dealer</strong></span><a href="https://homeguardindustries.com/find-a-home-guard-dealer-hub/" target="_blank" rel="noreferrer">Find a Dealer <ExternalLink size={14} /></a></div>
         </div>
         </>}
-      </header>
+      </header>}
 
       <dialog ref={resetDialogRef} className="reset-design-dialog" aria-labelledby="reset-design-title" aria-describedby="reset-design-message"
         onCancel={event => { event.preventDefault(); closeResetDialog() }}
@@ -2503,7 +2505,7 @@ function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null }: { dealerS
         initialDetection={findMyDoorLaunch?.mode === 'visualize' ? findMyDoorLaunch.detection : null}
         skipEntranceDetection={visualizeLaunch}
       />}
-      <SiteFooter currentStep={feedbackStep} configuration={feedbackConfiguration} dealerBrand={dealerBrand} mainBrand={dealerBrand ? null : mainBrand} dealerAccess={<DealerMode session={dealerSession} bannerTarget={dealerBannerTarget} onExit={() => { setCustomerFormCompleted(false); setSubmitted(false); setCompletedCustomerAction(null); setPendingCustomerAction(null); void showScreen('builder') }}/>} />
+      {!returnToFinder && <SiteFooter currentStep={feedbackStep} configuration={feedbackConfiguration} dealerBrand={dealerBrand} mainBrand={dealerBrand ? null : mainBrand} dealerAccess={<DealerMode session={dealerSession} bannerTarget={dealerBannerTarget} onExit={() => { setCustomerFormCompleted(false); setSubmitted(false); setCompletedCustomerAction(null); setPendingCustomerAction(null); void showScreen('builder') }}/>} />}
     </div>
   )
 }

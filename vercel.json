@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "codex/dealer-visualizer-embed": false } },
   "headers": [
+    { "source": "/embed/:slug", "headers": [{ "key": "Cache-Control", "value": "private, no-store" }] },
     {
       "source": "/",
       "headers": [
@@ -39,6 +41,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/embed/:slug([a-z0-9-]+)", "destination": "/index.html" },
     {
       "source": "/findmydoor",
       "destination": "/index.html"

@@ -1,3 +1,4 @@
+import { scopedKey } from '../../embed/route.js'
 import { setHouseImagePersist, houseImages } from './houseImageCache.js'
 import type { EntranceAnalysis } from './entranceStructure.js'
 import { currentFinderSessionMode, type FinderSessionMode } from './finderSessionMode.js'
@@ -5,10 +6,10 @@ import { INFLIGHT_STORAGE_KEY, noteInterruptedHouseJobs, rememberInFlightPhoto }
 import type { ContactForm } from '../../types.js'
 import type { LightPreference, StyleMood } from './types.js'
 
-const PROGRESS_KEY = 'hgi-find-my-door-progress'
-const ANALYSIS_KEY = 'hgi-find-my-door-analysis'
-const RECOMMENDATION_KEY = 'hgi-find-my-door-recommendation-seeds'
-const DB_NAME = 'hgi-find-my-door'
+const PROGRESS_KEY = scopedKey('hgi-find-my-door-progress')
+const ANALYSIS_KEY = scopedKey('hgi-find-my-door-analysis')
+const RECOMMENDATION_KEY = scopedKey('hgi-find-my-door-recommendation-seeds')
+const DB_NAME = scopedKey('hgi-find-my-door')
 const DB_STORE = 'blobs'
 const SESSION_VERSION = 1
 
@@ -27,6 +28,7 @@ export type FinderProgress = {
   tabs: Record<string, DoorTab>
   confirmation: EntranceAnalysis | null
   contact: ContactForm
+  pendingLead?: { id: string; signature: string } | null
   sent: boolean
   lead: { id: string; signature: string } | null
   /** Selected card on the popular-styles view. Not the dropped gallery id. */
@@ -123,7 +125,11 @@ export function acceptedHouseImage(value: unknown, mode: FinderSessionMode): str
   return record.image
 }
 
-function openDb(): Promise<IDBDatabase | null> {
+async function openDb(): Promise<IDBDatabase | null> {
+  try { return await connectDb() } catch { return null }
+}
+
+function connectDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null)
   return new Promise((resolve) => {
     const request = indexedDB.open(DB_NAME, 1)

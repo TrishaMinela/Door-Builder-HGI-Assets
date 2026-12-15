@@ -111,19 +111,28 @@ async function requestEntranceAnalysis(photoUrl: string, signal: AbortSignal) {
   return { analysis: body.analysis, mode: body.safeMode === true ? 'safe' as const : 'live' as const }
 }
 
-export function FindMyDoorPage() {
-  const dealerSlug = useMemo(dealerFromLocation, [])
+export function FindMyDoorPage({ embeddedBrand }: { embeddedBrand?: PublicDealerBrand } = {}) {
+  const dealerSlug = useMemo(() => embeddedBrand?.slug ?? dealerFromLocation(), [embeddedBrand])
   const dealerSession = useDealerSession()
   const dealerMode = dealerSession.active
   const [gate, setGate] = useState(defaultContactGate)
-  const [publicSetting, setPublicSetting] = useState<ContactFormSetting>(readPublicContactSetting)
+  const [publicSetting, setPublicSetting] = useState<ContactFormSetting>(embeddedBrand ? 'required' : readPublicContactSetting)
   const [viewedDoors, setViewedDoors] = useState(false)
   const testerSkip = skipFindMyDoorContact(gate, publicSetting)
   const presentAsDealer = presentFindMyDoorAsDealer(dealerMode, gate, publicSetting)
   const showContact = findMyDoorShowsContactForm(dealerMode, gate, publicSetting)
-  const [dealerBrand, setDealerBrand] = useState<PublicDealerBrand | null>(null)
+  const [dealerBrand, setDealerBrand] = useState<PublicDealerBrand | null>(embeddedBrand ?? null)
   const [bannerTarget, setBannerTarget] = useState<HTMLDivElement | null>(null)
-  const [step, setStep] = useState<Step>('photo')
+  const [step, changeStep] = useState<Step>('photo')
+  const setStep = (next: Step) => {
+    if (embeddedBrand && next !== step) {
+      try {
+        history.replaceState({ finder: embeddedBrand.slug, step }, '')
+        history.pushState({ finder: embeddedBrand.slug, step: next }, '')
+      } catch { /* In-frame navigation still works without History access. */ }
+    }
+    changeStep(next)
+  }
   const [photoUrl, setPhotoUrl] = useState('')
   const [photoKey, setPhotoKey] = useState('')
   const [photoName, setPhotoName] = useState('')
@@ -151,6 +160,8 @@ export function FindMyDoorPage() {
   const exploreAfterUpload = useRef(false)
   const houseRef = useRef<HouseRenderHandle>(null)
   const analysisSession = useRef(new EntranceAnalysisSession())
+  const submitting = useRef(false)
+  const pendingLead = useRef<{ id: string; signature: string } | null>(null)
   const leadRef = useRef<{ id: string; signature: string } | null>(null)
   const photoRef = useRef('')
   const seenPhoto = useRef('')
@@ -173,24 +184,42 @@ export function FindMyDoorPage() {
   }, [])
 
   useEffect(() => {
-    if (!dealerSlug) return
+    if (embeddedBrand || !dealerSlug) return
     const controller = new AbortController()
     void fetch(`/api/dealer-context?slug=${encodeURIComponent(dealerSlug)}`, { signal: controller.signal })
       .then(async (response) => response.ok ? response.json() as Promise<{ dealer?: PublicDealerBrand }> : null)
       .then((result) => { if (result?.dealer?.slug === dealerSlug) setDealerBrand(result.dealer) })
       .catch(() => undefined)
     return () => controller.abort()
-  }, [dealerSlug])
+  }, [dealerSlug, embeddedBrand])
 
   useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl) }, [photoUrl])
 
   useEffect(() => {
     const controller = new AbortController()
+    if (embeddedBrand) return
     void loadContactGate(controller.signal).then((next) => { if (!controller.signal.aborted) setGate(next) })
     return () => controller.abort()
-  }, [dealerMode])
+  }, [dealerMode, embeddedBrand])
 
   useEffect(() => { window.scrollTo({ top: 0 }) }, [step])
+
+  useEffect(() => {
+    if (!embeddedBrand) return
+    const restore = ({ state }: PopStateEvent) => {
+      if (state?.finder !== embeddedBrand.slug || !photoKey) return
+      if (state.step === 'glass' && !mood) return
+      if (state.step === 'results' && (!mood || !light)) return
+      if (['photo', 'style', 'glass', 'results', 'popular'].includes(state.step)) changeStep(state.step)
+    }
+    const submitted = () => setSent(true)
+    window.addEventListener('popstate', restore)
+    window.addEventListener('hgi:finder-sent', submitted)
+    return () => {
+      window.removeEventListener('popstate', restore)
+      window.removeEventListener('hgi:finder-sent', submitted)
+    }
+  }, [embeddedBrand, photoKey, mood, light])
 
   useEffect(() => { if (photoUrl) houseImages(photoUrl) }, [photoUrl])
 
@@ -214,13 +243,14 @@ export function FindMyDoorPage() {
         setPhotoKey(saved.photoKey)
         setMood(saved.mood)
         setLight(saved.light)
-        setStep(saved.step)
+        changeStep(saved.step)
         setSelected(saved.selected)
         setDoorTabs(saved.tabs)
         setConfirmation(saved.confirmation)
         setContact(saved.contact)
         setSent(saved.sent)
         setPopularStyleId(saved.popularStyleId ?? '')
+        pendingLead.current = saved.pendingLead ?? null
         leadRef.current = saved.lead
       }
       progressReady.current = true
@@ -314,14 +344,21 @@ export function FindMyDoorPage() {
 
   const submitLead = async (event?: FormEvent) => {
     event?.preventDefault()
-    if (!current || sending) return
+    if (!current || sending || submitting.current) return
     const nextErrors = contactErrors(contact, dealerSlug)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
     if (sent) return
     const signature = `${contact.email.trim().toLowerCase()}|${contact.phone.trim()}|${current.cacheKey}`
-    const attempt = nextLeadSubmission(leadRef.current, signature, () => crypto.randomUUID())
+    const pending = pendingLead.current
+    const attempt = nextLeadSubmission(leadRef.current, signature, () => pending?.signature === signature ? pending.id : crypto.randomUUID())
     if (attempt.repeat) return
+    submitting.current = true
+    if (embeddedBrand) {
+      pendingLead.current = { id: attempt.id, signature }
+      const progress = readFinderProgress()
+      if (progress?.photoKey === photoKey) writeFinderProgress({ ...progress, pendingLead: pendingLead.current })
+    }
     setSending(true)
     setPageError('')
     const notes = fitGeneratedNote(`HGI Door Finder: ${current.title}. ${current.reason}`, dealerSlug)
@@ -335,6 +372,7 @@ export function FindMyDoorPage() {
     } catch {
       setPageError('We couldn’t send that. Try again, or view the door first.')
     } finally {
+      submitting.current = false
       setSending(false)
     }
   }
@@ -374,7 +412,7 @@ export function FindMyDoorPage() {
     if (!current) return
     const notes = fitGeneratedNote(`HGI Door Finder: ${current.title}. ${current.reason}`, dealerSlug)
     // Dealers skip contact capture, the same way the builder skips the quote form.
-    launchBuilder(current.draft, showContact ? { ...contact, notes } : { ...emptyContact, notes }, dealerSlug)
+    launchBuilder(current.draft, showContact ? { ...contact, notes } : { ...emptyContact, notes }, dealerSlug, { photoKey, photoName, sent })
   }
 
   const chooseGate = (contactForm: ContactFormSetting) => {
@@ -401,8 +439,8 @@ export function FindMyDoorPage() {
       return
     }
     if (decision.status === 'confirm') return
-    const latest = await loadContactGate()
-    const setting = readPublicContactSetting()
+    const latest = embeddedBrand ? defaultContactGate : await loadContactGate()
+    const setting = embeddedBrand ? 'required' : readPublicContactSetting()
     setGate(latest)
     setPublicSetting(setting)
     setStep('results')
@@ -445,6 +483,7 @@ export function FindMyDoorPage() {
     setPageError('')
     setPopularStyleId('')
     exploreAfterUpload.current = false
+    pendingLead.current = null
     leadRef.current = null
     seenPhoto.current = ''
     setStep('photo')
@@ -488,15 +527,15 @@ export function FindMyDoorPage() {
 
   return <div className={`shared-footer-shell find-my-door-app builder-typography${dealerBrand ? ' dealer-cobranded' : ''}`} data-finder-session={finderBuildStamp} data-appearance-mode={dealerBrand ? appearanceMode(dealerBrand.appearance) : undefined} style={dealerBrand ? dealerBrandStyle(dealerBrand) : undefined}>
     <div ref={setBannerTarget} className="dealer-mode-banner-slot" />
-    <header className="find-my-door-header">
+    {!embeddedBrand && <header className="find-my-door-header">
       {/* The header logo always goes to this page's home, never to a saved logo website address. */}
       <a className="brand" href={finderHomeHref} aria-label="HGI Door Finder home" onClick={openFinderHome}>
         {dealerBrand && logo ? <DealerBrandMark brand={dealerBrand} onDarkBackground={logo.usesDarkSurface} logoUrl={logo.logoUrl} secondaryLogoUrl={pageLogos?.showPair ? pageLogos.secondary?.logoUrl : null} contrastContainer={logo.needsContrastContainer} slots={pageSlots} /> : headerLogoOff ? null : <img src="/assets/branding/hgi-logo-black.webp" alt="Home Guard Industries" />}
         <span className="app-name"><strong>HGI Door Finder</strong></span>
       </a>
       <a className="home-return find-my-door-builder-link" href={homeHref}>Door Builder</a>
-    </header>
-    {FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH && step === 'photo' && <div className="find-door-contact-toggle">
+    </header>}
+    {!embeddedBrand && FIND_MY_DOOR_PUBLIC_CONTACT_SWITCH && step === 'photo' && <div className="find-door-contact-toggle">
       <div role="group" aria-label="Contact form">
         <span>Contact form</span>
         <button type="button" aria-pressed={publicSetting === 'required'} onClick={() => chooseGate('required')}>On</button>
@@ -551,7 +590,7 @@ export function FindMyDoorPage() {
           </div>
         </section>
       </>}
-      {step === 'popular' && <PopularStylesView selectedId={popularStyleId} analysis={analysis} confirmation={confirmation} reading={reading} customerHouse={presentAsDealer} onSelect={setPopularStyleId} onConfirm={confirmEntrance} onBack={() => setStep('photo')} onVisualize={visualizePopular} onOpenBuilder={(draft) => launchBuilder(draft, showContact ? contact : { ...emptyContact, notes: contact.notes }, dealerSlug)} />}
+      {step === 'popular' && <PopularStylesView selectedId={popularStyleId} analysis={analysis} confirmation={confirmation} reading={reading} customerHouse={presentAsDealer} onSelect={setPopularStyleId} onConfirm={confirmEntrance} onBack={() => setStep('photo')} onVisualize={visualizePopular} onOpenBuilder={(draft) => launchBuilder(draft, showContact ? contact : { ...emptyContact, notes: contact.notes }, dealerSlug, { photoKey, photoName, sent })} />}
       {step === 'style' && <section className="find-door-question">
         <h1>What should it feel like?</h1>
         <div className="find-door-choices" role="group" aria-label="Door style">
@@ -653,6 +692,6 @@ export function FindMyDoorPage() {
         </aside>
       </div>}
     </main>
-    <SiteFooter currentStep="find-my-door" configuration={{ 'HGI Door Finder': current?.title ?? '' }} dealerBrand={dealerBrand} dealerAccess={<DealerMode session={dealerSession} bannerTarget={testerSkip ? null : bannerTarget} onExit={() => undefined} />} />
+    {!embeddedBrand && <SiteFooter currentStep="find-my-door" configuration={{ 'HGI Door Finder': current?.title ?? '' }} dealerBrand={dealerBrand} dealerAccess={<DealerMode session={dealerSession} bannerTarget={testerSkip ? null : bannerTarget} onExit={() => undefined} />} />}
   </div>
 }

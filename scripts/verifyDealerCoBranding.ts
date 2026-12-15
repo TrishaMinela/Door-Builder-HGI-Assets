@@ -198,6 +198,7 @@ assert.match(attributionSource, /hgi-logo-black\.webp/)
 
 const vercelConfiguration = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8')) as { rewrites: Array<{ source: string; destination: string }> }
 assert.deepEqual(vercelConfiguration.rewrites, [
+  { source: '/embed/:slug([a-z0-9-]+)', destination: '/index.html' },
   { source: '/findmydoor', destination: '/index.html' },
   { source: '/:dealerSlug([a-z0-9-]+)', destination: '/index.html' },
 ])

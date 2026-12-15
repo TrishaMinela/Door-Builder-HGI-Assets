@@ -1,3 +1,4 @@
+import { embeddedDealer, handoff } from '../embed/route.js'
 import type {
   DoorConfigurationType,
   DoubleDoorLockPrepCode,
@@ -77,6 +78,7 @@ const flag = (value: unknown) => value === true
 
 function getBrowserStorage(): DraftStorage | null {
   try {
+    if (embeddedDealer) return handoff
     return typeof window === 'undefined' ? null : window.localStorage
   } catch {
     return null

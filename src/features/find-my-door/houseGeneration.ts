@@ -1,7 +1,8 @@
+import { scopedKey } from '../../embed/route.js'
 import { currentFinderSessionMode, type FinderSessionMode } from './finderSessionMode.js'
 
 export const HOUSE_GENERATION_LIMIT = 3
-export const INFLIGHT_STORAGE_KEY = 'hgi-find-my-door-inflight'
+export const INFLIGHT_STORAGE_KEY = scopedKey('hgi-find-my-door-inflight')
 export const INTERRUPTED_HOUSE_MESSAGE = 'This picture was still being made. Choose Try again.'
 
 export type HouseJobStatus = 'idle' | 'working' | 'ready' | 'error'

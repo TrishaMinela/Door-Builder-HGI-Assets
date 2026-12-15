@@ -1,10 +1,11 @@
+import { scopedKey } from '../../embed/route.js'
 import type { KnownStructure } from './entranceStructure.js'
 import { currentFinderSessionMode, type FinderSessionMode } from './finderSessionMode.js'
 import { drawEntrances, type RankedRecommendation } from './recommendEntrance.js'
 import { hashSeed } from './recommendationVariety.js'
 import type { HouseReading, LightPreference, StyleMood } from './types.js'
 
-const STORAGE_KEY = 'hgi-find-my-door-recommendation-seeds'
+const STORAGE_KEY = scopedKey('hgi-find-my-door-recommendation-seeds')
 export const RECOMMENDATION_SET_VERSION = 1
 
 export type RecommendationRequest = {

@@ -2,6 +2,10 @@ import type { ContactForm } from '../../types'
 import { saveDoorBuilderDraft, type DoorBuilderDraftConfiguration } from '../../utils/doorBuilderDraft'
 import type { EntranceDetection } from '../home-visualizer/entranceFitStrategy'
 
+import { embeddedDealer, handoff } from '../../embed/route.js'
+
+const launchStorage = () => embeddedDealer ? handoff : sessionStorage
+
 export const FIND_MY_DOOR_LAUNCH_KEY = 'hgi-find-my-door-launch'
 export const FIND_MY_DOOR_CONTACT_KEY = 'hgi-find-my-door-contact'
 export const FIND_MY_DOOR_VISUALIZE_KEY = 'hgi-find-my-door-visualize'
@@ -38,7 +42,7 @@ function readContact(value: string | null): ContactForm {
 function readVisualizePayload() {
   const empty = { photoKey: '', photoName: '', detection: null as EntranceDetection | null, sent: false, lead: null as { id: string; signature: string } | null, popularStyleId: '' }
   try {
-    const raw = sessionStorage.getItem(FIND_MY_DOOR_VISUALIZE_KEY)
+    const raw = launchStorage().getItem(FIND_MY_DOOR_VISUALIZE_KEY)
     if (!raw) return empty
     const parsed = JSON.parse(raw) as Partial<typeof empty>
     const detection = parsed.detection && typeof parsed.detection === 'object' ? parsed.detection : null
@@ -59,11 +63,11 @@ function readVisualizePayload() {
 /** Read on builder startup. Clear from an effect so a development double-render still sees the flag. */
 export function readFindMyDoorLaunch(): FindMyDoorLaunch | null {
   try {
-    const flag = sessionStorage.getItem(FIND_MY_DOOR_LAUNCH_KEY)
+    const flag = launchStorage().getItem(FIND_MY_DOOR_LAUNCH_KEY)
     if (flag !== '1' && flag !== 'visualize') return null
-    const visualize = flag === 'visualize' ? readVisualizePayload() : null
+    const visualize = flag === 'visualize' || embeddedDealer ? readVisualizePayload() : null
     return {
-      contact: readContact(sessionStorage.getItem(FIND_MY_DOOR_CONTACT_KEY)),
+      contact: readContact(launchStorage().getItem(FIND_MY_DOOR_CONTACT_KEY)),
       mode: flag === 'visualize' ? 'visualize' : 'review',
       photoKey: visualize?.photoKey ?? '',
       photoName: visualize?.photoName ?? '',
@@ -79,9 +83,9 @@ export function readFindMyDoorLaunch(): FindMyDoorLaunch | null {
 
 export function clearFindMyDoorLaunch() {
   try {
-    sessionStorage.removeItem(FIND_MY_DOOR_LAUNCH_KEY)
-    sessionStorage.removeItem(FIND_MY_DOOR_CONTACT_KEY)
-    sessionStorage.removeItem(FIND_MY_DOOR_VISUALIZE_KEY)
+    launchStorage().removeItem(FIND_MY_DOOR_LAUNCH_KEY)
+    launchStorage().removeItem(FIND_MY_DOOR_CONTACT_KEY)
+    launchStorage().removeItem(FIND_MY_DOOR_VISUALIZE_KEY)
   } catch {
     // Storage may be blocked. The in-memory launch still opens the builder.
   }
@@ -91,19 +95,22 @@ export function findMyDoorHref(dealerSlug: string | null) {
   return dealerSlug ? `/findmydoor?dealer=${encodeURIComponent(dealerSlug)}` : '/findmydoor'
 }
 
-export function launchBuilder(draft: DoorBuilderDraftConfiguration, contact: ContactForm, dealerSlug: string | null) {
+export function launchBuilder(draft: DoorBuilderDraftConfiguration, contact: ContactForm, dealerSlug: string | null, photo?: Pick<FindMyDoorLaunch, 'photoKey' | 'photoName' | 'sent'>) {
   saveDoorBuilderDraft(draft)
-  sessionStorage.setItem(FIND_MY_DOOR_LAUNCH_KEY, '1')
-  sessionStorage.setItem(FIND_MY_DOOR_CONTACT_KEY, JSON.stringify(contact))
-  sessionStorage.removeItem(FIND_MY_DOOR_VISUALIZE_KEY)
+  launchStorage().setItem(FIND_MY_DOOR_LAUNCH_KEY, '1')
+  launchStorage().setItem(FIND_MY_DOOR_CONTACT_KEY, JSON.stringify(contact))
+  if (embeddedDealer && photo) handoff.setItem(FIND_MY_DOOR_VISUALIZE_KEY, JSON.stringify(photo))
+  else launchStorage().removeItem(FIND_MY_DOOR_VISUALIZE_KEY)
+  if (embeddedDealer) { window.dispatchEvent(new Event('hgi:customize')); return }
   window.location.assign(dealerSlug ? `/${dealerSlug}` : '/')
 }
 
 /** Open the Builder visualizer with this preset, the stored house photo, and the reading already on file. */
 export function launchVisualizer(draft: DoorBuilderDraftConfiguration, contact: ContactForm, dealerSlug: string | null, handoff: { photoKey: string; photoName: string; detection: EntranceDetection | null; sent: boolean; lead: { id: string; signature: string } | null; popularStyleId: string }) {
   saveDoorBuilderDraft(draft)
-  sessionStorage.setItem(FIND_MY_DOOR_LAUNCH_KEY, 'visualize')
-  sessionStorage.setItem(FIND_MY_DOOR_CONTACT_KEY, JSON.stringify(contact))
-  sessionStorage.setItem(FIND_MY_DOOR_VISUALIZE_KEY, JSON.stringify(handoff))
+  launchStorage().setItem(FIND_MY_DOOR_LAUNCH_KEY, 'visualize')
+  launchStorage().setItem(FIND_MY_DOOR_CONTACT_KEY, JSON.stringify(contact))
+  launchStorage().setItem(FIND_MY_DOOR_VISUALIZE_KEY, JSON.stringify(handoff))
+  if (embeddedDealer) { window.dispatchEvent(new Event('hgi:customize')); return }
   window.location.assign(dealerSlug ? `/${dealerSlug}` : '/')
 }

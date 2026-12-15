@@ -20,6 +20,13 @@ import './styles/mainHgiBrand.css'
 import { installStaleChunkRecovery } from './utils/staleChunkRecovery'
 import { captureSourceBrand } from './utils/sourceBrand'
 
+import { embeddedDealer } from './embed/route'
+import { installResize } from './embed/resize'
+const Embed = lazy(() => import('./embed/Embed').then(m => ({ default: m.Embed })))
+if (embeddedDealer) {
+  document.documentElement.dataset.hgiEmbed = ''
+  installResize(document.getElementById('root')!)
+}
 installStaleChunkRecovery()
 // Prairie Home Alliance only: remembers an approved ?source= website for this visit. Other dealers are untouched.
 captureSourceBrand(window.location)
@@ -28,6 +35,6 @@ const findMyDoor = window.location.pathname.replace(/\/+$/, '') === '/findmydoor
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {findMyDoor ? <Suspense fallback={<main className="find-my-door-main"><p className="find-door-lead">Loading HGI Door Finder…</p></main>}><FindMyDoorPage /></Suspense> : <App />}
+    {embeddedDealer ? <Suspense fallback={<p>Loading…</p>}><Embed /></Suspense> : findMyDoor ? <Suspense fallback={<main className="find-my-door-main"><p className="find-door-lead">Loading HGI Door Finder…</p></main>}><FindMyDoorPage /></Suspense> : <App />}
   </StrictMode>,
 )
