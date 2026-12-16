@@ -40,16 +40,20 @@
     padding: 10px 0 12px;
   }
 
-  .app:not(.home-app) > main:has(.review-step) {
-    grid-template-rows: minmax(0, 1fr);
+  .app:not(.home-app):not(.visualizer-app):not(.customer-form-app):has(>.shared-site-footer) > main:has(.review-step) {
+    grid-template-rows: auto;
+    align-items: stretch;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
   }
   .app:not(.home-app) .builder-panel.review-step {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    height: 100%;
+    height: auto;
     min-height: 0;
-    overflow: hidden;
+    overflow: visible;
     padding: 10px 16px 8px;
   }
   .review-step .review-heading {
@@ -77,29 +81,15 @@
     align-items: center;
     gap: 8px;
   }
-  .review-step .floating-visualizer-launch {
-    position: static;
-    top: auto;
-    right: auto;
-    min-height: 44px;
-    margin: 0;
-    animation: none;
-    box-shadow: none;
-  }
-  .review-action-bar .mobile-quote-form-cta {
-    display: inline-flex;
-    width: auto;
-    min-height: 44px;
-    margin: 0;
-  }
   .review-step .summary-card {
-    flex: 1 1 auto;
+    flex: none;
+    height: auto;
     min-height: 0;
     width: 100%;
     max-width: none;
     margin: 0;
     padding: 8px 12px 10px;
-    overflow: auto;
+    overflow: visible;
   }
   .review-step .summary-title {
     padding-bottom: 2px;
@@ -165,10 +155,20 @@
   }
 
   .app:not(.home-app) aside.review-preview-panel {
-    grid-template-rows: minmax(0, 1fr);
+    position: relative;
+    display: block;
+    height: auto;
+    min-height: 0;
+    align-self: stretch;
     gap: 0;
-    padding-top: 8px;
-    padding-bottom: 8px;
+    padding: 8px 18px;
+    overflow: hidden;
+  }
+  .app:not(.home-app) aside.review-preview-panel .aside-preview-area {
+    position: absolute;
+    inset: 8px 18px;
+    height: auto;
+    max-height: none;
   }
   .app:not(.home-app) aside.review-preview-panel .visualizer-promo-card-desktop {
     display: none;
@@ -195,18 +195,59 @@
   }
 }
 
+/* Quote and Launch share one button size. Launch is the filled dealer button.
+   Quote is the outline button. Colors come from the dealer button variables. */
+.review-action-bar :is(.mobile-quote-form-cta, .floating-visualizer-launch) {
+  position: static;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  width: auto;
+  min-height: 46px;
+  height: 46px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--dealer-primary, var(--peacock));
+  border-radius: var(--radius-control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #fff;
+  color: var(--dealer-primary, var(--peacock));
+  box-shadow: none;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  line-height: 1;
+  text-transform: uppercase;
+  animation: none;
+  white-space: nowrap;
+}
+.review-action-bar .floating-visualizer-launch {
+  background: var(--dealer-primary, var(--peacock));
+  color: var(--dealer-primary-foreground, var(--brand-ink, #fff));
+}
+.review-action-bar :is(.mobile-quote-form-cta, .floating-visualizer-launch):focus-visible {
+  outline: 3px solid var(--dealer-accent, var(--gold));
+  outline-offset: 3px;
+}
+.review-action-bar :is(.mobile-quote-form-cta, .floating-visualizer-launch) svg {
+  flex: none;
+}
+.review-action-bar .floating-visualizer-launch span {
+  max-width: none;
+}
+
 @media (max-width: 900px) {
   .review-action-bar {
     display: grid;
     gap: 10px;
     margin-bottom: 12px;
   }
-  .review-action-bar .floating-visualizer-launch,
-  .review-action-bar .mobile-quote-form-cta {
-    position: static;
+  .review-action-bar :is(.mobile-quote-form-cta, .floating-visualizer-launch) {
     width: 100%;
-    margin: 0;
-    animation: none;
   }
   .review-step .review-heading {
     margin-bottom: 10px;

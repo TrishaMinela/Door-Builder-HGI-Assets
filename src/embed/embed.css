@@ -26,11 +26,6 @@ html[data-hgi-embed] :is(.stepper,.mobile-live-preview,.wizard-navigation,.secti
   html[data-hgi-embed] .mobile-live-preview { height: clamp(230px,65vw,400px) !important; }
 }
 @media (min-width: 901px) {
-  html[data-hgi-embed] .mobile-quote-form-cta {
-    display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px;
-    border: 0; border-radius: var(--radius-control); cursor: pointer;
-    background: var(--peacock); color: var(--brand-ink,#fff);
-  }
   /* A stable compact frame. 100vh would follow the iframe and collapse.
      700px leaves room for a dealer site header on a short laptop. */
   html[data-hgi-embed] .app:has(.builder-toolbar) {
@@ -49,11 +44,22 @@ html[data-hgi-embed] :is(.stepper,.mobile-live-preview,.wizard-navigation,.secti
     min-height: 0 !important;
     overflow: hidden !important;
   }
-  html[data-hgi-embed] .app:has(.builder-toolbar) :is(.builder-panel.configuration-step, .builder-panel.review-step, aside) {
+  html[data-hgi-embed] .app:has(.builder-toolbar) :is(.builder-panel.configuration-step, aside:not(.review-preview-panel)) {
     height: 100% !important;
     max-height: 100% !important;
     min-height: 0 !important;
     overflow: hidden !important;
+  }
+  html[data-hgi-embed] .app:has(.review-step) {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  html[data-hgi-embed] .app:has(.review-step) > main,
+  html[data-hgi-embed] .app:has(.review-step) .builder-panel.review-step {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
   html[data-hgi-embed] .app:has(.builder-toolbar) .builder-step-body {
     height: 100% !important;
