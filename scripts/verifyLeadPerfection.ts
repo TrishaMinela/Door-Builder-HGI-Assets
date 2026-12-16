@@ -211,6 +211,7 @@ let otherPosts = 0
 let trackedZapier = ''
 let otherSaved = ''
 let eurotechConsent: { accepted?: boolean; wording?: string; recordedAt?: string } | null = null
+const savedLeads: { id: string; door: { contactConsent?: { accepted: boolean; wording: string; recordedAt: string }; schemaVersion?: number; configuration?: object } }[] = []
 globalThis.fetch = async (url, init) => {
   const path = new URL(String(url)).pathname
   const requestBody = init?.body ? JSON.parse(String(init.body)) : {}
@@ -226,7 +227,10 @@ globalThis.fetch = async (url, init) => {
     assert.equal(Object.hasOwn(requestBody, 'srs_id'), false)
     assert.equal(Object.hasOwn(requestBody, 'HasConsent'), false)
     assert.equal(Object.hasOwn(requestBody, 'contactConsent'), false)
-    if (requestBody.dealer_id === EUROTECH) eurotechConsent = requestBody.door_configuration.contactConsent ?? null
+    if (requestBody.dealer_id === EUROTECH) {
+      savedLeads.push({ id: requestBody.submission_id, door: requestBody.door_configuration })
+      eurotechConsent = requestBody.door_configuration.contactConsent ?? null
+    }
     if (requestBody.dealer_id !== EUROTECH) otherSaved = JSON.stringify(requestBody)
     return Response.json([requestBody], { status: 201 })
   }
@@ -278,6 +282,33 @@ assert.equal(uncheckedStatus, 200)
 assert.equal(trackedPosts, 2)
 assert.equal(eurotechConsent?.accepted, false)
 assert.equal(eurotechConsent?.wording, CONTACT_CONSENT_WORDING)
+function savedConsent(id: string) {
+  const door = savedLeads.findLast(row => row.id === id)?.door
+  assert.ok(door)
+  return door
+}
+function assertStoredConsent(id: string, accepted: boolean) {
+  const door = savedConsent(id)
+  const record = door.contactConsent
+  assert.ok(record)
+  assert.deepEqual(Object.keys(record).sort(), ['accepted', 'recordedAt', 'wording'])
+  assert.equal(record.accepted, accepted)
+  assert.equal(record.wording, CONTACT_CONSENT_WORDING)
+  assert.equal(Number.isNaN(Date.parse(record.recordedAt)), false)
+  assert.equal(door.schemaVersion, 1)
+  assert.ok(door.configuration)
+}
+assertStoredConsent(trackedId, true)
+assertStoredConsent(uncheckedId, false)
+const absentId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
+let absentStatus = 0
+await submit({ method: 'POST', body: { full_name: 'Alex Example', email: lead.email, phone: lead.phone, postal_code: lead.zip, HasConsent: true, doorConfiguration: quote.doorConfiguration, submissionId: absentId, dealerSlug: 'euro-tech' } }, { setHeader() {}, status(value) { absentStatus = value; return this }, json() {} })
+await new Promise(resolve => setImmediate(resolve))
+assert.equal(absentStatus, 200)
+const absentDoor = savedConsent(absentId)
+assert.equal(Object.hasOwn(absentDoor, 'contactConsent'), false)
+assert.equal(absentDoor.schemaVersion, 1)
+assert.equal(trackedPosts, 2)
 const postsWhileOff = trackedPosts
 process.env.LP_DELIVERY_ENABLED = 'false'
 let blockedStatus = 0
