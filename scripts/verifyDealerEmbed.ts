@@ -1,22 +1,57 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
-import middleware, { framePolicy } from '../middleware'
+import middleware, { config, framePolicy } from '../middleware'
 import { PHA_SOURCE_BRANDS } from '../src/utils/sourceBrand'
 
 const host = 'https://dealer.example'
+const foreign = 'https://foreign.example'
 const app = 'https://www.hgidoorbuilder.com'
 const mapping = JSON.stringify({ psw: [host], 'euro-tech': [host] })
 const deny = "frame-ancestors 'none'"
-for (const path of ['/', '/index.html', '/psw', '/embed/PSW', '/embed/other', '/embed/api', '/embed/psw/x']) assert.equal(framePolicy(path, mapping), deny)
-for (const entry of ['*', 'https://*.example', 'http://dealer.example', host + '/path', host + '; script-src *', 'https://x@dealer.example']) {
-  assert.equal(framePolicy('/embed/psw', JSON.stringify({ psw: [entry] })), deny)
+assert.deepEqual(config.matcher, ['/embed/:path*'])
+for (const path of ['/', '/index.html', '/findmydoor', '/psw', '/euro-tech', '/acme-windows']) {
+  assert.equal(framePolicy(path, mapping), null, path)
+  const response = middleware(new Request(app + path + '?embed=1'))
+  assert.equal(response.headers.get('Content-Security-Policy'), null, path)
+  assert.equal(response.headers.get('X-Frame-Options'), null, path)
+}
+for (const path of ['/embed/PSW', '/embed/other', '/embed/api', '/embed/psw/x']) assert.equal(framePolicy(path, mapping), deny, path)
+for (const entry of ['*', 'https://*.example', 'http://dealer.example', host + '/path', host + '; script-src *', 'https://x@dealer.example', 'https://dealer.example:99999', 'https://dealer.example:443', 'https://dealer.example:abc', 'https://dealer.example:0']) {
+  assert.equal(framePolicy('/embed/psw', JSON.stringify({ psw: [entry] })), deny, entry)
 }
 assert.equal(framePolicy('/embed/psw', mapping), 'frame-ancestors ' + host)
-assert.equal(middleware(new Request(app + '/findmydoor')).headers.get('Content-Security-Policy'), deny)
+assert.equal(framePolicy('/embed/psw', JSON.stringify({ psw: [host, 'https://www.dealer.example:8443'] })), 'frame-ancestors ' + host + ' https://www.dealer.example:8443')
+assert.equal(framePolicy('/embed/psw', undefined), deny)
+assert.equal(framePolicy('/embed/psw', ''), deny)
 assert.equal(framePolicy('/embed/psw', '{}'), deny)
 assert.equal(framePolicy('/embed/psw', '{'), deny)
+assert.equal(framePolicy('/embed/psw', 'null'), deny)
+assert.equal(framePolicy('/embed/psw', '[]'), deny)
 assert.equal(framePolicy('/embed/psw', JSON.stringify({ 'euro-tech': [host] })), deny)
+const previousMapping = process.env.HGI_EMBED_ORIGINS
+for (const value of [undefined, '', '{}', '{', JSON.stringify({ '*': [host] }), JSON.stringify({ 'euro-tech': [host] }), JSON.stringify({ psw: ['https://dealer.example:99999'] })]) {
+  if (value === undefined) delete process.env.HGI_EMBED_ORIGINS
+  else process.env.HGI_EMBED_ORIGINS = value
+  assert.equal(middleware(new Request(app + '/embed/psw')).headers.get('Content-Security-Policy'), deny, value ?? 'unset')
+  assert.equal(middleware(new Request(app + '/embed/psw')).headers.get('X-Frame-Options'), null)
+}
+process.env.HGI_EMBED_ORIGINS = mapping
+const approved = middleware(new Request(app + '/embed/psw?dealer=euro-tech'))
+assert.equal(approved.headers.get('Content-Security-Policy'), 'frame-ancestors ' + host)
+assert.match(approved.headers.get('Content-Security-Policy') ?? '', /frame-ancestors/)
+assert.equal(approved.headers.get('X-Frame-Options'), null)
+assert.equal(middleware(new Request(app + '/embed/unknown')).headers.get('Content-Security-Policy'), deny)
+assert.equal(middleware(new Request(app + '/')).headers.get('Content-Security-Policy'), null)
+if (previousMapping === undefined) delete process.env.HGI_EMBED_ORIGINS
+else process.env.HGI_EMBED_ORIGINS = previousMapping
+const vercel = JSON.parse(await readFile('vercel.json', 'utf8')) as { headers: { source: string; headers: { key: string; value: string }[] }[]; rewrites: { source: string; destination: string }[] }
+const embedCache = vercel.headers.find((rule) => rule.source === '/embed/:slug')?.headers.find((header) => header.key === 'Cache-Control')?.value ?? ''
+assert.match(embedCache, /private/)
+assert.match(embedCache, /no-store/)
+assert.equal(vercel.rewrites.find((rule) => rule.source.startsWith('/embed/'))?.destination, '/index.html')
+assert.equal(vercel.headers.find((rule) => rule.source === '/:slug([a-z0-9-]+)')?.headers.find((header) => header.key === 'Cache-Control')?.value, 'no-cache, max-age=0, must-revalidate')
+assert.equal(vercel.headers.some((rule) => rule.headers.some((header) => header.key === 'Content-Security-Policy' || header.key === 'X-Frame-Options')), false)
 const helper = await readFile('dist/door-builder-v1.js', 'utf8')
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
@@ -47,12 +82,16 @@ try {
     const request = route.request()
     const url = new URL(request.url())
     const p = url.pathname
-    if (url.origin === host || url.origin === 'https://denied.example') {
-      return route.fulfill({ contentType: 'text/html', body: `<!doctype html><style>body{margin:0}</style><iframe data-hgi-door style="width:100%;height:820px;border:0" src="${app + path}"></iframe>${autoSize ? '<script defer src="' + app + '/door-builder-v1.js"></script>' : ''}` })
+    if (url.origin === host || url.origin === 'https://denied.example' || url.origin === foreign) {
+      const framed = url.searchParams.get('frame')
+      return route.fulfill({ contentType: 'text/html', body: `<!doctype html><style>body{margin:0}</style><iframe data-hgi-door style="width:100%;height:820px;border:0" src="${framed || app + path}"></iframe>${autoSize ? '<script defer src="' + app + '/door-builder-v1.js"></script>' : ''}` })
     }
     if (url.origin !== app) return route.abort()
     if (p === '/door-builder-v1.js') return route.fulfill({ contentType: 'text/javascript', body: helper })
-    if (request.isNavigationRequest()) return route.fulfill({ path: 'dist/index.html', headers: { 'Content-Security-Policy': framePolicy(p, mapping) } })
+    if (request.isNavigationRequest()) {
+      const policy = framePolicy(p, mapping)
+      return route.fulfill({ path: 'dist/index.html', headers: policy ? { 'Content-Security-Policy': policy } : {} })
+    }
     if (p === '/api/dealer-context') {
       if (fail) return route.abort()
       const slug = mismatch ? 'other' : url.searchParams.get('slug')
@@ -236,5 +275,44 @@ try {
   await frame.locator('.find-door-open').waitFor()
   assert.equal(leads.length, count + 1)
   console.log('Mock confirmation, duplicate prevention and new build passed')
+  const framing = await browser.newPage()
+  const framingErrors: string[] = []
+  framing.on('pageerror', e => framingErrors.push(e.message))
+  framing.setDefaultTimeout(15000)
+  await framing.route('**/*', async route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    const p = url.pathname
+    if (url.origin === foreign) {
+      return route.fulfill({ contentType: 'text/html', body: `<!doctype html><style>body{margin:0}</style><iframe style="width:100%;height:900px;border:0" src="${url.searchParams.get('frame')}"></iframe>` })
+    }
+    if (url.origin !== app) return route.abort()
+    if (request.isNavigationRequest()) {
+      const policy = framePolicy(p, mapping)
+      return route.fulfill({ path: 'dist/index.html', headers: policy ? { 'Content-Security-Policy': policy } : {} })
+    }
+    if (p === '/api/dealer-context') {
+      const slug = url.searchParams.get('slug')
+      return route.fulfill({ json: { dealer: { slug, companyName: slug || 'HGI', primaryColor: '#2456a6', secondaryColor: '#123044', logoUrl: null } } })
+    }
+    if (/^\/assets\/[\w.-]+\.(js|css)$/.test(p)) return route.fulfill({ path: 'dist' + p })
+    if (request.resourceType() === 'image' || /\.(png|webp|jpg|jpeg|woff2)$/.test(p)) return route.fulfill({ contentType: 'image/jpeg', body: photo })
+    return route.abort()
+  })
+  for (const [standalone, selector] of [['/', '.home-hero'], ['/euro-tech', '.home-hero'], ['/psw', '.home-hero'], ['/acme-windows', '.home-hero'], ['/findmydoor', '.find-my-door-header']] as const) {
+    await framing.goto(foreign + '/?frame=' + encodeURIComponent(app + standalone))
+    await framing.frameLocator('iframe').locator(selector).waitFor()
+    console.log('standalone frame', standalone, 'rendered')
+  }
+  await framing.goto(foreign + '/?frame=' + encodeURIComponent(app + '/embed/euro-tech'))
+  let embedLoaded = false
+  try {
+    await framing.frameLocator('iframe').locator('.find-my-door-app, .home-hero, .find-door-open').waitFor({ timeout: 4000 })
+    embedLoaded = true
+  } catch { embedLoaded = false }
+  assert.equal(embedLoaded, false, 'unapproved parent must not frame /embed/euro-tech')
+  console.log('unapproved embed frame blocked')
+  assert.deepEqual(framingErrors, [])
+  await framing.close()
   assert.deepEqual(errors, [])
 } finally { await browser.close() }
