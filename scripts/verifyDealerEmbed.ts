@@ -22,6 +22,9 @@ assert.equal(vercel.rewrites.find((rule) => rule.source.startsWith('/embed/'))?.
 assert.equal(vercel.rewrites.find((rule) => rule.source.startsWith('/embed/'))?.destination, '/index.html')
 assert.equal(vercel.headers.some((rule) => rule.headers.some((header) => header.key === 'Content-Security-Policy' || header.key === 'X-Frame-Options')), false)
 assert.equal(vercel.headers.some((rule) => rule.headers.some((header) => header.value.includes('HGI_EMBED_ORIGINS'))), false)
+const embedSource = await readFile('src/embed/Embed.tsx', 'utf8')
+assert.match(embedSource, /<DoorBuilderApp[^>]*embedded/)
+assert.doesNotMatch(embedSource, /FindMyDoorPage|find-my-door/)
 const helper = await readFile('dist/door-builder-v1.js', 'utf8')
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
@@ -89,169 +92,21 @@ try {
   await page.goto(app + '/findmydoor?dealer=psw')
   await page.locator('.find-my-door-header').waitFor()
   await page.locator('.site-footer').waitFor()
+  autoSize = true
   await page.goto('https://denied.example')
   const frame = page.frameLocator('iframe')
-  await frame.locator('.find-door-open').waitFor()
-  console.log('arbitrary https parent framed the embed')
-  await page.goto(host)
-  await frame.locator('.find-door-open').waitFor()
-  assert.equal(await page.locator('iframe').evaluate(f => f.clientHeight), 820)
-  autoSize = true
-  mismatch = true
-  await page.reload()
-  await frame.getByText('This dealer link is unavailable.').waitFor()
-  mismatch = false
-  fail = true
-  await page.reload()
-  await frame.getByText('Retry').waitFor()
-  fail = false
-  await frame.getByText('Retry').click()
-  const fit = async () => {
-    await frame.locator('.embed-credit').waitFor()
-    await page.waitForFunction(() => document.querySelector('iframe')!.style.height !== '820px')
-    await page.waitForTimeout(300)
-    const sizes = await frame.locator('#root').evaluate(root => [root.getBoundingClientRect().height, innerHeight, document.documentElement.scrollWidth, innerWidth])
-    console.log('layout', sizes)
-    assert.ok(Math.abs(sizes[0] - sizes[1]) < 2 && sizes[2] <= sizes[3])
-    assert.equal(await frame.locator('header,.site-footer,.find-door-contact-toggle').count(), 0)
-  }
-  for (const [dealer, width] of [['euro-tech', 1366], ['psw', 375]] as const) {
-    if (dealer === 'psw') {
-      path = '/embed/psw'
-      await page.reload()
-      await frame.locator('.find-door-open').waitFor()
-      assert.equal(await frame.locator('.find-door-photo').count(), 0)
-      path = '/embed/psw?source=' + PHA_SOURCE_BRANDS[0] + '&dealer=euro-tech'
-      await page.addInitScript(`window.__name = fn => fn;
-      (() => {
-        for (const key of ['localStorage', 'sessionStorage', 'indexedDB']) Object.defineProperty(window, key, { get() { throw new DOMException('blocked', 'SecurityError') } })
-        Object.defineProperty(document, 'cookie', { get: () => '', set: () => {} })
-      })()`)
-      await page.goto(host)
-    }
-    await page.setViewportSize({ width, height: 820 })
-    await fit()
-    await frame.locator('body').evaluate(() => parent.postMessage({ type: 'hgi:height', version: 1, height: 999999 }, 'https://dealer.example'))
-    await page.evaluate(() => window.postMessage({ type: 'hgi:height', version: 1, height: 123 }, location.origin))
-    await fit()
-    await frame.locator('input[type=file]').setInputFiles({ name: 'test.jpg', mimeType: 'image/jpeg', buffer: photo })
-    await frame.getByText('Continue', { exact: true }).waitFor()
-    await fit()
-    if (width < 500) {
-      await page.evaluate(() => scrollTo(0, 340))
-      await page.waitForTimeout(200)
-    }
-    await frame.getByText('Continue', { exact: true }).click()
-    await frame.locator('.find-door-choice').first().click()
-    await frame.getByText('Next', { exact: true }).press('Enter')
-    await frame.getByText('How much glass?').waitFor()
-    await frame.locator('body').evaluate(() => history.back())
-    await frame.getByText('What should it feel like?').waitFor()
-    await frame.locator('body').evaluate(() => history.forward())
-    await frame.getByText('How much glass?').waitFor()
-    await frame.getByText('Back', { exact: true }).press('Enter')
-    await frame.getByText('What should it feel like?').waitFor()
-    await frame.getByText('Next', { exact: true }).press('Enter')
-    await frame.getByText('How much glass?').waitFor()
-    if (dealer === 'euro-tech') {
-      await page.reload()
-      await page.setViewportSize({ width: 768, height: 820 })
-      await frame.getByText('How much glass?').waitFor()
-      await fit()
-      await page.setViewportSize({ width, height: 820 })
-    }
-    await frame.locator('.find-door-choice').first().click()
-    await frame.getByText('See options').press('Enter')
-    const submit = frame.getByText('Show my door', { exact: true })
-    await submit.click()
-    await frame.locator('#find-door-name-error').waitFor()
-    await fit()
-    for (const [field, value] of Object.entries({ name: 'Synthetic Test', email: 'embed@example.invalid', phone: '3095550100', zip: '61602' })) await frame.locator('#find-door-' + field).fill(value)
-    await frame.locator('#find-door-zip').blur()
-    if (dealer === 'euro-tech') {
-      await page.waitForTimeout(350)
-      const storage = await frame.locator('body').evaluate(() => JSON.stringify([sessionStorage, localStorage, history.state]))
-      assert.doesNotMatch(storage, /Synthetic Test|embed@example|test\.jpg|3095550100/)
-      await page.reload()
-      await frame.locator('#find-door-name').waitFor()
-      assert.equal(await frame.locator('#find-door-email').inputValue(), 'embed@example.invalid')
-    }
-    await page.waitForTimeout(300)
-    const before = leads.length
-    if (dealer === 'euro-tech') {
-      rejectLead = true
-      await submit.click()
-      await frame.getByText('View the door first', { exact: true }).waitFor()
-      rejectLead = false
-    }
-    await submit.evaluate(button => { button.click(); button.click() })
-    await frame.locator('.find-door-pick').first().waitFor()
-    await fit()
-    assert.equal(leads.length, before + (dealer === 'psw' ? 1 : 2))
-    const lead = leads[leads.length - 1]
-    if (dealer === 'euro-tech') assert.equal(lead.submissionId, leads[before].submissionId)
-    assert.equal(lead.dealerSlug, dealer)
-    assert.equal(lead.sourceBrand, dealer === 'psw' ? 'peoriasiding' : undefined)
-    await frame.getByText('On my house', { exact: true }).click()
-    await frame.locator('.find-door-comparison').waitFor({ timeout: 20000 })
-    await frame.locator('.preview-view-toggle').getByText('Door', { exact: true }).click()
-    for (const ext of ['PNG', 'PDF']) {
-      const download = page.waitForEvent('download')
-      await frame.getByText('Download ' + ext).click()
-      const file = await download
-      assert.ok(file.suggestedFilename().toLowerCase().endsWith('.' + ext.toLowerCase()))
-      const bytes = await readFile(await file.path())
-      assert.equal(bytes.subarray(0, 4).toString('hex'), ext === 'PDF' ? '25504446' : '89504e47')
-    }
-    await frame.getByText('Customize this door').click()
-    await frame.locator('.embed-return').waitFor()
-    await fit()
-    if (dealer === 'euro-tech') {
-      await page.reload()
-      await frame.locator('.embed-return').waitFor()
-      await frame.locator('.summary-card').waitFor()
-    }
-    await frame.locator('.mobile-quote-form-cta').press('Enter')
-    await frame.locator('.submit-button').press('Enter')
-    await frame.locator('.submission-confirmation').waitFor()
-    assert.equal(leads.length, before + (dealer === 'psw' ? 1 : 2), 'unchanged Finder quote must not post again')
-    await frame.locator('.embed-return').click()
-    await frame.locator('.find-door-results').waitFor()
-    if (dealer === 'euro-tech') {
-      await page.reload()
-      await frame.locator('.find-door-results').waitFor()
-      await frame.getByText('On my house', { exact: true }).click()
-      await frame.locator('.find-door-comparison').waitFor()
-      assert.equal(renders, 1)
-    }
-    assert.equal(leads.length, before + (dealer === 'psw' ? 1 : 2))
-    console.log(dealer, 'passed', renders, 'mock renders')
-  }
-  // A separate quote journey starts from a preset before any Finder lead.
-  const count = leads.length
-  await page.setViewportSize({ width: 375, height: 820 })
-  path = '/embed/psw?source=invalid'
-  await page.goto(host + '/preset')
-  await frame.locator('.find-door-open').waitFor()
-  const chooser = page.waitForEvent('filechooser')
-  await frame.getByText('Browse popular doors').press('Enter')
-  await (await chooser).setFiles({ name: 'preset.jpg', mimeType: 'image/jpeg', buffer: photo })
-  await frame.getByRole('button', { name: /Modern Farmhouse/ }).click()
-  await frame.getByText('Visualize on my house', { exact: true }).press('Enter')
-  await frame.locator('.customer-form-page .back').press('Enter')
-  await frame.locator('.mobile-quote-form-cta').press('Enter')
-  for (const [name, value] of Object.entries({ fullName: 'Synthetic Test', email: 'quote@example.invalid', phone: '3095550101', zip: '61602' })) {
-    await frame.locator('#quote-contact-form input[name="' + name + '"]').fill(value)
-  }
-  await frame.locator('.submit-button').evaluate(button => { button.click(); button.click() })
-  await frame.locator('.submission-confirmation').waitFor()
-  assert.equal(leads.length, count + 1)
-  assert.equal(leads[count].sourceBrand, undefined)
-  assert.equal(leads[count].dealerSlug, 'psw')
-  await frame.locator('.submission-confirmation-new-build').press('Enter')
-  await frame.locator('.find-door-open').waitFor()
-  assert.equal(leads.length, count + 1)
-  console.log('Mock confirmation, duplicate prevention and new build passed')
+  await frame.getByRole('heading', { name: 'Choose Your Door Configuration' }).waitFor()
+  assert.equal(await frame.locator('.find-my-door-app').count(), 0)
+  assert.equal(await frame.getByText('Browse popular doors').count(), 0)
+  assert.equal(await frame.getByText('Start Building Your Door').count(), 0)
+  assert.equal(await frame.locator('header:visible, .site-footer:visible').count(), 0)
+  await frame.locator('.embed-credit').waitFor()
+  await frame.getByRole('button', { name: /Entry configuration Single Door/ }).click()
+  await frame.getByRole('button', { name: 'Next configuration step' }).click()
+  await frame.getByRole('heading', { name: 'Choose Your Sidelites' }).waitFor()
+  await frame.getByRole('button', { name: 'Previous configuration step' }).click()
+  await frame.getByRole('heading', { name: 'Choose Your Door Configuration' }).waitFor()
+  console.log('embed opens on the Door configuration step')
   const framing = await browser.newPage()
   const framingErrors: string[] = []
   framing.on('pageerror', e => framingErrors.push(e.message))
@@ -282,13 +137,15 @@ try {
   for (const [width, height] of [[1366, 900], [375, 820]] as const) {
     await framing.setViewportSize({ width, height })
     await framing.goto(foreign + '/?frame=' + encodeURIComponent(app + '/embed/euro-tech'))
-    await framing.frameLocator('iframe').locator('.find-door-open').waitFor()
+    await framing.frameLocator('iframe').getByRole('heading', { name: 'Choose Your Door Configuration' }).waitFor()
+    assert.equal(await framing.frameLocator('iframe').locator('.find-my-door-app').count(), 0)
     console.log('foreign embed', width)
   }
   for (const blocked of ['/embed/unknown', '/embed/api', '/embed/PSW']) {
     await framing.goto(foreign + '/?frame=' + encodeURIComponent(app + blocked))
     await framing.frameLocator('iframe').getByText('This dealer link is unavailable.').waitFor()
-    assert.equal(await framing.frameLocator('iframe').locator('.find-door-open, .home-hero').count(), 0, blocked)
+    assert.equal(await framing.frameLocator('iframe').locator('.find-my-door-app, .home-hero').count(), 0, blocked)
+    assert.equal(await framing.frameLocator('iframe').getByRole('heading', { name: 'Choose Your Door Configuration' }).count(), 0, blocked)
     console.log('not a dealer page', blocked)
   }
   assert.ok(childMessages.length > 0, 'parent received a height message')

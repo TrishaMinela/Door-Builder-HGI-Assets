@@ -14,7 +14,7 @@ html[data-hgi-embed] :is(.builder-actions,.floating-visualizer-launch,.mobile-qu
 .embed-credit { text-transform: none; letter-spacing: normal; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; padding: 12px; border-top: 1px solid #dde2e6; background: white; color: #49545e; font: 12px/1.5 system-ui,sans-serif; }
 .embed-credit a { color: inherit; text-underline-offset: 3px; }
 .embed-return { margin: 8px 16px; padding: 8px; background: transparent; color: inherit; border: 0; text-decoration: underline; cursor: pointer; }
-html[data-hgi-embed] .dealer-link-shell .site-footer { display: none !important; }
+html[data-hgi-embed] :is(.app > header, .site-footer, .dealer-mode-banner-slot, .dealer-link-shell .site-footer) { display: none !important; }
 html[data-hgi-embed] :is(.builder-options-scroll,.builder-step-body,.review-step,.visualizer-editor-shell) {
   height: auto !important; max-height: none !important; overflow: visible !important;
 }
