@@ -1,4 +1,4 @@
-// CSP authenticates the ancestor chain. Bind to the immediate parent's
+// Any HTTPS parent may embed. Bind height updates to that immediate parent's
 // exact origin and WindowProxy. Messages contain dimensions only.
 export function installResize(root: HTMLElement) {
   if (window.parent === window || !window.ResizeObserver) return

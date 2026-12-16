@@ -2,7 +2,7 @@
 
 ## Copy and paste
 
-Once HGI approves the parent origin and releases the feature, paste this block into a WordPress Custom HTML block, Elementor HTML widget, WPBakery Raw HTML element or GoHighLevel Custom HTML/JS element that allows scripts. Use the published page for testing. Editors may add their own frames, strip scripts or change the script URL.
+After the feature is released, paste this block into a WordPress Custom HTML block, Elementor HTML widget, WPBakery Raw HTML element or GoHighLevel Custom HTML/JS element that allows scripts. Any website can use it. HGI does not approve the parent domain. Use the published page for testing. Editors may add their own frames, strip scripts or change the script URL.
 
 ```html
 <iframe data-hgi-door title="Find and customize your door"
@@ -16,17 +16,17 @@ Vite emits the versioned helper at the HGI origin. Keep both URLs on the same or
 
 For PSW replace only the iframe URL with `https://www.hgidoorbuilder.com/embed/psw?source=peoriasiding`. Use exactly one of peoriasiding, cramersiding, jbdsiding, americansidingandwindow, stjoesiding or prairiehomealliance. Missing, repeated or invalid values leave the source blank. Other dealers ignore source. The parent domain never supplies attribution.
 
-## Approval and configuration
+## Dealer link and framing
 
-Use the existing Portal dealer slug and verify ownership of every allowed parent. In the Door Builder Vercel project set server-only HGI_EMBED_ORIGINS separately per environment. This example uses reserved domains. Replace them with approved exact origins before a production rollout.
+Use the existing Portal dealer slug. No parent-domain list and no Portal migration are required. `HGI_EMBED_ORIGINS` is not read. Leaving that variable set, or deleting it, does not change who can embed.
 
-```json
-{"euro-tech":["https://eurotech.example"],"psw":["https://psw.example"]}
-```
+`/embed/<dealer>` rewrites to `/index.html` and is served `private, no-store`. The response sends no `Content-Security-Policy` and no `X-Frame-Options`, so any website can frame it. Standalone pages (`/`, `/index.html`, `/findmydoor`, `/euro-tech`, `/psw`, and other `/:slug` routes, including an old `?embed=1` query) stay as they are on the current visualizer: no frame-ancestors directive and no `X-Frame-Options`. `/door-builder-v1.js` is JavaScript with `public, max-age=300, must-revalidate` and `X-Content-Type-Options: nosniff`, and it has no framing header.
 
-Use lowercase canonical HTTPS origins, no default port, slash, wildcard, path or credentials. Include bare and www origins individually where needed. All ancestors must be authorized. Avoid shared CMS domains that host pages outside the dealer's control. A missing, empty, or invalid list, a wildcard, an invalid port, or no entry for that slug denies framing of `/embed/<dealer>` only. Limit each dealer to 32 origins. Redeploy after changing the variable. No Portal migration or additional dealer record is required.
+The app still checks the dealer before showing the Photo → Style → Glass → Door journey. A lowercase slug that is not an active public dealer receives the embed document, then the existing lookup says the link is unavailable. It does not open a dealer finder or builder. Reserved names such as `api`, uppercase slugs, and extra path segments are not dealer embed routes. The server still authorizes lead delivery. The parent domain never supplies attribution.
 
-Middleware adds `Content-Security-Policy: frame-ancestors …` only on `/embed/<dealer>` responses. Standalone pages (`/`, `/index.html`, `/findmydoor`, `/euro-tech`, `/psw`, and other `/:slug` routes, including an old `?embed=1` query) stay as they are on the current visualizer: no frame-ancestors directive and no `X-Frame-Options`. An existing iframe of those URLs keeps working, so current iframe users do not need a framing migration. A direct top-level visit remains public. `/embed/:slug` still rewrites to `/index.html` and is served `private, no-store` with a CSP that contains frame-ancestors. The app verifies the returned dealer slug before displaying the existing Photo → Style → Glass → Door journey. The browser enforces the ancestor chain through CSP on the embed route. The child checks the immediate parent window, HTTPS origin and ancestorOrigins where available, then pins that origin. The parent checks the frame window and exact helper origin. Only version 1 hgi:measure and hgi:height messages are accepted. Height must be an integer from 1 to 30000. The helper never scrolls the parent or receives customer data.
+Any website can also frame this public lead form, including a hostile page. A framing header cannot both allow every dealer site and block hostile sites. The parent cannot read or fill the fields. A submission still requires the customer to enter contact details inside the frame. The snippet uses `referrerpolicy="no-referrer"`.
+
+The child accepts a message only from the immediate parent window, only from an HTTPS origin, and only when `ancestorOrigins` agrees. It then pins that origin. The parent accepts a message only from that frame and only from the helper's exact origin. Only version 1 `hgi:measure` and `hgi:height` messages are accepted. Height must be an integer from 1 to 30000. The only data sent to the parent is `{ type: "hgi:height", version: 1, height }`. The helper never scrolls the parent. Customer details, photos, drafts, session secrets, and dealer records stay on the HGI origin. An HTTP parent can still display the iframe; height sync waits for an HTTPS parent because insecure message origins are ignored.
 
 ## Recovery and privacy
 
@@ -37,7 +37,7 @@ Recovery expires eight hours after session creation. Expired records are removed
 ## Preview verification
 
 1. Run `npm run build` then `node --import tsx scripts/verifyDealerEmbed.ts` with Chrome. The harness intercepts all requests and supplies synthetic assets and API responses.
-2. Scope FIND_MY_DOOR_SAFE_MODE=1 and the example HGI_EMBED_ORIGINS to the PR branch in Preview. Request an authenticated preview deployment of the exact PR commit. This branch disables automatic Git deployments. Never promote this test deployment.
-3. Inspect authenticated response headers on /, /index.html, /findmydoor, /psw, /embed/euro-tech, /embed/psw?dealer=euro-tech, /embed/unknown and /door-builder-v1.js. Standalone routes keep the current visualizer framing headers (no frame-ancestors, no X-Frame-Options) plus the existing cache and transport headers. Embed routes return distinct approved origins, denial for unknown or unmapped slugs, private no-store HTML, and a CSP that contains frame-ancestors. The helper stays JavaScript with its short cache and nosniff header, and it is not a framed document. A login redirect is inconclusive.
-4. For a published staging page, approve only its exact origin in Preview, then redeploy. Replace both origins in the snippet with the same preview hostname. Keep deployment protection on. Confirm finder-session-safe and intercept all AI and lead APIs with mocks before interacting. Verify a denied origin and an unauthorized intermediate frame. Check iOS Safari and Android picker, scroll, modals and downloads on real devices.
-5. Before production, confirm final parent approvals and any additional CDN policies. Existing standalone iframe URLs stay framable. Preserve all existing directives if another CSP is introduced. Production ignores the mock flag. Do not use production for test submissions.
+2. Scope FIND_MY_DOOR_SAFE_MODE=1 to the PR branch in Preview if a preview is requested. Do not set HGI_EMBED_ORIGINS for embedding. This branch disables automatic Git deployments. Never promote a test deployment.
+3. Inspect authenticated response headers on /, /index.html, /findmydoor, /psw, /embed/euro-tech, /embed/psw?dealer=euro-tech, /embed/unknown and /door-builder-v1.js. Standalone routes keep the current visualizer framing headers (no frame-ancestors, no X-Frame-Options) plus the existing cache and transport headers. `/embed/<slug>` is 200 HTML, `Cache-Control: private, no-store`, with no Content-Security-Policy and no X-Frame-Options. The helper is 200 JavaScript, `Cache-Control: public, max-age=300, must-revalidate`, `X-Content-Type-Options: nosniff`, and no framing header. An unknown slug uses those same embed headers and then shows that the link is unavailable. A login redirect is inconclusive.
+4. On a published staging page, replace both origins in the snippet with the preview hostname. Keep deployment protection on. Confirm finder-session-safe and intercept all AI and lead APIs with mocks before interacting. Confirm an arbitrary HTTPS parent can embed, an unknown slug does not open a dealer journey, and a message with extra fields or the wrong origin does not resize the frame. Check iOS Safari and Android picker, scroll, modals and downloads on real devices.
+5. Before production, confirm any additional CDN policies do not add a framing header. Existing standalone iframe URLs stay framable. HGI_EMBED_ORIGINS can stay unset. Production ignores the mock flag. Do not use production for test submissions.

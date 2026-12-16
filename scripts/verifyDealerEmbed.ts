@@ -1,64 +1,43 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
-import middleware, { config, framePolicy } from '../middleware'
+import { embedSlug } from '../src/embed/route'
 import { PHA_SOURCE_BRANDS } from '../src/utils/sourceBrand'
 
 const host = 'https://dealer.example'
 const foreign = 'https://foreign.example'
 const app = 'https://www.hgidoorbuilder.com'
-const mapping = JSON.stringify({ psw: [host], 'euro-tech': [host] })
-const deny = "frame-ancestors 'none'"
-assert.deepEqual(config.matcher, ['/embed/:path*'])
-for (const path of ['/', '/index.html', '/findmydoor', '/psw', '/euro-tech', '/acme-windows']) {
-  assert.equal(framePolicy(path, mapping), null, path)
-  const response = middleware(new Request(app + path + '?embed=1'))
-  assert.equal(response.headers.get('Content-Security-Policy'), null, path)
-  assert.equal(response.headers.get('X-Frame-Options'), null, path)
-}
-for (const path of ['/embed/PSW', '/embed/other', '/embed/api', '/embed/psw/x']) assert.equal(framePolicy(path, mapping), deny, path)
-for (const entry of ['*', 'https://*.example', 'http://dealer.example', host + '/path', host + '; script-src *', 'https://x@dealer.example', 'https://dealer.example:99999', 'https://dealer.example:443', 'https://dealer.example:abc', 'https://dealer.example:0']) {
-  assert.equal(framePolicy('/embed/psw', JSON.stringify({ psw: [entry] })), deny, entry)
-}
-assert.equal(framePolicy('/embed/psw', mapping), 'frame-ancestors ' + host)
-assert.equal(framePolicy('/embed/psw', JSON.stringify({ psw: [host, 'https://www.dealer.example:8443'] })), 'frame-ancestors ' + host + ' https://www.dealer.example:8443')
-assert.equal(framePolicy('/embed/psw', undefined), deny)
-assert.equal(framePolicy('/embed/psw', ''), deny)
-assert.equal(framePolicy('/embed/psw', '{}'), deny)
-assert.equal(framePolicy('/embed/psw', '{'), deny)
-assert.equal(framePolicy('/embed/psw', 'null'), deny)
-assert.equal(framePolicy('/embed/psw', '[]'), deny)
-assert.equal(framePolicy('/embed/psw', JSON.stringify({ 'euro-tech': [host] })), deny)
-const previousMapping = process.env.HGI_EMBED_ORIGINS
-for (const value of [undefined, '', '{}', '{', JSON.stringify({ '*': [host] }), JSON.stringify({ 'euro-tech': [host] }), JSON.stringify({ psw: ['https://dealer.example:99999'] })]) {
-  if (value === undefined) delete process.env.HGI_EMBED_ORIGINS
-  else process.env.HGI_EMBED_ORIGINS = value
-  assert.equal(middleware(new Request(app + '/embed/psw')).headers.get('Content-Security-Policy'), deny, value ?? 'unset')
-  assert.equal(middleware(new Request(app + '/embed/psw')).headers.get('X-Frame-Options'), null)
-}
-process.env.HGI_EMBED_ORIGINS = mapping
-const approved = middleware(new Request(app + '/embed/psw?dealer=euro-tech'))
-assert.equal(approved.headers.get('Content-Security-Policy'), 'frame-ancestors ' + host)
-assert.match(approved.headers.get('Content-Security-Policy') ?? '', /frame-ancestors/)
-assert.equal(approved.headers.get('X-Frame-Options'), null)
-assert.equal(middleware(new Request(app + '/embed/unknown')).headers.get('Content-Security-Policy'), deny)
-assert.equal(middleware(new Request(app + '/')).headers.get('Content-Security-Policy'), null)
-if (previousMapping === undefined) delete process.env.HGI_EMBED_ORIGINS
-else process.env.HGI_EMBED_ORIGINS = previousMapping
+assert.equal(embedSlug('/embed/psw'), 'psw')
+assert.equal(embedSlug('/embed/euro-tech'), 'euro-tech')
+assert.equal(embedSlug('/embed/unknown'), 'unknown')
+for (const path of ['/', '/psw', '/embed/PSW', '/embed/api', '/embed/psw/x']) assert.equal(embedSlug(path), null, path)
+await assert.rejects(readFile('middleware.ts'), (error: NodeJS.ErrnoException) => error.code === 'ENOENT')
 const vercel = JSON.parse(await readFile('vercel.json', 'utf8')) as { headers: { source: string; headers: { key: string; value: string }[] }[]; rewrites: { source: string; destination: string }[] }
-const embedCache = vercel.headers.find((rule) => rule.source === '/embed/:slug')?.headers.find((header) => header.key === 'Cache-Control')?.value ?? ''
-assert.match(embedCache, /private/)
-assert.match(embedCache, /no-store/)
+const headerValue = (source: string, key: string) => vercel.headers.find((rule) => rule.source === source)?.headers.find((header) => header.key === key)?.value
+assert.equal(headerValue('/embed/:slug', 'Cache-Control'), 'private, no-store')
+assert.equal(headerValue('/door-builder-v1.js', 'Cache-Control'), 'public, max-age=300, must-revalidate')
+assert.equal(headerValue('/door-builder-v1.js', 'X-Content-Type-Options'), 'nosniff')
+assert.equal(headerValue('/:slug([a-z0-9-]+)', 'Cache-Control'), 'no-cache, max-age=0, must-revalidate')
+assert.equal(vercel.rewrites.find((rule) => rule.source.startsWith('/embed/'))?.source, '/embed/:slug([a-z0-9-]+)')
 assert.equal(vercel.rewrites.find((rule) => rule.source.startsWith('/embed/'))?.destination, '/index.html')
-assert.equal(vercel.headers.find((rule) => rule.source === '/:slug([a-z0-9-]+)')?.headers.find((header) => header.key === 'Cache-Control')?.value, 'no-cache, max-age=0, must-revalidate')
 assert.equal(vercel.headers.some((rule) => rule.headers.some((header) => header.key === 'Content-Security-Policy' || header.key === 'X-Frame-Options')), false)
+assert.equal(vercel.headers.some((rule) => rule.headers.some((header) => header.value.includes('HGI_EMBED_ORIGINS'))), false)
 const helper = await readFile('dist/door-builder-v1.js', 'utf8')
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage({ serviceWorkers: 'block' })
   page.setDefaultTimeout(6500)
   const errors: string[] = []
+  const childMessages: unknown[] = []
   page.on('pageerror', e => errors.push(e.message))
+  await page.exposeFunction('__recordChildMessage', (data: unknown) => { childMessages.push(data) })
+  await page.addInitScript(() => {
+    if (window !== window.top) return
+    window.addEventListener('message', (event) => {
+      if (event.source === window) return
+      void (window as unknown as { __recordChildMessage: (data: unknown) => void }).__recordChildMessage(event.data)
+    })
+  })
   const image = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 900
@@ -88,10 +67,7 @@ try {
     }
     if (url.origin !== app) return route.abort()
     if (p === '/door-builder-v1.js') return route.fulfill({ contentType: 'text/javascript', body: helper })
-    if (request.isNavigationRequest()) {
-      const policy = framePolicy(p, mapping)
-      return route.fulfill({ path: 'dist/index.html', headers: policy ? { 'Content-Security-Policy': policy } : {} })
-    }
+    if (request.isNavigationRequest()) return route.fulfill({ path: 'dist/index.html' })
     if (p === '/api/dealer-context') {
       if (fail) return route.abort()
       const slug = mismatch ? 'other' : url.searchParams.get('slug')
@@ -115,7 +91,8 @@ try {
   await page.locator('.site-footer').waitFor()
   await page.goto('https://denied.example')
   const frame = page.frameLocator('iframe')
-  assert.equal(await frame.locator('.find-my-door-app').count(), 0)
+  await frame.locator('.find-door-open').waitFor()
+  console.log('arbitrary https parent framed the embed')
   await page.goto(host)
   await frame.locator('.find-door-open').waitFor()
   assert.equal(await page.locator('iframe').evaluate(f => f.clientHeight), 820)
@@ -287,13 +264,11 @@ try {
       return route.fulfill({ contentType: 'text/html', body: `<!doctype html><style>body{margin:0}</style><iframe style="width:100%;height:900px;border:0" src="${url.searchParams.get('frame')}"></iframe>` })
     }
     if (url.origin !== app) return route.abort()
-    if (request.isNavigationRequest()) {
-      const policy = framePolicy(p, mapping)
-      return route.fulfill({ path: 'dist/index.html', headers: policy ? { 'Content-Security-Policy': policy } : {} })
-    }
+    if (request.isNavigationRequest()) return route.fulfill({ path: 'dist/index.html' })
     if (p === '/api/dealer-context') {
       const slug = url.searchParams.get('slug')
-      return route.fulfill({ json: { dealer: { slug, companyName: slug || 'HGI', primaryColor: '#2456a6', secondaryColor: '#123044', logoUrl: null } } })
+      if (!slug || slug === 'unknown') return route.fulfill({ status: 404, json: {} })
+      return route.fulfill({ json: { dealer: { slug, companyName: slug, primaryColor: '#2456a6', secondaryColor: '#123044', logoUrl: null } } })
     }
     if (/^\/assets\/[\w.-]+\.(js|css)$/.test(p)) return route.fulfill({ path: 'dist' + p })
     if (request.resourceType() === 'image' || /\.(png|webp|jpg|jpeg|woff2)$/.test(p)) return route.fulfill({ contentType: 'image/jpeg', body: photo })
@@ -304,14 +279,29 @@ try {
     await framing.frameLocator('iframe').locator(selector).waitFor()
     console.log('standalone frame', standalone, 'rendered')
   }
-  await framing.goto(foreign + '/?frame=' + encodeURIComponent(app + '/embed/euro-tech'))
-  let embedLoaded = false
-  try {
-    await framing.frameLocator('iframe').locator('.find-my-door-app, .home-hero, .find-door-open').waitFor({ timeout: 4000 })
-    embedLoaded = true
-  } catch { embedLoaded = false }
-  assert.equal(embedLoaded, false, 'unapproved parent must not frame /embed/euro-tech')
-  console.log('unapproved embed frame blocked')
+  for (const [width, height] of [[1366, 900], [375, 820]] as const) {
+    await framing.setViewportSize({ width, height })
+    await framing.goto(foreign + '/?frame=' + encodeURIComponent(app + '/embed/euro-tech'))
+    await framing.frameLocator('iframe').locator('.find-door-open').waitFor()
+    console.log('foreign embed', width)
+  }
+  for (const blocked of ['/embed/unknown', '/embed/api', '/embed/PSW']) {
+    await framing.goto(foreign + '/?frame=' + encodeURIComponent(app + blocked))
+    await framing.frameLocator('iframe').getByText('This dealer link is unavailable.').waitFor()
+    assert.equal(await framing.frameLocator('iframe').locator('.find-door-open, .home-hero').count(), 0, blocked)
+    console.log('not a dealer page', blocked)
+  }
+  assert.ok(childMessages.length > 0, 'parent received a height message')
+  for (const data of childMessages) {
+    assert.equal(typeof data, 'object')
+    const record = data as Record<string, unknown>
+    assert.deepEqual(Object.keys(record).sort(), ['height', 'type', 'version'])
+    assert.equal(record.type, 'hgi:height')
+    assert.equal(record.version, 1)
+    assert.equal(typeof record.height, 'number')
+    assert.doesNotMatch(JSON.stringify(record), /Synthetic Test|embed@example|309555|quote@example|secret|session/i)
+  }
+  console.log('parent messages', childMessages.length)
   assert.deepEqual(framingErrors, [])
   await framing.close()
   assert.deepEqual(errors, [])
