@@ -17,7 +17,7 @@ assert.equal(middleware(new Request(app + '/findmydoor')).headers.get('Content-S
 assert.equal(framePolicy('/embed/psw', '{}'), deny)
 assert.equal(framePolicy('/embed/psw', '{'), deny)
 assert.equal(framePolicy('/embed/psw', JSON.stringify({ 'euro-tech': [host] })), deny)
-const helper = await readFile('docs/door-builder-embed.js', 'utf8')
+const helper = await readFile('dist/door-builder-v1.js', 'utf8')
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage({ serviceWorkers: 'block' })
@@ -48,9 +48,10 @@ try {
     const url = new URL(request.url())
     const p = url.pathname
     if (url.origin === host || url.origin === 'https://denied.example') {
-      return route.fulfill({ contentType: 'text/html', body: `<!doctype html><style>body{margin:0}</style><iframe data-hgi-door style="width:100%;height:820px;border:0" src="${app + path}"></iframe><script>${autoSize ? helper : ''}</script>` })
+      return route.fulfill({ contentType: 'text/html', body: `<!doctype html><style>body{margin:0}</style><iframe data-hgi-door style="width:100%;height:820px;border:0" src="${app + path}"></iframe>${autoSize ? '<script defer src="' + app + '/door-builder-v1.js"></script>' : ''}` })
     }
     if (url.origin !== app) return route.abort()
+    if (p === '/door-builder-v1.js') return route.fulfill({ contentType: 'text/javascript', body: helper })
     if (request.isNavigationRequest()) return route.fulfill({ path: 'dist/index.html', headers: { 'Content-Security-Policy': framePolicy(p, mapping) } })
     if (p === '/api/dealer-context') {
       if (fail) return route.abort()
@@ -126,13 +127,16 @@ try {
     }
     await frame.getByText('Continue', { exact: true }).click()
     await frame.locator('.find-door-choice').first().click()
-    await frame.getByText('Next', { exact: true }).click()
+    await frame.getByText('Next', { exact: true }).press('Enter')
+    await frame.getByText('How much glass?').waitFor()
     await frame.locator('body').evaluate(() => history.back())
     await frame.getByText('What should it feel like?').waitFor()
     await frame.locator('body').evaluate(() => history.forward())
     await frame.getByText('How much glass?').waitFor()
-    await frame.getByText('Back', { exact: true }).click()
-    await frame.getByText('Next', { exact: true }).click()
+    await frame.getByText('Back', { exact: true }).press('Enter')
+    await frame.getByText('What should it feel like?').waitFor()
+    await frame.getByText('Next', { exact: true }).press('Enter')
+    await frame.getByText('How much glass?').waitFor()
     if (dealer === 'euro-tech') {
       await page.reload()
       await page.setViewportSize({ width: 768, height: 820 })
@@ -141,13 +145,21 @@ try {
       await page.setViewportSize({ width, height: 820 })
     }
     await frame.locator('.find-door-choice').first().click()
-    await frame.getByText('See options').click()
+    await frame.getByText('See options').press('Enter')
     const submit = frame.getByText('Show my door', { exact: true })
     await submit.click()
     await frame.locator('#find-door-name-error').waitFor()
     await fit()
     for (const [field, value] of Object.entries({ name: 'Synthetic Test', email: 'embed@example.invalid', phone: '3095550100', zip: '61602' })) await frame.locator('#find-door-' + field).fill(value)
-    await frame.locator("#find-door-zip").blur()
+    await frame.locator('#find-door-zip').blur()
+    if (dealer === 'euro-tech') {
+      await page.waitForTimeout(350)
+      const storage = await frame.locator('body').evaluate(() => JSON.stringify([sessionStorage, localStorage, history.state]))
+      assert.doesNotMatch(storage, /Synthetic Test|embed@example|test\.jpg|3095550100/)
+      await page.reload()
+      await frame.locator('#find-door-name').waitFor()
+      assert.equal(await frame.locator('#find-door-email').inputValue(), 'embed@example.invalid')
+    }
     await page.waitForTimeout(300)
     const before = leads.length
     if (dealer === 'euro-tech') {
@@ -178,14 +190,51 @@ try {
     await frame.getByText('Customize this door').click()
     await frame.locator('.embed-return').waitFor()
     await fit()
+    if (dealer === 'euro-tech') {
+      await page.reload()
+      await frame.locator('.embed-return').waitFor()
+      await frame.locator('.summary-card').waitFor()
+    }
+    await frame.locator('.mobile-quote-form-cta').press('Enter')
+    await frame.locator('.submit-button').press('Enter')
+    await frame.locator('.submission-confirmation').waitFor()
+    assert.equal(leads.length, before + (dealer === 'psw' ? 1 : 2), 'unchanged Finder quote must not post again')
     await frame.locator('.embed-return').click()
     await frame.locator('.find-door-results').waitFor()
     if (dealer === 'euro-tech') {
       await page.reload()
       await frame.locator('.find-door-results').waitFor()
+      await frame.getByText('On my house', { exact: true }).click()
+      await frame.locator('.find-door-comparison').waitFor()
+      assert.equal(renders, 1)
     }
     assert.equal(leads.length, before + (dealer === 'psw' ? 1 : 2))
     console.log(dealer, 'passed', renders, 'mock renders')
   }
+  // A separate quote journey starts from a preset before any Finder lead.
+  const count = leads.length
+  await page.setViewportSize({ width: 375, height: 820 })
+  path = '/embed/psw?source=invalid'
+  await page.goto(host + '/preset')
+  await frame.locator('.find-door-open').waitFor()
+  const chooser = page.waitForEvent('filechooser')
+  await frame.getByText('Browse popular doors').press('Enter')
+  await (await chooser).setFiles({ name: 'preset.jpg', mimeType: 'image/jpeg', buffer: photo })
+  await frame.getByRole('button', { name: /Modern Farmhouse/ }).click()
+  await frame.getByText('Visualize on my house', { exact: true }).press('Enter')
+  await frame.locator('.customer-form-page .back').press('Enter')
+  await frame.locator('.mobile-quote-form-cta').press('Enter')
+  for (const [name, value] of Object.entries({ fullName: 'Synthetic Test', email: 'quote@example.invalid', phone: '3095550101', zip: '61602' })) {
+    await frame.locator('#quote-contact-form input[name="' + name + '"]').fill(value)
+  }
+  await frame.locator('.submit-button').evaluate(button => { button.click(); button.click() })
+  await frame.locator('.submission-confirmation').waitFor()
+  assert.equal(leads.length, count + 1)
+  assert.equal(leads[count].sourceBrand, undefined)
+  assert.equal(leads[count].dealerSlug, 'psw')
+  await frame.locator('.submission-confirmation-new-build').press('Enter')
+  await frame.locator('.find-door-open').waitFor()
+  assert.equal(leads.length, count + 1)
+  console.log('Mock confirmation, duplicate prevention and new build passed')
   assert.deepEqual(errors, [])
 } finally { await browser.close() }

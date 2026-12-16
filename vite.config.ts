@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type ViteDevServer } from 'vite'
 import { findMyDoorSafeModeEnabled } from './server/findMyDoorSafeModeFlag.ts'
@@ -20,7 +21,12 @@ export default defineConfig(({ command, mode }) => {
         replacement: fileURLToPath(new URL('./src/published-catalog/disabled.ts', import.meta.url)),
       }])],
     },
-    plugins: [...(shadowEnabled ? [{
+    plugins: [{
+      name: 'hgi-embed-helper',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'door-builder-v1.js', source: readFileSync(new URL('./src/embed/door-builder.js', import.meta.url)) })
+      },
+    }, ...(shadowEnabled ? [{
       name: 'hgi-local-inventory-shadow',
       apply: 'serve' as const,
       async configureServer(server: ViteDevServer) {

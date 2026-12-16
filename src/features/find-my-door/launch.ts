@@ -2,7 +2,8 @@ import type { ContactForm } from '../../types'
 import { saveDoorBuilderDraft, type DoorBuilderDraftConfiguration } from '../../utils/doorBuilderDraft'
 import type { EntranceDetection } from '../home-visualizer/entranceFitStrategy'
 
-import { embeddedDealer, handoff } from '../../embed/route.js'
+import { embeddedDealer } from '../../embed/route.js'
+import { handoff } from '../../embed/session.js'
 
 const launchStorage = () => embeddedDealer ? handoff : sessionStorage
 
@@ -95,8 +96,24 @@ export function findMyDoorHref(dealerSlug: string | null) {
   return dealerSlug ? `/findmydoor?dealer=${encodeURIComponent(dealerSlug)}` : '/findmydoor'
 }
 
+function prepareDraft(draft: DoorBuilderDraftConfiguration) {
+  if (embeddedDealer) {
+    const session = launchStorage()
+    const original = JSON.stringify(draft)
+    if (session.getItem('original') !== original) {
+      session.setItem('original', original)
+      session.removeItem('builderStep')
+      session.removeItem('builderContact')
+      session.removeItem('initialConfiguration')
+      saveDoorBuilderDraft(draft)
+    }
+    session.removeItem('builderScreen')
+    session.removeItem('builderAction')
+  } else saveDoorBuilderDraft(draft)
+}
+
 export function launchBuilder(draft: DoorBuilderDraftConfiguration, contact: ContactForm, dealerSlug: string | null, photo?: Pick<FindMyDoorLaunch, 'photoKey' | 'photoName' | 'sent'>) {
-  saveDoorBuilderDraft(draft)
+  prepareDraft(draft)
   launchStorage().setItem(FIND_MY_DOOR_LAUNCH_KEY, '1')
   launchStorage().setItem(FIND_MY_DOOR_CONTACT_KEY, JSON.stringify(contact))
   if (embeddedDealer && photo) handoff.setItem(FIND_MY_DOOR_VISUALIZE_KEY, JSON.stringify(photo))
@@ -107,7 +124,7 @@ export function launchBuilder(draft: DoorBuilderDraftConfiguration, contact: Con
 
 /** Open the Builder visualizer with this preset, the stored house photo, and the reading already on file. */
 export function launchVisualizer(draft: DoorBuilderDraftConfiguration, contact: ContactForm, dealerSlug: string | null, handoff: { photoKey: string; photoName: string; detection: EntranceDetection | null; sent: boolean; lead: { id: string; signature: string } | null; popularStyleId: string }) {
-  saveDoorBuilderDraft(draft)
+  prepareDraft(draft)
   launchStorage().setItem(FIND_MY_DOOR_LAUNCH_KEY, 'visualize')
   launchStorage().setItem(FIND_MY_DOOR_CONTACT_KEY, JSON.stringify(contact))
   launchStorage().setItem(FIND_MY_DOOR_VISUALIZE_KEY, JSON.stringify(handoff))

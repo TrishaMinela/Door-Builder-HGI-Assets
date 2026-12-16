@@ -22,7 +22,11 @@ import { captureSourceBrand } from './utils/sourceBrand'
 
 import { embeddedDealer } from './embed/route'
 import { installResize } from './embed/resize'
-const Embed = lazy(() => import('./embed/Embed').then(m => ({ default: m.Embed })))
+const Embed = lazy(async () => {
+  const { prepareSession } = await import('./embed/session')
+  await prepareSession()
+  return { default: (await import('./embed/Embed')).Embed }
+})
 if (embeddedDealer) {
   document.documentElement.dataset.hgiEmbed = ''
   installResize(document.getElementById('root')!)

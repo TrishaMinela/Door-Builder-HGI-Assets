@@ -19,7 +19,9 @@ export function installResize(root: HTMLElement) {
   observer.observe(root)
   window.addEventListener('message', ({ source, origin, data }) => {
     if (source !== window.parent || !origin.startsWith('https://') || (target && origin !== target)) return
-    if (data?.type !== 'hgi:measure' || data.version !== 1) return
+    const directParent = location.ancestorOrigins?.[0]
+    if (directParent && directParent !== origin) return
+    if (data?.type !== 'hgi:measure' || data.version !== 1 || Object.keys(data).length !== 2) return
     target = origin
     last = 0
     schedule()

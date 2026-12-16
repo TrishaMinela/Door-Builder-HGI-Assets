@@ -1,3 +1,4 @@
+import { finderStorage } from '../../embed/session.js'
 import { scopedKey } from '../../embed/route.js'
 import type { KnownStructure } from './entranceStructure.js'
 import { currentFinderSessionMode, type FinderSessionMode } from './finderSessionMode.js'
@@ -28,11 +29,11 @@ export function recommendationInputKey(photoKey: string, mood: StyleMood, light:
 
 function readStore(): Record<string, SavedSet | string> {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY)
+    const raw = finderStorage().getItem(STORAGE_KEY)
     if (!raw) return {}
     const parsed = JSON.parse(raw) as StoreFile
     if (parsed?.version === 1 && parsed.mode === currentFinderSessionMode() && parsed.sets && typeof parsed.sets === 'object') return parsed.sets
-    sessionStorage.removeItem(STORAGE_KEY)
+    finderStorage().removeItem(STORAGE_KEY)
     return {}
   } catch {
     return {}
@@ -41,7 +42,7 @@ function readStore(): Record<string, SavedSet | string> {
 
 function writeStore(store: Record<string, SavedSet | string>) {
   const file: StoreFile = { version: 1, mode: currentFinderSessionMode(), sets: store }
-  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(file)) } catch { /* private browsing */ }
+  try { finderStorage().setItem(STORAGE_KEY, JSON.stringify(file)) } catch { /* private browsing */ }
 }
 
 function savedSet(store: Record<string, SavedSet | string>, inputKey: string): SavedSet | null {

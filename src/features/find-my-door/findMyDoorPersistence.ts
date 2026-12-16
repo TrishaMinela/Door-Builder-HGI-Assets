@@ -1,4 +1,5 @@
-import { scopedKey } from '../../embed/route.js'
+import { finderStorage, clearEmbedSession, saveMedia, savedMedia } from '../../embed/session.js'
+import { scopedKey, embeddedDealer } from '../../embed/route.js'
 import { setHouseImagePersist, houseImages } from './houseImageCache.js'
 import type { EntranceAnalysis } from './entranceStructure.js'
 import { currentFinderSessionMode, type FinderSessionMode } from './finderSessionMode.js'
@@ -59,7 +60,7 @@ export function tabForDoor(tabs: Record<string, DoorTab>, doorKey: string): Door
 
 function readProgressRecord(): Record<string, unknown> | null {
   try {
-    const raw = sessionStorage.getItem(PROGRESS_KEY)
+    const raw = finderStorage().getItem(PROGRESS_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as unknown
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Record<string, unknown> : null
@@ -70,10 +71,10 @@ function readProgressRecord(): Record<string, unknown> | null {
 
 function discardSessionRecords() {
   try {
-    sessionStorage.removeItem(PROGRESS_KEY)
-    sessionStorage.removeItem(ANALYSIS_KEY)
-    sessionStorage.removeItem(RECOMMENDATION_KEY)
-    sessionStorage.removeItem(INFLIGHT_STORAGE_KEY)
+    finderStorage().removeItem(PROGRESS_KEY)
+    finderStorage().removeItem(ANALYSIS_KEY)
+    finderStorage().removeItem(RECOMMENDATION_KEY)
+    finderStorage().removeItem(INFLIGHT_STORAGE_KEY)
   } catch { /* private browsing */ }
 }
 
@@ -83,7 +84,7 @@ export function readFinderProgress(mode: FinderSessionMode = currentFinderSessio
   const progress = parsed as FinderProgress
   if (progress.version !== SESSION_VERSION || progress.mode !== mode || typeof progress.photoKey !== 'string' || !progress.photoKey) {
     discardSessionRecords()
-    void purgeMismatchedImages(mode)
+    if (!embeddedDealer) void purgeMismatchedImages(mode)
     return null
   }
   if (progress.step === ('details' as FinderStep)) progress.step = 'results'
@@ -98,20 +99,20 @@ export function writeFinderProgress(progress: FinderProgress) {
   const existing = readProgressRecord()
   const preserved = existing && existing.mode === mode ? existing : {}
   const next = { ...preserved, ...progress, version: SESSION_VERSION, mode, tabs: progress.tabs && typeof progress.tabs === 'object' ? progress.tabs : {} }
-  try { sessionStorage.setItem(PROGRESS_KEY, JSON.stringify(next)) } catch { /* private browsing */ }
+  try { finderStorage().setItem(PROGRESS_KEY, JSON.stringify(next)) } catch { /* private browsing */ }
 }
 
 export function writeStoredAnalysis(photoKey: string, analysis: EntranceAnalysis, mode: FinderSessionMode = currentFinderSessionMode()) {
-  try { sessionStorage.setItem(ANALYSIS_KEY, JSON.stringify({ v: SESSION_VERSION, key: photoKey, mode, analysis })) } catch { /* private browsing */ }
+  try { finderStorage().setItem(ANALYSIS_KEY, JSON.stringify({ v: SESSION_VERSION, key: photoKey, mode, analysis })) } catch { /* private browsing */ }
 }
 
 export function readStoredAnalysis(photoKey: string, mode: FinderSessionMode = currentFinderSessionMode()): EntranceAnalysis | null {
   try {
-    const raw = sessionStorage.getItem(ANALYSIS_KEY)
+    const raw = finderStorage().getItem(ANALYSIS_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as { v?: number; key?: string; mode?: string; analysis?: EntranceAnalysis }
     if (parsed.v === SESSION_VERSION && parsed.mode === mode && parsed.key === photoKey && parsed.analysis?.photoUsable) return parsed.analysis
-    sessionStorage.removeItem(ANALYSIS_KEY)
+    finderStorage().removeItem(ANALYSIS_KEY)
   } catch { /* private browsing or an older value */ }
   return null
 }
@@ -184,11 +185,12 @@ async function deleteAllValues() {
 }
 
 export function saveFinderPhoto(photoKey: string, photo: Blob) {
+  if (embeddedDealer) return saveMedia(photoStorageKey(photoKey), photo)
   return putValue(photoStorageKey(photoKey), photo)
 }
 
 export async function loadFinderPhoto(photoKey: string) {
-  const value = await getValue(photoStorageKey(photoKey))
+  const value = embeddedDealer ? savedMedia().get(photoStorageKey(photoKey)) : await getValue(photoStorageKey(photoKey))
   return value instanceof Blob ? value : null
 }
 
@@ -213,6 +215,16 @@ async function purgeMismatchedImages(mode: FinderSessionMode) {
 }
 
 export async function loadHouseImages(photoKey: string, mode: FinderSessionMode = currentFinderSessionMode()) {
+  if (embeddedDealer) {
+    const images: Array<[string, string]> = []
+    const prefix = 'image:' + photoKey + ':'
+    for (const [name, value] of savedMedia()) {
+      if (!name.startsWith(prefix) || typeof value !== 'string') continue
+      const image = acceptedHouseImage(JSON.parse(value), mode)
+      if (image) images.push([name.slice(prefix.length), image])
+    }
+    return images
+  }
   await purgeMismatchedImages(mode)
   const prefix = `image:${photoKey}:`
   const found: Array<[string, string]> = []
@@ -246,6 +258,10 @@ export async function bindHouseSession(photoUrl: string, photoKey: string) {
   const cache = houseImages(photoUrl)
   const mode = currentFinderSessionMode()
   setHouseImagePersist((doorKey, image, imageMode) => {
+    if (embeddedDealer) {
+      void saveMedia(houseImageStorageKey(photoKey, doorKey), JSON.stringify({ v: SESSION_VERSION, mode: imageMode ?? mode, image }))
+      return
+    }
     void putValue(houseImageStorageKey(photoKey, doorKey), { v: SESSION_VERSION, mode: imageMode ?? mode, image })
   })
   const saved = await loadHouseImages(photoKey, mode)
@@ -264,11 +280,12 @@ export function markFinderLeadSent(lead: { id: string; signature: string }) {
 
 export async function clearFinderSession() {
   setHouseImagePersist(null)
+  if (embeddedDealer) return clearEmbedSession()
   try {
-    sessionStorage.removeItem(PROGRESS_KEY)
-    sessionStorage.removeItem(ANALYSIS_KEY)
-    sessionStorage.removeItem(RECOMMENDATION_KEY)
-    sessionStorage.removeItem(INFLIGHT_STORAGE_KEY)
+    finderStorage().removeItem(PROGRESS_KEY)
+    finderStorage().removeItem(ANALYSIS_KEY)
+    finderStorage().removeItem(RECOMMENDATION_KEY)
+    finderStorage().removeItem(INFLIGHT_STORAGE_KEY)
   } catch { /* private browsing */ }
   await deleteAllValues()
 }

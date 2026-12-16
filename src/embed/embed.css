@@ -25,3 +25,10 @@ html[data-hgi-embed] :is(.stepper,.mobile-live-preview,.wizard-navigation,.secti
   html[data-hgi-embed] .app > main { padding-block: 8px !important; }
   html[data-hgi-embed] .mobile-live-preview { height: clamp(230px,65vw,400px) !important; }
 }
+@media (min-width: 901px) {
+  html[data-hgi-embed] .mobile-quote-form-cta {
+    display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px;
+    border: 0; border-radius: var(--radius-control); cursor: pointer;
+    background: var(--peacock); color: var(--brand-ink,#fff);
+  }
+}

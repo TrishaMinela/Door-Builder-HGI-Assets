@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent, type ReactNode } from 'react'
+import { receipt, flushSession } from '../../embed/session'
 import { ArrowLeft, ArrowRight, Upload } from 'lucide-react'
 import { DealerMode, useDealerSession } from '../../components/DealerMode'
 import { DealerBrandMark } from '../../components/DealerBrandMark'
@@ -117,6 +118,7 @@ export function FindMyDoorPage({ embeddedBrand }: { embeddedBrand?: PublicDealer
   const dealerMode = dealerSession.active
   const [gate, setGate] = useState(defaultContactGate)
   const [publicSetting, setPublicSetting] = useState<ContactFormSetting>(embeddedBrand ? 'required' : readPublicContactSetting)
+  const [restoring, setRestoring] = useState(Boolean(embeddedBrand))
   const [viewedDoors, setViewedDoors] = useState(false)
   const testerSkip = skipFindMyDoorContact(gate, publicSetting)
   const presentAsDealer = presentFindMyDoorAsDealer(dealerMode, gate, publicSetting)
@@ -127,8 +129,8 @@ export function FindMyDoorPage({ embeddedBrand }: { embeddedBrand?: PublicDealer
   const setStep = (next: Step) => {
     if (embeddedBrand && next !== step) {
       try {
-        history.replaceState({ finder: embeddedBrand.slug, step }, '')
-        history.pushState({ finder: embeddedBrand.slug, step: next }, '')
+        history.replaceState({ ...history.state, finder: embeddedBrand.slug, step }, '')
+        history.pushState({ ...history.state, finder: embeddedBrand.slug, step: next }, '')
       } catch { /* In-frame navigation still works without History access. */ }
     }
     changeStep(next)
@@ -207,6 +209,7 @@ export function FindMyDoorPage({ embeddedBrand }: { embeddedBrand?: PublicDealer
   useEffect(() => {
     if (!embeddedBrand) return
     const restore = ({ state }: PopStateEvent) => {
+      if (state?.customizing) return
       if (state?.finder !== embeddedBrand.slug || !photoKey) return
       if (state.step === 'glass' && !mood) return
       if (state.step === 'results' && (!mood || !light)) return
@@ -248,12 +251,13 @@ export function FindMyDoorPage({ embeddedBrand }: { embeddedBrand?: PublicDealer
         setDoorTabs(saved.tabs)
         setConfirmation(saved.confirmation)
         setContact(saved.contact)
-        setSent(saved.sent)
+        setSent(saved.sent || receipt() === 'sent')
         setPopularStyleId(saved.popularStyleId ?? '')
         pendingLead.current = saved.pendingLead ?? null
         leadRef.current = saved.lead
       }
       progressReady.current = true
+      if (embeddedBrand) setRestoring(false)
     })()
     return () => { cancel = true }
   }, [])
@@ -348,13 +352,18 @@ export function FindMyDoorPage({ embeddedBrand }: { embeddedBrand?: PublicDealer
     const nextErrors = contactErrors(contact, dealerSlug)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
-    if (sent) return
+    if (sent || (embeddedBrand && receipt() === 'sent')) return
+    if (embeddedBrand && receipt() === 'pending' && !pendingLead.current) {
+      setPageError('Your earlier submission may have gone through. Check with your dealer before starting over.')
+      return
+    }
     const signature = `${contact.email.trim().toLowerCase()}|${contact.phone.trim()}|${current.cacheKey}`
     const pending = pendingLead.current
     const attempt = nextLeadSubmission(leadRef.current, signature, () => pending?.signature === signature ? pending.id : crypto.randomUUID())
     if (attempt.repeat) return
     submitting.current = true
     if (embeddedBrand) {
+      receipt('pending')
       pendingLead.current = { id: attempt.id, signature }
       const progress = readFinderProgress()
       if (progress?.photoKey === photoKey) writeFinderProgress({ ...progress, pendingLead: pendingLead.current })
@@ -364,8 +373,10 @@ export function FindMyDoorPage({ embeddedBrand }: { embeddedBrand?: PublicDealer
     const notes = fitGeneratedNote(`HGI Door Finder: ${current.title}. ${current.reason}`, dealerSlug)
     const lead = { ...contact, notes }
     try {
+      if (embeddedBrand) await flushSession()
       const payload = buildDoorBuilderSubmissionPayload({ contact: lead, configuration: current.configuration })
       await submitQuote({ ...payload, submissionId: attempt.id, doorConfiguration: { schemaVersion: 1, configuration: current.configuration }, dealerSlug })
+      if (embeddedBrand) receipt('sent')
       setContact(lead)
       leadRef.current = { id: attempt.id, signature }
       setSent(true)
@@ -412,7 +423,8 @@ export function FindMyDoorPage({ embeddedBrand }: { embeddedBrand?: PublicDealer
     if (!current) return
     const notes = fitGeneratedNote(`HGI Door Finder: ${current.title}. ${current.reason}`, dealerSlug)
     // Dealers skip contact capture, the same way the builder skips the quote form.
-    launchBuilder(current.draft, showContact ? { ...contact, notes } : { ...emptyContact, notes }, dealerSlug, { photoKey, photoName, sent })
+    const alreadySent = sent && leadRef.current?.signature === `${contact.email.trim().toLowerCase()}|${contact.phone.trim()}|${current.cacheKey}`
+    launchBuilder(current.draft, showContact ? { ...contact, notes } : { ...emptyContact, notes }, dealerSlug, { photoKey, photoName, sent: alreadySent })
   }
 
   const chooseGate = (contactForm: ContactFormSetting) => {
@@ -486,8 +498,14 @@ export function FindMyDoorPage({ embeddedBrand }: { embeddedBrand?: PublicDealer
     pendingLead.current = null
     leadRef.current = null
     seenPhoto.current = ''
-    setStep('photo')
+    changeStep('photo')
   }
+
+  useEffect(() => {
+    if (!embeddedBrand) return
+    window.addEventListener('hgi:new-design', startOver)
+    return () => window.removeEventListener('hgi:new-design', startOver)
+  })
 
   const explorePopular = () => {
     setPageError('')
@@ -551,7 +569,11 @@ export function FindMyDoorPage({ embeddedBrand }: { embeddedBrand?: PublicDealer
       </li>)}
     </ol>}
     <main className="find-my-door-main">
-      {step === 'photo' && <>
+      {restoring ? <p role="status">Loading your design…</p> : step === 'photo' && embeddedBrand && !photoUrl && receipt() ? <section className="find-door-question">
+        <h1>{receipt() === 'sent' ? 'Your details were sent.' : 'Your last submission may have gone through.'}</h1>
+        <p>Please check with your dealer before submitting again. This browser could not restore your photo.</p>
+        <button type="button" className="next" onClick={startOver}>Start a new design</button>
+      </section> : step === 'photo' && <>
         <div className="find-door-open">
           <div>
             <p className="find-door-name">HGI Door Finder</p>

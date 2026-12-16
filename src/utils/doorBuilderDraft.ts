@@ -1,4 +1,5 @@
-import { embeddedDealer, handoff } from '../embed/route.js'
+import { embeddedDealer } from '../embed/route.js'
+import { handoff } from '../embed/session.js'
 import type {
   DoorConfigurationType,
   DoubleDoorLockPrepCode,
