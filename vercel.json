@@ -1,6 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "codex/dealer-visualizer-embed": false } },
   "headers": [
+    { "source": "/door-builder-v1.js", "headers": [
+      { "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" },
+      { "key": "X-Content-Type-Options", "value": "nosniff" }
+    ] },
+    { "source": "/embed/:slug", "headers": [{ "key": "Cache-Control", "value": "private, no-store" }] },
     {
       "source": "/",
       "headers": [
@@ -39,6 +45,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/embed/:slug([a-z0-9-]+)", "destination": "/index.html" },
     {
       "source": "/findmydoor",
       "destination": "/index.html"

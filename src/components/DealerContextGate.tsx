@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { embeddedDealer } from '../embed/route'
 import { dealerSlugFromPath } from '../utils/dealerSlug'
 import { DealerLinkState } from './DealerLinkState'
 import type { PublicDealerBrand } from '../types/dealerBranding'
@@ -26,9 +27,9 @@ function isInvalidLinkStatus(status: number) {
 }
 
 export function DealerContextGate({ children }: Props) {
-  const [dealerSlug] = useState(() => dealerSlugFromPath(window.location.pathname))
+  const [dealerSlug] = useState(() => embeddedDealer ?? dealerSlugFromPath(window.location.pathname))
   const [state, setState] = useState<DealerState>(() => {
-    if (isUnsupportedBuilderPath(window.location.pathname)) return 'unavailable'
+    if (!embeddedDealer && isUnsupportedBuilderPath(window.location.pathname)) return 'unavailable'
     return dealerSlug ? 'checking' : 'checking-main'
   })
   const [dealerBrand, setDealerBrand] = useState<PublicDealerBrand | null>(null)

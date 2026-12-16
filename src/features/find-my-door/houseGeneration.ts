@@ -1,7 +1,9 @@
+import { finderStorage } from '../../embed/session.js'
+import { scopedKey } from '../../embed/route.js'
 import { currentFinderSessionMode, type FinderSessionMode } from './finderSessionMode.js'
 
 export const HOUSE_GENERATION_LIMIT = 3
-export const INFLIGHT_STORAGE_KEY = 'hgi-find-my-door-inflight'
+export const INFLIGHT_STORAGE_KEY = scopedKey('hgi-find-my-door-inflight')
 export const INTERRUPTED_HOUSE_MESSAGE = 'This picture was still being made. Choose Try again.'
 
 export type HouseJobStatus = 'idle' | 'working' | 'ready' | 'error'
@@ -42,7 +44,7 @@ function setJob(doorKey: string, state: HouseJobState) {
 
 function readFile(): InFlightFile | null {
   try {
-    const raw = sessionStorage.getItem(INFLIGHT_STORAGE_KEY)
+    const raw = finderStorage().getItem(INFLIGHT_STORAGE_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as InFlightFile
     if (parsed?.version !== 1 || !parsed.photos || typeof parsed.photos !== 'object') return null
@@ -54,8 +56,8 @@ function readFile(): InFlightFile | null {
 
 function writeFile(file: InFlightFile | null) {
   try {
-    if (!file || !Object.keys(file.photos).length) sessionStorage.removeItem(INFLIGHT_STORAGE_KEY)
-    else sessionStorage.setItem(INFLIGHT_STORAGE_KEY, JSON.stringify(file))
+    if (!file || !Object.keys(file.photos).length) finderStorage().removeItem(INFLIGHT_STORAGE_KEY)
+    else finderStorage().setItem(INFLIGHT_STORAGE_KEY, JSON.stringify(file))
   } catch { /* private browsing */ }
 }
 
