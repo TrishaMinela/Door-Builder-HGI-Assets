@@ -17,6 +17,7 @@ import './styles/logoLocations.css'
 import './styles/dealerAppearance.css'
 import './styles/dealerAccent.css'
 import './styles/mainHgiBrand.css'
+import './styles/compactBuilder.css'
 import { installStaleChunkRecovery } from './utils/staleChunkRecovery'
 import { captureSourceBrand } from './utils/sourceBrand'
 

@@ -2167,6 +2167,10 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
     ['Hardware', selectedHardware ? hardwareDisplayName(selectedHardware) : 'Not selected', pages.indexOf('hardware')],
     ...(isFrenchDoor ? [['Opening', 'Both slabs operable', pages.indexOf('door-configuration')] as [string, string, number]] : [['Door swing', selectedDoorSwing?.name ?? 'Not selected', pages.indexOf('door-swing')] as [string, string, number]]),
   ]
+  const primarySummaryLabels = new Set(['Door Configuration', 'Door style', 'Sidelite Configuration', 'Door finish color', 'Main Door Glass', 'Hardware', 'Door swing', 'Opening'])
+  const primarySummaryRows = configurationSummaryRows.filter(([label]) => primarySummaryLabels.has(label))
+  const extraSummaryRows = configurationSummaryRows.filter(([label]) => !primarySummaryLabels.has(label))
+  const renderSummaryRow = ([label, value, target]: [string, string, number]) => <div className="summary-row" key={label}><span>{label}<strong>{value}</strong></span>{target >= 0 && <button type="button" onClick={() => editConfiguration(pages[target], 'summary')}>Edit</button>}</div>
   const feedbackConfiguration = {
     doorStyle: selectedStyle?.name ?? 'Not selected',
     doorConfiguration: selectedDoorConfigurationType ? doorConfigurationLabel(selectedDoorConfigurationType) : 'Not selected',
@@ -2483,8 +2487,10 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
 
           {currentPage === 'review' && !submitted && <>
             <div className="section-heading review-heading"><span>Final step</span><h1>Find a Home Guard Dealer</h1><p>Submit your contact information and door configuration. A Home Guard dealer or team member will follow up with next steps.</p></div>
-            {!dealerMode && <button className="mobile-quote-form-cta" type="button" onClick={() => { setPendingCustomerAction(null); setSubmitted(false); showScreen('customer-form') }}>Continue to Quote Form <ArrowRight size={17}/></button>}
-            <button className="floating-visualizer-launch" type="button" onClick={() => requestCustomerAction('open-visualizer')} aria-label="Launch Door Visualizer"><Eye size={19} /><span>Launch Door Visualizer</span><ArrowRight size={16} /></button>
+            <div className="review-action-bar">
+              {!dealerMode && <button className="mobile-quote-form-cta" type="button" onClick={() => { setPendingCustomerAction(null); setSubmitted(false); showScreen('customer-form') }}>Continue to Quote Form <ArrowRight size={17}/></button>}
+              <button className="floating-visualizer-launch" type="button" onClick={() => requestCustomerAction('open-visualizer')} aria-label="Launch Door Visualizer"><Eye size={19} /><span>Launch Door Visualizer</span><ArrowRight size={16} /></button>
+            </div>
             <div className="mobile-review-preview">{renderConfiguredPreviewMode()}</div>
             <section className="visualizer-promo-card visualizer-promo-card-mobile" aria-labelledby="mobile-visualizer-promo-title">
               <div className="visualizer-promo-graphic" aria-hidden="true"><img src="/assets/visualizer/view-on-your-home-tablet.webp" alt="" /></div>
@@ -2492,7 +2498,8 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
             </section>
             <div className="summary-card">
               <div className="summary-title"><h2>Configuration Summary</h2></div>
-              {configurationSummaryRows.map(([label, value, target]) => <div className="summary-row" key={label}><span>{label}<strong>{value}</strong></span>{target >= 0 && <button onClick={() => editConfiguration(pages[target], 'summary')}>Edit</button>}</div>)}
+              <div className="summary-primary">{primarySummaryRows.map(renderSummaryRow)}</div>
+              {extraSummaryRows.length > 0 && <details className="summary-more"><summary>More details</summary>{extraSummaryRows.map(renderSummaryRow)}</details>}
             </div>
             <p className="availability-notice"><strong>Availability Notice:</strong> Some door styles, finishes, glass, hardware, and other options may not be available with every door configuration. Final availability depends on the selected door style and product specifications.</p>
             <div className={`review-download-form ${dealerMode ? '' : 'form-only'}`}>

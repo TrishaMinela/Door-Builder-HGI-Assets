@@ -1,5 +1,5 @@
 /* Size the document by its contents. The parent can shrink after a tall step. */
-html[data-hgi-embed], html[data-hgi-embed] :is(body,#root,.app,.find-my-door-app,main,.find-door-results,.find-door-options,.builder-panel,.builder-panel-content,main>aside,.visualizer-workspace) {
+html[data-hgi-embed], html[data-hgi-embed] :is(body,#root,.find-my-door-app,.find-door-results,.find-door-options,.builder-panel-content,.visualizer-workspace) {
   min-height: 0 !important;
   max-height: none !important;
   height: auto !important;
@@ -30,5 +30,39 @@ html[data-hgi-embed] :is(.stepper,.mobile-live-preview,.wizard-navigation,.secti
     display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px;
     border: 0; border-radius: var(--radius-control); cursor: pointer;
     background: var(--peacock); color: var(--brand-ink,#fff);
+  }
+  /* A stable compact frame. 100vh would follow the iframe and collapse.
+     700px leaves room for a dealer site header on a short laptop. */
+  html[data-hgi-embed] .app:has(.builder-toolbar) {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 700px !important;
+    max-height: 700px !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  html[data-hgi-embed] .app:has(.builder-toolbar) > .builder-toolbar { flex: none; }
+  html[data-hgi-embed] .app:has(.builder-toolbar) > main {
+    display: grid !important;
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  html[data-hgi-embed] .app:has(.builder-toolbar) :is(.builder-panel.configuration-step, .builder-panel.review-step, aside) {
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  html[data-hgi-embed] .app:has(.builder-toolbar) .builder-step-body {
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+  html[data-hgi-embed] .app:has(.builder-toolbar) .builder-options-scroll {
+    height: auto !important;
+    max-height: none !important;
+    overflow: auto !important;
   }
 }
