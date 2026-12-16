@@ -438,7 +438,7 @@ function EmptyDoorPreview() {
   )
 }
 
-export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, returnToFinder }: { returnToFinder?: () => void; dealerSlug: string | null; dealerBrand: PublicDealerBrand | null; mainBrand?: PublicDealerBrand | null }) {
+export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, returnToFinder, embedded = false }: { returnToFinder?: () => void; embedded?: boolean; dealerSlug: string | null; dealerBrand: PublicDealerBrand | null; mainBrand?: PublicDealerBrand | null }) {
   const freshDoorStyleId = doorStyles.find(item => item.code === 'F')?.id ?? ''
   const [initialDraft] = useState(loadDoorBuilderDraft)
   const [findMyDoorLaunch] = useState(readFindMyDoorLaunch)
@@ -455,7 +455,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
   const [editReturnError, setEditReturnError] = useState('')
   const [visualizerSessionStarted, setVisualizerSessionStarted] = useState(visualizeSkipsForm)
   const [visualizePhoto, setVisualizePhoto] = useState<File | null>(null)
-  const [screen, setScreen] = useState<'home' | 'builder' | 'customer-form' | 'visualizer'>(resume === 'customer-form' ? 'customer-form' : resume ? 'builder' : visualizeLaunch ? (visualizeSkipsForm ? 'visualizer' : 'customer-form') : findMyDoorLaunch ? 'builder' : 'home')
+  const [screen, setScreen] = useState<'home' | 'builder' | 'customer-form' | 'visualizer'>(resume === 'customer-form' ? 'customer-form' : resume ? 'builder' : visualizeLaunch ? (visualizeSkipsForm ? 'visualizer' : 'customer-form') : findMyDoorLaunch || embedded ? 'builder' : 'home')
 
   useEffect(() => {
     if (!dealerBrand) return
