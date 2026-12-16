@@ -1,8 +1,10 @@
 export const EUROTECH = 'f465dcd5-018b-4f48-a814-aa6072893144'
+/** Euro-Tech's own Lead Perfection source. Pedro Calcada confirmed 710 on 16 December 2026. */
+export const EUROTECH_LP = { dealerId: EUROTECH, slug: 'euro-tech', srs_id: 710 } as const
 const endpoint = 'https://lppost.leadperfection.com/g234/addlead'
 type Env = Record<string, string | undefined>
 export function eligible(id: string | null, slug: string, env: Env, submissionId: string) {
-  return id === EUROTECH && slug === 'euro-tech' && env.LP_DELIVERY_ENABLED === 'true'
+  return id === EUROTECH_LP.dealerId && slug === EUROTECH_LP.slug && env.LP_DELIVERY_ENABLED === 'true'
     && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(submissionId)
     && env.LP_ONLY_SUBMISSION_ID === submissionId
     && env.SUPABASE_URL?.replace(/\/+$/, '') === 'https://udbcnpjtwhmjzpjjhoph.supabase.co'
@@ -11,8 +13,9 @@ export function eligible(id: string | null, slug: string, env: Env, submissionId
 type Lead = {
   submission_id: string; dealer_id: string; first_name: string; last_name: string
   phone: string; email: string; zip: string; comments: string | null; door_configuration: object
+  utm_content?: string | null; utm_term?: string | null
 }
-type Settings = { enabled: boolean; srs_id: number; utm_content: string; utm_term: string }
+type Settings = { enabled: boolean }
 
 function field(value: string, limit: number, required = true) {
   if (typeof value !== 'string' || (required && !value.trim()) || value.length > limit) throw Error('Invalid field')
@@ -30,9 +33,18 @@ function describe(value: unknown, indent = ''): string {
   }).join('\n')
 }
 
-export function mapLead(lead: Lead, settings: Settings) {
-  const { srs_id } = settings
-  if (!Number.isInteger(srs_id) || srs_id < 1 || srs_id > 2147483647) throw Error('Invalid source')
+function optionalText(value: unknown, limit: number) {
+  if (value == null || value === '') return undefined
+  if (typeof value !== 'string') throw Error('Invalid field')
+  const trimmed = value.trim()
+  if (!trimmed) return undefined
+  if (trimmed.length > limit) throw Error('Invalid field')
+  return trimmed
+}
+
+export function mapLead(lead: Lead) {
+  if (lead.dealer_id !== EUROTECH_LP.dealerId) throw Error('Invalid source')
+  const srs_id = EUROTECH_LP.srs_id
   const phone1 = field(lead.phone, 64).replace(/[ ().+-]/g, '')
   if (!/^\d{7,15}$/.test(phone1) || !lead.door_configuration) throw Error('Invalid lead')
   const details = 'Customer comments: ' + (lead.comments || '(none)') +
@@ -47,15 +59,31 @@ export function mapLead(lead: Lead, settings: Settings) {
   }
   if (split && split < details.length && /[\uD800-\uDBFF]/.test(details[split - 1])) split--
   if (details.length - split > 8000) throw Error('Manual review required')
+  // LP Post leaves a blank optional field off the JSON. Do not send "" or null.
+  const utm_content = optionalText(lead.utm_content, 1000)
+  const utm_term = optionalText(lead.utm_term, 1000)
   return {
     firstname: field(lead.first_name, 25, false), lastname: field(lead.last_name, 25, false),
     email: field(lead.email, 100), phone1, zip: field(lead.zip, 15),
     sender: 'Home Guard Industries', srs_id, LogNumber: field(lead.submission_id, 50),
     WebsiteOrigin: 'https://www.hgidoorbuilder.com/',
-    utm_content: field(settings.utm_content, 1000), utm_term: field(settings.utm_term, 1000),
+    ...(utm_content ? { utm_content } : {}),
+    ...(utm_term ? { utm_term } : {}),
     notes: split ? details.slice(0, split) : 'See Comments for customer comments and door configuration.',
     ...(split < details.length ? { Comments: details.slice(split) } : {}),
   }
+}
+
+export type LpTracking = { utm_content?: string; utm_term?: string }
+
+/** Real Euro-Tech visit values only. Consent flags on a quote request are ignored. */
+export function visitTracking(source: Record<string, unknown>): LpTracking {
+  const tracking: LpTracking = {}
+  for (const key of ['utm_content', 'utm_term'] as const) {
+    const value = source[key]
+    if (typeof value === 'string') tracking[key] = value
+  }
+  return tracking
 }
 
 export async function deliver(lead: Lead, slug: string, env: Env, request: typeof fetch) {
@@ -67,20 +95,20 @@ export async function deliver(lead: Lead, slug: string, env: Env, request: typeo
       headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: data && JSON.stringify(data),
     })
-  const response = await db('settings?dealer_id=eq.' + EUROTECH)
+  const response = await db('settings?dealer_id=eq.' + EUROTECH_LP.dealerId)
   if (!response.ok) throw Error('Settings unavailable')
   const [settings] = await response.json() as Settings[]
   if (settings?.enabled !== true) return 'disabled'
   const submission_id = lead.submission_id
   // Unique insert commits before POST. An interrupted worker leaves a reviewable claim.
-  const claim = await db('deliveries', 'POST', { submission_id, dealer_id: EUROTECH })
+  const claim = await db('deliveries', 'POST', { submission_id, dealer_id: EUROTECH_LP.dealerId })
   if (claim.status === 409) return 'duplicate'
   if (claim.status !== 201) throw Error('Claim unavailable')
   let status = 'invalid'
   let lead_id: string | null = null
   let http_status: number | null = null
   try {
-    const body = JSON.stringify(mapLead(lead, settings))
+    const body = JSON.stringify(mapLead(lead))
     status = 'review'
     const result = await request(endpoint, {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),

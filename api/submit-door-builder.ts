@@ -1,4 +1,4 @@
-import { deliver, eligible } from '../server/leadPerfection.js'
+import { deliver, eligible, visitTracking, type LpTracking } from '../server/leadPerfection.js'
 import { waitUntil } from '@vercel/functions'
 import { DealerResolutionError, resolveDealerIdentity } from '../server/dealerResolution.js'
 import { deliverDealerWebhookCopy, lookupStoredDealerWebhook, recordDealerWebhookFailure, resolveDealerCopyPlan } from '../server/doorBuilderLeadWebhook.js'
@@ -172,7 +172,7 @@ async function submitToZapier(payload: ZapierPayload, destinations: string[]) {
   if (results.some(result => !result.ok)) throw new Error('One or more Zapier destinations rejected the submission.')
 }
 
-async function submitToSupabase(submissionId: string, payload: ZapierPayload, doorConfiguration: JsonObject, dealerId: string | null) {
+async function submitToSupabase(submissionId: string, payload: ZapierPayload, doorConfiguration: JsonObject, dealerId: string | null, tracking?: LpTracking) {
   const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, '')
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!supabaseUrl || !serviceRoleKey) throw new Error('Supabase destination is not configured.')
@@ -193,7 +193,7 @@ async function submitToSupabase(submissionId: string, payload: ZapierPayload, do
     // PostgREST returns [] for an ignored duplicate. Only use the newly persisted row.
     const task = result.json().then(async rows => {
       if (rows.length === 1 && rows[0].submission_id === submissionId.toLowerCase()) {
-        await deliver(rows[0], payload.dealer_slug, process.env, fetch)
+        await deliver(tracking ? { ...rows[0], ...tracking } : rows[0], payload.dealer_slug, process.env, fetch)
       }
     }).catch(() => console.warn('Lead Perfection delivery needs review.'))
     try { waitUntil(task) } catch { /* Local runtimes still run the promise. */ }
@@ -337,6 +337,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   const dealerId = dealer?.id ?? null
   const sourceBrand = verifiedSourceBrand(dealer, source)
   const savedConfiguration = storedDoorConfiguration(dealer, doorConfiguration, sourceBrand)
+  const tracking = dealer?.slug === 'euro-tech' ? visitTracking(source) : undefined
   // A saved dealer webhook replaces that dealer's env-var copy. No saved row,
   // or a missing table, keeps the current master / AB / WDM / UHR env routing.
   const stored = dealer ? await lookupStoredDealerWebhook(dealer.id) : { status: 'absent' as const }
@@ -351,7 +352,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       return
     }
     try {
-      await submitToSupabase(submissionId, attributedPayload, savedConfiguration, dealer.id)
+      await submitToSupabase(submissionId, attributedPayload, savedConfiguration, dealer.id, tracking)
       scheduleHubSpotDelivery(dealer, submissionId, attributedPayload, sourceBrand)
     } catch (reason) {
       console.error('Door Builder supabase submission failed.', errorMessage(reason))
@@ -388,7 +389,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       return
     }
     try {
-      await submitToSupabase(submissionId, attributedPayload, savedConfiguration, dealer.id)
+      await submitToSupabase(submissionId, attributedPayload, savedConfiguration, dealer.id, tracking)
       scheduleHubSpotDelivery(dealer, submissionId, attributedPayload, sourceBrand)
     }
     catch {
@@ -413,7 +414,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   }
 
   try {
-    await submitToSupabase(submissionId, attributedPayload, savedConfiguration, dealerId)
+    await submitToSupabase(submissionId, attributedPayload, savedConfiguration, dealerId, tracking)
     scheduleHubSpotDelivery(dealer, submissionId, attributedPayload, sourceBrand)
   } catch (reason) {
     console.error('Door Builder supabase submission failed.', errorMessage(reason))
