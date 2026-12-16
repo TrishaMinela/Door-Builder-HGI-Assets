@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import './DealerMode.css'
+import { embeddedDealer } from '../embed/route'
 
 export function useDealerSession() {
   const [expiresAt, setExpiresAt] = useState(0)
@@ -8,6 +9,7 @@ export function useDealerSession() {
   const mutating = useRef(false)
   const signedOut = useRef(false)
   const request = useCallback(async (method = 'GET', password?: string) => {
+    if (embeddedDealer) return false
     if (method === 'GET' && (mutating.current || signedOut.current)) return false
     if (method !== 'GET') mutating.current = true
     const version = ++epoch.current
@@ -23,7 +25,8 @@ export function useDealerSession() {
       return expiry > 0
     } catch (error) {
       if (version === epoch.current) setExpiresAt(0)
-      if (method === 'GET') return false
+      if (embeddedDealer) return false
+    if (method === 'GET') return false
       throw error instanceof Error && /^(Incorrect password|Too many attempts|Dealer Mode is unavailable)/.test(error.message) ? error : new Error('Dealer Mode is unavailable. Please try again later.')
     } finally { if (method !== 'GET') mutating.current = false }
   }, [])
