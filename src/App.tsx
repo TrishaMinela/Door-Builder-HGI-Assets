@@ -45,6 +45,7 @@ import { DEFAULT_FRENCH_LOCK_PREP, doorConfigurationLabel, lockSetupOptionsForHa
 import { doorSwingDisplayName, savannahOpening } from './data/doorHanding'
 import { configurationPdfName } from './utils/pdfConfig'
 import { buildDoorBuilderSubmissionPayload, submitQuote } from './utils/submission'
+import { CONTACT_CONSENT_WORDING, MARKETING_OPT_IN_ENABLED, PROPOSED_MARKETING_OPT_IN_WORDING } from './utils/contactConsent'
 import { fslArtsAndCraftsGridAsset, fslGlassCategories, fslGlassOptions, fslGridAsset, fslLowEStyleRules, fslPrairieGridAsset, fslSdlPatterns, fslStandardStyleRules, type FslGridLocationId, type SideliteGlassCategory, type SideliteGlassOption } from './data/fslGlass'
 import { f48slArtsAndCraftsGridAsset, f48slGlassCategories, f48slGlassOptions, f48slGridAsset, f48slLowEStyleRules, f48slPrairieGridAsset, f48slStandardStyleRules } from './data/f48slGlass'
 import { sslArtsAndCraftsGridAsset, sslGlassCategories, sslGlassOptions, sslGridAsset, sslLowEStyleRules, sslPrairieGridAsset, sslStandardStyleRules } from './data/sslGlass'
@@ -522,6 +523,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
     const saved = returnToFinder && handoff.getItem('builderContact')
     return saved ? JSON.parse(saved) : findMyDoorLaunch?.contact ?? initialContact
   })
+  const [contactConsent, setContactConsent] = useState(false)
   const [errors, setErrors] = useState<Partial<Record<keyof ContactForm, string>>>({})
   const [submitted, setSubmitted] = useState(resume === 'complete' || (!resume && visualizeSkipsForm))
   const submitLock = useRef(false)
@@ -1563,6 +1565,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
     lastJambDoorFinishId.current = ''
     lastGlassFrameDoorFinishId.current = ''
     setContact(initialContact)
+    setContactConsent(false)
     setErrors({})
     setSubmitted(false)
     setSubmitting(false)
@@ -2061,7 +2064,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
       const configuration = currentDoorConfiguration
       const flattenedSubmission = buildDoorBuilderSubmissionPayload({ configuration, contact, linkedDealerName: dealerBrand?.companyName })
       const doorConfiguration = { schemaVersion: 1 as const, configuration }
-      const submissionFingerprint = JSON.stringify({ ...flattenedSubmission, submitted_at: undefined, doorConfiguration })
+      const submissionFingerprint = JSON.stringify({ ...flattenedSubmission, submitted_at: undefined, doorConfiguration, contactConsent })
       const attemptKey = 'quote:' + submissionFingerprint
       if (returnToFinder) submissionAttemptRef.current = JSON.parse(handoff.getItem(attemptKey) ?? 'null')
       const submissionId = submissionAttemptRef.current?.fingerprint === submissionFingerprint
@@ -2080,6 +2083,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
         submissionId,
         doorConfiguration,
         dealerSlug,
+        contactConsent,
       })
       submissionAttemptRef.current = { fingerprint: submissionFingerprint, submissionId, succeeded: true }
       if (returnToFinder) {
@@ -2355,7 +2359,8 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
             <p>{pendingCustomerAction === 'download-pdf' ? 'Enter your details to download your configured door quote.' : pendingCustomerAction === 'open-visualizer' ? 'Enter your details to view your configured door on your home.' : 'Enter your details to send your configured door to Home Guard.'}</p>
             {pendingCustomerAction === 'open-visualizer' && <div className="visualizer-form-guide"><img src="/assets/visualizer/view-on-your-home-tablet.webp" alt="Example of a configured door shown on a customer's house" /><div><strong>Next: Add a photo of your home</strong><p>After submitting, we’ll guide you through uploading a clear picture of your entrance and placing your configured door on it.</p></div></div>}
             <QuoteForm values={contact} errors={errors} onChange={updateContact} linkedDealerName={dealerBrand?.companyName} notesMaxChars={customerNotesLimit(dealerSlug)} contactLimits={pswContactLimitsApply(dealerSlug)} />
-            <label className="consent"><input type="checkbox" defaultChecked /> <span>I agree to be contacted about this door configuration.</span></label>
+            <label className="consent"><input type="checkbox" checked={contactConsent} onChange={(event) => setContactConsent(event.target.checked)} /> <span>{CONTACT_CONSENT_WORDING}</span></label>
+            {MARKETING_OPT_IN_ENABLED ? <label className="consent"><input type="checkbox" /> <span>{PROPOSED_MARKETING_OPT_IN_WORDING}</span></label> : null}
             {submitError && <p className="submit-error" role="alert">{submitError}</p>}
             <button className="submit-button" type="button" disabled={submitting} onClick={submit}><Send size={18} /> {submitting ? 'Preparing & Sending...' : pendingCustomerAction === 'open-visualizer' ? 'Continue to Visualizer' : pendingCustomerAction === 'download-pdf' ? 'Submit & Download PDF' : 'Send My Door Configuration'}</button>
             <p className="privacy"><ShieldCheck size={15} /> Your information is kept private and never sold.</p>

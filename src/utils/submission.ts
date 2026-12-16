@@ -5,6 +5,7 @@ import { sidelitePlacement, sideliteProductLabel } from '../data/sideliteConfigu
 import { isHiddenDecorativeGlass } from '../data/customerGlassAvailability'
 import { resolvedDoorStyleCode, resolvedDoorStyleLabel } from '../data/productCatalog'
 import { assertCustomerFinish } from './customerFinish'
+import { leadTrackingFields } from './leadTracking'
 import { dealerUsesSourceBrand, storedSourceBrand } from './sourceBrand'
 import { clicAvailable, clicOrderingCodes, isClicGlass, isLegacyClicGlass } from '../data/clicGlass'
 import type { ContactForm, DoorConfiguration, GridConfiguration, SideliteGlassConfiguration } from '../types'
@@ -49,6 +50,11 @@ export type DoorBuilderSubmissionRequest = DoorBuilderSubmissionPayload & {
   dealerSlug?: string | null
   /** Prairie Home Alliance only: the approved website source for this visit. Never sent for other dealers. */
   sourceBrand?: string
+  /** Euro-Tech only: real utm_content / utm_term from this visit, when the URL had them. */
+  utm_content?: string
+  utm_term?: string
+  /** Quote form only. True when the contact checkbox is checked, false when it is left unchecked. */
+  contactConsent?: boolean
 }
 
 type SubmissionSource = {
@@ -196,7 +202,7 @@ export async function submitQuote(payload: DoorBuilderSubmissionRequest): Promis
   const response = await fetch('/api/submit-door-builder', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(withSourceBrand(payload)),
+    body: JSON.stringify({ ...withSourceBrand(payload), ...leadTrackingFields(payload.dealerSlug) }),
   })
   if (!response.ok) {
     const result = await response.json().catch(() => null) as { error?: string } | null

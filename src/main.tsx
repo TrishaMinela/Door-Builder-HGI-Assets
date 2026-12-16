@@ -18,6 +18,7 @@ import './styles/dealerAppearance.css'
 import './styles/dealerAccent.css'
 import './styles/mainHgiBrand.css'
 import { installStaleChunkRecovery } from './utils/staleChunkRecovery'
+import { captureLeadTracking } from './utils/leadTracking'
 import { captureSourceBrand } from './utils/sourceBrand'
 
 import { embeddedDealer } from './embed/route'
@@ -34,6 +35,8 @@ if (embeddedDealer) {
 installStaleChunkRecovery()
 // Prairie Home Alliance only: remembers an approved ?source= website for this visit. Other dealers are untouched.
 captureSourceBrand(window.location)
+// Euro-Tech only: remembers utm_content and utm_term when the URL actually has them.
+captureLeadTracking(window.location)
 
 const findMyDoor = window.location.pathname.replace(/\/+$/, '') === '/findmydoor'
 
