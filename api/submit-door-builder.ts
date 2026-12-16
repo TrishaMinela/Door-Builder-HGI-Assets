@@ -1,3 +1,4 @@
+import { recordedContactConsent } from '../src/utils/contactConsent.js'
 import { deliver, eligible, visitTracking, type LpTracking } from '../server/leadPerfection.js'
 import { waitUntil } from '@vercel/functions'
 import { DealerResolutionError, resolveDealerIdentity } from '../server/dealerResolution.js'
@@ -336,7 +337,9 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   }
   const dealerId = dealer?.id ?? null
   const sourceBrand = verifiedSourceBrand(dealer, source)
-  const savedConfiguration = storedDoorConfiguration(dealer, doorConfiguration, sourceBrand)
+  const baseConfiguration = storedDoorConfiguration(dealer, doorConfiguration, sourceBrand)
+  const consentRecord = recordedContactConsent(source.contactConsent, new Date().toISOString())
+  const savedConfiguration = consentRecord ? { ...baseConfiguration, contactConsent: consentRecord } : baseConfiguration
   const tracking = dealer?.slug === 'euro-tech' ? visitTracking(source) : undefined
   // A saved dealer webhook replaces that dealer's env-var copy. No saved row,
   // or a missing table, keeps the current master / AB / WDM / UHR env routing.

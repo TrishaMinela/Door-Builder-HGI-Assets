@@ -4,6 +4,7 @@ export const EUROTECH_LP = { dealerId: EUROTECH, slug: 'euro-tech', srs_id: 710 
 const endpoint = 'https://lppost.leadperfection.com/g234/addlead'
 type Env = Record<string, string | undefined>
 export function eligible(id: string | null, slug: string, env: Env, submissionId: string) {
+  // Off unless this flag is exactly "true". Missing, false, and every other value do not post.
   return id === EUROTECH_LP.dealerId && slug === EUROTECH_LP.slug && env.LP_DELIVERY_ENABLED === 'true'
     && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(submissionId)
     && env.LP_ONLY_SUBMISSION_ID === submissionId
@@ -33,6 +34,13 @@ function describe(value: unknown, indent = ''): string {
   }).join('\n')
 }
 
+function withoutContactConsent(value: object) {
+  if (!value || typeof value !== 'object' || !('contactConsent' in value)) return value
+  const copy: Record<string, unknown> = { ...value }
+  delete copy.contactConsent
+  return copy
+}
+
 function optionalText(value: unknown, limit: number) {
   if (value == null || value === '') return undefined
   if (typeof value !== 'string') throw Error('Invalid field')
@@ -48,7 +56,7 @@ export function mapLead(lead: Lead) {
   const phone1 = field(lead.phone, 64).replace(/[ ().+-]/g, '')
   if (!/^\d{7,15}$/.test(phone1) || !lead.door_configuration) throw Error('Invalid lead')
   const details = 'Customer comments: ' + (lead.comments || '(none)') +
-    '\nDoor configuration:\n' + describe(lead.door_configuration)
+    '\nDoor configuration:\n' + describe(withoutContactConsent(lead.door_configuration))
   // Keep the entire snapshot together when possible. Never drop overflow.
   if (details.length > 10000) throw Error('Manual review required')
   let split = details.length <= 2000 ? details.length : details.length <= 8000 ? 0 : 2000

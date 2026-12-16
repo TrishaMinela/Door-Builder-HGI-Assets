@@ -53,6 +53,8 @@ export type DoorBuilderSubmissionRequest = DoorBuilderSubmissionPayload & {
   /** Euro-Tech only: real utm_content / utm_term from this visit, when the URL had them. */
   utm_content?: string
   utm_term?: string
+  /** Quote form only. True when the contact checkbox is checked, false when it is left unchecked. */
+  contactConsent?: boolean
 }
 
 type SubmissionSource = {

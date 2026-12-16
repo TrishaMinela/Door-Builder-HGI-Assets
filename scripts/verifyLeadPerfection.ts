@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { deliver, EUROTECH, EUROTECH_LP, mapLead, visitTracking } from '../server/leadPerfection'
+import { CONTACT_CONSENT_WORDING, MARKETING_OPT_IN_ENABLED } from '../src/utils/contactConsent'
 import { captureLeadTracking, leadTrackingFields, storedLeadTracking } from '../src/utils/leadTracking'
 
 const env = { LP_ONLY_SUBMISSION_ID: 'd13fe431-0f98-4ea0-a969-965542d163f6', LP_DELIVERY_ENABLED: 'true', SUPABASE_URL: 'https://udbcnpjtwhmjzpjjhoph.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'mock' }
@@ -25,6 +27,15 @@ for (const supplied of [undefined, true, false, 'agreed', 'I agree to be contact
   const result = mapLead({ ...lead, contactConsent: supplied } as typeof lead)
   for (const key of consentKeys) assert.equal(Object.hasOwn(result, key), false, key)
 }
+const recordedOnTheDoor = mapLead({ ...lead, door_configuration: { ...lead.door_configuration, contactConsent: { accepted: true, wording: CONTACT_CONSENT_WORDING, recordedAt: '2026-12-16T20:00:00.000Z' } } })
+for (const key of consentKeys) assert.equal(Object.hasOwn(recordedOnTheDoor, key), false)
+assert.equal(recordedOnTheDoor.notes.includes(CONTACT_CONSENT_WORDING), false)
+assert.equal(recordedOnTheDoor.notes.includes('accepted'), false)
+assert.equal(MARKETING_OPT_IN_ENABLED, false)
+const quoteForm = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+assert.match(quoteForm, /const \[contactConsent, setContactConsent\] = useState\(false\)/)
+assert.match(quoteForm, /checked=\{contactConsent\}/)
+assert.doesNotMatch(quoteForm, /className="consent"><input type="checkbox" defaultChecked/)
 const none = mapLead(lead)
 assert.equal(Object.hasOwn(none, 'utm_content'), false)
 assert.equal(Object.hasOwn(none, 'utm_term'), false)
@@ -160,6 +171,7 @@ globalThis.fetch = async (url, init) => {
     assert.equal(Object.hasOwn(savedBody, 'utm_term'), false)
     assert.equal(Object.hasOwn(savedBody, 'srs_id'), false)
     assert.equal(Object.hasOwn(savedBody, 'HasConsent'), false)
+    assert.equal(Object.hasOwn(savedBody.door_configuration, 'contactConsent'), false)
     saved = true
     return Response.json(rows, { status: 201 })
   }
@@ -198,6 +210,7 @@ let trackedPosts = 0
 let otherPosts = 0
 let trackedZapier = ''
 let otherSaved = ''
+let eurotechConsent: { accepted?: boolean; wording?: string; recordedAt?: string } | null = null
 globalThis.fetch = async (url, init) => {
   const path = new URL(String(url)).pathname
   const requestBody = init?.body ? JSON.parse(String(init.body)) : {}
@@ -213,6 +226,7 @@ globalThis.fetch = async (url, init) => {
     assert.equal(Object.hasOwn(requestBody, 'srs_id'), false)
     assert.equal(Object.hasOwn(requestBody, 'HasConsent'), false)
     assert.equal(Object.hasOwn(requestBody, 'contactConsent'), false)
+    if (requestBody.dealer_id === EUROTECH) eurotechConsent = requestBody.door_configuration.contactConsent ?? null
     if (requestBody.dealer_id !== EUROTECH) otherSaved = JSON.stringify(requestBody)
     return Response.json([requestBody], { status: 201 })
   }
@@ -224,6 +238,8 @@ globalThis.fetch = async (url, init) => {
     assert.equal(requestBody.utm_term, 'custom entry')
     assert.equal(requestBody.utm_content === settings.utm_content, false)
     for (const key of consentKeys) assert.equal(Object.hasOwn(requestBody, key), false)
+    assert.equal(String(requestBody.notes).includes(CONTACT_CONSENT_WORDING), false)
+    assert.equal(String(requestBody.notes).includes('accepted'), false)
     trackedPosts++
     return Response.json({ status: 'OK', message: 'lead added: 7100' })
   }
@@ -247,13 +263,39 @@ await submit({ method: 'POST', body: { ...quote, submissionId: trackedId, dealer
 await new Promise(resolve => setImmediate(resolve))
 assert.equal(trackedStatus, 200)
 assert.equal(trackedPosts, 1)
+assert.equal(eurotechConsent?.accepted, true)
+assert.equal(eurotechConsent?.wording, CONTACT_CONSENT_WORDING)
+assert.match(eurotechConsent?.recordedAt ?? '', /^\d{4}-\d{2}-\d{2}T/)
 assert.equal(JSON.parse(trackedZapier).dealer_slug, 'euro-tech')
 assert.equal(Object.hasOwn(JSON.parse(trackedZapier), 'utm_content'), false)
+assert.equal(Object.hasOwn(JSON.parse(trackedZapier), 'contactConsent'), false)
+const uncheckedId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+process.env.LP_ONLY_SUBMISSION_ID = uncheckedId
+let uncheckedStatus = 0
+await submit({ method: 'POST', body: { ...quote, contactConsent: false, submissionId: uncheckedId, dealerSlug: 'euro-tech' } }, { setHeader() {}, status(value) { uncheckedStatus = value; return this }, json() {} })
+await new Promise(resolve => setImmediate(resolve))
+assert.equal(uncheckedStatus, 200)
+assert.equal(trackedPosts, 2)
+assert.equal(eurotechConsent?.accepted, false)
+assert.equal(eurotechConsent?.wording, CONTACT_CONSENT_WORDING)
+const postsWhileOff = trackedPosts
+process.env.LP_DELIVERY_ENABLED = 'false'
+let blockedStatus = 0
+await submit({ method: 'POST', body: { ...quote, contactConsent: true, submissionId: uncheckedId, dealerSlug: 'euro-tech' } }, { setHeader() {}, status(value) { blockedStatus = value; return this }, json() {} })
+await new Promise(resolve => setImmediate(resolve))
+delete process.env.LP_DELIVERY_ENABLED
+let missingFlagStatus = 0
+await submit({ method: 'POST', body: { ...quote, contactConsent: false, submissionId: uncheckedId, dealerSlug: 'euro-tech' } }, { setHeader() {}, status(value) { missingFlagStatus = value; return this }, json() {} })
+await new Promise(resolve => setImmediate(resolve))
+process.env.LP_DELIVERY_ENABLED = 'true'
+assert.equal(blockedStatus, 200)
+assert.equal(missingFlagStatus, 200)
+assert.equal(trackedPosts, postsWhileOff)
 let otherStatus = 0
 await submit({ method: 'POST', body: { ...quote, submissionId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', dealerSlug: 'psw' } }, { setHeader() {}, status(value) { otherStatus = value; return this }, json() {} })
 await new Promise(resolve => setImmediate(resolve))
 assert.equal(otherStatus, 200)
-assert.equal(trackedPosts, 1)
+assert.equal(trackedPosts, postsWhileOff)
 assert.equal(otherPosts, 1)
 assert.equal(otherSaved.includes('utm_content'), false)
 assert.equal(otherSaved.includes('710'), false)
