@@ -161,6 +161,13 @@ export function dealerLogoPlacement(brand: PublicDealerBrand): DealerLogoPlaceme
 
 export type DealerLogoSurface = 'home-header' | 'home-hero' | 'page-header'
 
+/** Homepage surfaces can share one saved choice. Null keeps hero and homepage header independent, as they are today. */
+function savedSurfaceVariant(brand: PublicDealerBrand, surface: DealerLogoSurface) {
+  const home = explicitLogoVariant(brand.logoHomeVariant)
+  if (home && (surface === 'home-hero' || surface === 'home-header')) return home
+  return explicitLogoVariant(surface === 'home-hero' ? brand.logoHeaderVariant : brand.logoPagesVariant)
+}
+
 export type DealerSurfaceLogo = {
   logoUrl: string | null
   needsContrastContainer: boolean
@@ -185,7 +192,9 @@ function surfaceLogo(brand: PublicDealerBrand, surface: DealerLogoSurface): Deal
   // Header and Hero have independent choices. The hero uses logo_header_variant; every header (the homepage header
   // and the top bar of other pages) uses logo_pages_variant. With no saved choice the legacy fallback below is kept,
   // so dealers who never chose a variation look exactly as before.
-  const variant = explicitLogoVariant(surface === 'home-hero' ? brand.logoHeaderVariant : brand.logoPagesVariant)
+  // An explicit Original, White, or Black choice is used as saved. A dark header does not
+  // replace it with the white file. Null still uses the legacy light-on-dark fallback below.
+  const variant = savedSurfaceVariant(brand, surface)
   const legacy = surface === 'home-hero'
     ? { logoUrl: brand.logoUrl || legacyLight, needsContrastContainer: false, usesDarkSurface: false }
     : { logoUrl: headerIsDark ? legacyLight || brand.logoUrl : brand.logoUrl || legacyLight, needsContrastContainer: false, usesDarkSurface: false }
@@ -231,9 +240,30 @@ function secondaryBrand(brand: PublicDealerBrand): PublicDealerBrand {
 
 /** NULL follows Logo 1. A missing selected file does not switch to another color. */
 export function secondaryVariantForSurface(brand: PublicDealerBrand, surface: DealerLogoSurface) {
-  const primary = explicitLogoVariant(surface === 'home-hero' ? brand.logoHeaderVariant : brand.logoPagesVariant)
-  const own = explicitLogoVariant(surface === 'home-hero' ? brand.logoSecondaryHeaderVariant : brand.logoSecondaryPagesVariant)
+  const primary = savedSurfaceVariant(brand, surface)
+  const homepage = explicitLogoVariant(brand.logoHomeVariant) && (surface === 'home-hero' || surface === 'home-header')
+  const own = explicitLogoVariant(homepage
+    ? brand.logoSecondaryHomeVariant ?? (surface === 'home-hero' ? brand.logoSecondaryHeaderVariant : brand.logoSecondaryPagesVariant)
+    : surface === 'home-hero' ? brand.logoSecondaryHeaderVariant : brand.logoSecondaryPagesVariant)
   return own ?? primary
+}
+
+/**
+ * Footer logo only after an admin saves Original, White, or Black. Null keeps the footer
+ * that is live today. A missing white or black file falls back to the original, never to the other color.
+ */
+export function dealerFooterLogo(brand: PublicDealerBrand): DealerSurfaceLogo | null {
+  const variant = explicitLogoVariant(brand.logoFooterVariant)
+  if (!variant) return null
+  const selected = variant === 'white'
+    ? explicitWhiteLogoUrl(brand)
+    : variant === 'black'
+      ? explicitBlackLogoUrl(brand)
+      : cleanLogoUrl(brand.logoUrl)
+  if (selected) return { logoUrl: selected, needsContrastContainer: false, usesDarkSurface: false }
+  const original = cleanLogoUrl(brand.logoUrl)
+  if (original && variant !== 'original') return { logoUrl: original, needsContrastContainer: false, usesDarkSurface: false }
+  return null
 }
 
 /** Selected file only. A missing white or black file does not switch to another color. */

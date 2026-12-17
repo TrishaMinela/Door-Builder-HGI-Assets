@@ -22,9 +22,13 @@ type MainRow = {
   logo_generated_black_usable?: boolean | null
   logo_header_variant?: string | null
   logo_pages_variant?: string | null
+  logo_home_variant?: string | null
+  logo_footer_variant?: string | null
   logo_placement?: string | null
   logo_header_width?: number | null
   logo_hero_width?: number | null
+  logo_pages_width?: number | null
+  logo_footer_width?: number | null
   logo_header_choice?: string | null
   logo_hero_choice?: string | null
   primary_color?: string | null
@@ -33,6 +37,7 @@ type MainRow = {
 }
 
 export const MAIN_HGI_COLUMNS = 'logo_url,logo_light_url,logo_black_url,logo_generated_light_url,logo_generated_light_usable,logo_generated_black_url,logo_generated_black_usable,logo_header_variant,logo_pages_variant,logo_placement,logo_header_width,logo_hero_width,logo_header_choice,logo_hero_choice,primary_color,secondary_color,door_builder_appearance'
+const MAIN_HGI_PLACEMENT_COLUMNS = 'logo_home_variant,logo_footer_variant,logo_pages_width,logo_footer_width'
 
 const HEX = /^#[0-9a-f]{6}$/i
 
@@ -70,7 +75,8 @@ export function mainHgiHasBranding(row: MainRow): boolean {
   const appearance = appearanceFromStorage(row.door_builder_appearance)
   return Boolean(
     row.logo_url || row.primary_color || row.secondary_color || row.logo_placement || row.logo_header_choice || row.logo_hero_choice
-    || row.logo_header_variant || row.logo_pages_variant || row.logo_header_width || row.logo_hero_width
+    || row.logo_header_variant || row.logo_pages_variant || row.logo_home_variant || row.logo_footer_variant
+    || row.logo_header_width || row.logo_hero_width || row.logo_pages_width || row.logo_footer_width
     || (appearance && Object.keys(appearance).length),
   )
 }
@@ -106,6 +112,8 @@ export function mainHgiBrandFromRow(row: MainRow, supabaseUrl: string): PublicDe
         logoGeneratedBlackUsable: flag(row.logo_generated_black_usable),
         logoHeaderVariant: variant(row.logo_header_variant),
         logoPagesVariant: variant(row.logo_pages_variant),
+        logoHomeVariant: variant(row.logo_home_variant),
+        logoFooterVariant: variant(row.logo_footer_variant),
       }
     : {
         logoUrl: MAIN_HGI_DEFAULT_LOGOS.original,
@@ -131,6 +139,8 @@ export function mainHgiBrandFromRow(row: MainRow, supabaseUrl: string): PublicDe
     logoSecondaryWebsiteUrl: null,
     logoHeaderWidth: normalizeLogoWidth(row.logo_header_width),
     logoHeroWidth: normalizeLogoWidth(row.logo_hero_width),
+    logoPagesWidth: normalizeLogoWidth(row.logo_pages_width),
+    logoFooterWidth: normalizeLogoWidth(row.logo_footer_width),
     logoSecondaryHeaderWidth: null,
     logoSecondaryHeroWidth: null,
     logoHeaderChoice: choice(row.logo_header_choice),
@@ -150,12 +160,18 @@ export async function resolveMainHgiBrand(): Promise<PublicDealerBrand | null> {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!supabaseUrl || !serviceRoleKey) return null
   try {
-    const query = new URLSearchParams({ select: MAIN_HGI_COLUMNS, limit: '2' })
-    const response = await fetch(`${supabaseUrl}/rest/v1/home_guard_settings?${query}`, {
-      headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` },
-      signal: AbortSignal.timeout(4000),
-    })
-    // 400 = the branding columns are not in the database yet. Built-in look.
+    const headers = { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` }
+    const load = (select: string) => {
+      const query = new URLSearchParams({ select, limit: '2' })
+      return fetch(`${supabaseUrl}/rest/v1/home_guard_settings?${query}`, { headers, signal: AbortSignal.timeout(4000) })
+    }
+    let response = await load(`${MAIN_HGI_COLUMNS},${MAIN_HGI_PLACEMENT_COLUMNS}`)
+    if (!response.ok) {
+      const body = await response.text()
+      // Placement columns are optional. Any other failure keeps the built-in root look.
+      if (response.status !== 400 || !/logo_home_variant|logo_footer_variant|logo_pages_width|logo_footer_width/.test(body)) return null
+      response = await load(MAIN_HGI_COLUMNS)
+    }
     if (!response.ok) return null
     const rows = await response.json() as MainRow[]
     return rows.length === 1 ? mainHgiBrandFromRow(rows[0], supabaseUrl) : null

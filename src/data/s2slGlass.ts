@@ -2,7 +2,7 @@ import type { GridStyle } from '../types.js'
 import type { SideliteGlassOption, SideliteGridRules } from './fslGlass.js'
 
 export const s2slGlassCategories = [
-  { id: 'clear', name: 'Clear Glass', image: '/assets/glass/thumbnails/Clear.webp' },
+  { id: 'clear', name: 'Clear Glass', image: '/assets/glass/thumbnails/Clear-option.webp' },
 ] as const
 
 export const s2slGlassOptions: SideliteGlassOption[] = [

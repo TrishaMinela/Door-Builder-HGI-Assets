@@ -12,7 +12,7 @@ type Props = {
   contrastContainer?: boolean
   primaryLink?: DealerLogoAnchor | null
   secondaryLink?: DealerLogoAnchor | null
-  /** Location, for the dealer's optional saved width. Header is every header; hero is the homepage hero. */
+  /** Homepage header, homepage hero, inner-page header, or footer. Each has its own saved width. */
   area?: LogoWidthArea
   /** Which logo is in the first and second position (Logo 2 can be shown on its own). Defaults to Logo 1, then Logo 2. */
   slots?: LogoSlotName[]
@@ -34,9 +34,17 @@ export function DealerBrandMark({ brand, onDarkBackground = false, logoUrl, seco
   // Same attributes and CSS (styles/logoWidth.css) as the Portal draft preview. Null widths add nothing.
   const firstSlot = slots?.[0] ?? 'primary'
   const secondSlot = slots?.[1] ?? 'secondary'
-  const widthFor = (slot: LogoSlotName) => logoWidthAttributes(area, slot === 'secondary'
-    ? (area === 'hero' ? brand.logoSecondaryHeroWidth : brand.logoSecondaryHeaderWidth)
-    : (area === 'hero' ? brand.logoHeroWidth : brand.logoHeaderWidth))
+  const widthFor = (slot: LogoSlotName) => {
+    const secondary = slot === 'secondary'
+    const width = area === 'hero'
+      ? (secondary ? brand.logoSecondaryHeroWidth : brand.logoHeroWidth)
+      : area === 'pages'
+        ? (secondary ? brand.logoSecondaryPagesWidth ?? brand.logoSecondaryHeaderWidth : brand.logoPagesWidth ?? brand.logoHeaderWidth)
+        : area === 'footer'
+          ? (secondary ? brand.logoSecondaryFooterWidth : brand.logoFooterWidth)
+          : (secondary ? brand.logoSecondaryHeaderWidth : brand.logoHeaderWidth)
+    return logoWidthAttributes(area, width)
+  }
   const altFor = (slot: LogoSlotName) => (slot === 'secondary' ? `${brand.companyName} partner logo` : `${brand.companyName} logo`)
   const primaryWidth = widthFor(firstSlot)
   const secondaryWidth = widthFor(secondSlot)

@@ -19,6 +19,8 @@ type DealerRow = {
   logo_generated_black_usable?: boolean | null
   logo_header_variant?: string | null
   logo_pages_variant?: string | null
+  logo_home_variant?: string | null
+  logo_footer_variant?: string | null
   logo_generated_light_usable?: boolean | null
   logo_display?: string | null
   logo_secondary_url?: string | null
@@ -30,6 +32,8 @@ type DealerRow = {
   logo_secondary_generated_black_usable?: boolean | null
   logo_secondary_header_variant?: string | null
   logo_secondary_pages_variant?: string | null
+  logo_secondary_home_variant?: string | null
+  logo_secondary_footer_variant?: string | null
   logo_website_url?: string | null
   logo_secondary_website_url?: string | null
   logo_placement: string | null
@@ -51,8 +55,14 @@ type DealerRow = {
   door_builder_appearance?: unknown
   logo_header_width?: number | null
   logo_hero_width?: number | null
+  logo_pages_width?: number | null
+  logo_footer_width?: number | null
   logo_secondary_header_width?: number | null
   logo_secondary_hero_width?: number | null
+  logo_secondary_pages_width?: number | null
+  logo_secondary_footer_width?: number | null
+  phone?: string | null
+  zip?: string | null
   logo_header_choice?: string | null
   logo_hero_choice?: string | null
 }
@@ -108,6 +118,8 @@ export async function resolveDealerBrand(dealerSlug: unknown): Promise<PublicDea
     logoGeneratedBlackUsable: safeUsableFlag(dealer.logo_generated_black_usable),
     logoHeaderVariant: safeLogoVariant(dealer.logo_header_variant),
     logoPagesVariant: safeLogoVariant(dealer.logo_pages_variant),
+    logoHomeVariant: safeLogoVariant(dealer.logo_home_variant),
+    logoFooterVariant: safeLogoVariant(dealer.logo_footer_variant),
     logoPlacement: dealer.logo_placement === 'header' ? 'header' : 'hero',
     logoDisplay: dealer.logo_display === 'dual' ? 'dual' : 'single',
     logoSecondaryUrl: dealer.logo_secondary_url ?? null,
@@ -119,11 +131,15 @@ export async function resolveDealerBrand(dealerSlug: unknown): Promise<PublicDea
     logoSecondaryGeneratedBlackUsable: safeUsableFlag(dealer.logo_secondary_generated_black_usable),
     logoSecondaryHeaderVariant: safeLogoVariant(dealer.logo_secondary_header_variant),
     logoSecondaryPagesVariant: safeLogoVariant(dealer.logo_secondary_pages_variant),
+    logoSecondaryHomeVariant: safeLogoVariant(dealer.logo_secondary_home_variant),
+    logoSecondaryFooterVariant: safeLogoVariant(dealer.logo_secondary_footer_variant),
     logoWebsiteUrl: safePublicWebsite(dealer.logo_website_url),
     logoSecondaryWebsiteUrl: safePublicWebsite(dealer.logo_secondary_website_url),
     primaryColor: dealer.primary_color,
     secondaryColor: dealer.secondary_color,
     websiteUrl: safePublicWebsite(dealer.website),
+    phone: safePhone(dealer.phone),
+    zip: safeZip(dealer.zip),
     headingFontFamily: safeFontFamily(dealer.heading_font_family),
     headingFontWeight: safeFontWeight(dealer.heading_font_weight),
     headingFontSize: safeFontSize(dealer.heading_font_size,24,72),
@@ -139,8 +155,12 @@ export async function resolveDealerBrand(dealerSlug: unknown): Promise<PublicDea
     appearance: appearanceFromStorage(dealer.door_builder_appearance),
     logoHeaderWidth: normalizeLogoWidth(dealer.logo_header_width),
     logoHeroWidth: normalizeLogoWidth(dealer.logo_hero_width),
+    logoPagesWidth: normalizeLogoWidth(dealer.logo_pages_width),
+    logoFooterWidth: normalizeLogoWidth(dealer.logo_footer_width),
     logoSecondaryHeaderWidth: normalizeLogoWidth(dealer.logo_secondary_header_width),
     logoSecondaryHeroWidth: normalizeLogoWidth(dealer.logo_secondary_hero_width),
+    logoSecondaryPagesWidth: normalizeLogoWidth(dealer.logo_secondary_pages_width),
+    logoSecondaryFooterWidth: normalizeLogoWidth(dealer.logo_secondary_footer_width),
     logoHeaderChoice: normalizeLogoLocationChoice(dealer.logo_header_choice),
     logoHeroChoice: normalizeLogoLocationChoice(dealer.logo_hero_choice),
   }
@@ -172,6 +192,12 @@ function missingLogoWebsiteColumns(status: number, body: string) {
 
 // Added together by the proposed logo-layout migration: per-location logo choices and per-logo widths.
 const logoWidthColumns = 'logo_header_width,logo_hero_width,logo_secondary_header_width,logo_secondary_hero_width,logo_header_choice,logo_hero_choice'
+// Optional until the portal migration is applied. A missing column retries without them and keeps today's logos.
+const placementColumns = 'phone,zip,logo_home_variant,logo_footer_variant,logo_secondary_home_variant,logo_secondary_footer_variant,logo_pages_width,logo_footer_width,logo_secondary_pages_width,logo_secondary_footer_width'
+
+function missingPlacementColumns(status: number, body: string) {
+  return status === 400 && /phone|zip|logo_home_variant|logo_footer_variant|logo_secondary_home_variant|logo_secondary_footer_variant|logo_pages_width|logo_footer_width|logo_secondary_pages_width|logo_secondary_footer_width/.test(body)
+}
 
 function missingLogoWidthColumns(status: number, body: string) {
   return status === 400 && /logo_header_width|logo_hero_width|logo_secondary_header_width|logo_secondary_hero_width|logo_header_choice|logo_hero_choice/.test(body)
@@ -184,30 +210,40 @@ function missingAppearanceColumn(status: number, body: string) {
 // Optional logo widths and location choices ride on the full lookup. Until those columns exist the lookup is
 // repeated without them, so every dealer keeps today's logos at the automatic size and nothing else changes.
 async function fetchDealerRows(slug: string): Promise<DealerRow[]> {
-  const sized = await queryDealers(slug, `${dealerBrandColumns},${logoVariantColumns},${logoDualColumns},${logoSecondaryVariantColumns},${logoWebsiteColumns},door_builder_appearance,${logoWidthColumns}`)
+  return fetchDealerRowsWithPlacement(slug, true)
+}
+
+async function fetchDealerRowsWithPlacement(slug: string, includePlacement: boolean): Promise<DealerRow[]> {
+  const extra = includePlacement ? `,${placementColumns}` : ''
+  const sized = await queryDealers(slug, `${dealerBrandColumns},${logoVariantColumns},${logoDualColumns},${logoSecondaryVariantColumns},${logoWebsiteColumns},door_builder_appearance,${logoWidthColumns}${extra}`)
   if (sized.ok) return await sized.json() as DealerRow[]
   const sizedBody = await sized.text()
-  if (missingLogoWidthColumns(sized.status, sizedBody)) return fetchDealerRowsWithoutWidths(slug)
-  if (missingAppearanceColumn(sized.status, sizedBody)) return fetchDealerRowsWithoutAppearance(slug)
-  return continueDealerLookup(slug, sized.status, sizedBody)
+  if (includePlacement && missingPlacementColumns(sized.status, sizedBody)) return fetchDealerRowsWithPlacement(slug, false)
+  if (missingLogoWidthColumns(sized.status, sizedBody)) return fetchDealerRowsWithoutWidths(slug, includePlacement)
+  if (missingAppearanceColumn(sized.status, sizedBody)) return fetchDealerRowsWithoutAppearance(slug, includePlacement)
+  return continueDealerLookup(slug, sized.status, sizedBody, includePlacement)
 }
 
-async function fetchDealerRowsWithoutWidths(slug: string): Promise<DealerRow[]> {
-  const full = await queryDealers(slug, `${dealerBrandColumns},${logoVariantColumns},${logoDualColumns},${logoSecondaryVariantColumns},${logoWebsiteColumns},door_builder_appearance`)
+async function fetchDealerRowsWithoutWidths(slug: string, includePlacement = false): Promise<DealerRow[]> {
+  const extra = includePlacement ? `,${placementColumns}` : ''
+  const full = await queryDealers(slug, `${dealerBrandColumns},${logoVariantColumns},${logoDualColumns},${logoSecondaryVariantColumns},${logoWebsiteColumns},door_builder_appearance${extra}`)
   if (full.ok) return await full.json() as DealerRow[]
   const fullBody = await full.text()
-  if (missingAppearanceColumn(full.status, fullBody)) return fetchDealerRowsWithoutAppearance(slug)
-  return continueDealerLookup(slug, full.status, fullBody)
+  if (includePlacement && missingPlacementColumns(full.status, fullBody)) return fetchDealerRowsWithoutWidths(slug, false)
+  if (missingAppearanceColumn(full.status, fullBody)) return fetchDealerRowsWithoutAppearance(slug, includePlacement)
+  return continueDealerLookup(slug, full.status, fullBody, includePlacement)
 }
 
-async function fetchDealerRowsWithoutAppearance(slug: string): Promise<DealerRow[]> {
-  const full = await queryDealers(slug, `${dealerBrandColumns},${logoVariantColumns},${logoDualColumns},${logoSecondaryVariantColumns},${logoWebsiteColumns}`)
+async function fetchDealerRowsWithoutAppearance(slug: string, includePlacement = false): Promise<DealerRow[]> {
+  const extra = includePlacement ? `,${placementColumns}` : ''
+  const full = await queryDealers(slug, `${dealerBrandColumns},${logoVariantColumns},${logoDualColumns},${logoSecondaryVariantColumns},${logoWebsiteColumns}${extra}`)
   if (full.ok) return await full.json() as DealerRow[]
   const fullBody = await full.text()
-  return continueDealerLookup(slug, full.status, fullBody)
+  if (includePlacement && missingPlacementColumns(full.status, fullBody)) return fetchDealerRowsWithoutAppearance(slug, false)
+  return continueDealerLookup(slug, full.status, fullBody, includePlacement)
 }
 
-async function continueDealerLookup(slug: string, status: number, fullBody: string): Promise<DealerRow[]> {
+async function continueDealerLookup(slug: string, status: number, fullBody: string, _includePlacement = false): Promise<DealerRow[]> {
   if (missingLogoWebsiteColumns(status, fullBody)) {
     return fetchWithoutWebsiteColumns(slug)
   }
@@ -280,6 +316,20 @@ function hasControlCharacter(value: string) {
     if (code <= 31 || code === 127) return true
   }
   return false
+}
+
+function safePhone(value: string | null | undefined) {
+  if (!value) return null
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.length > 40 || hasControlCharacter(trimmed) || !/^[+0-9().\-\s]+$/.test(trimmed)) return null
+  const digits = trimmed.replace(/\D/g, '')
+  return digits.length >= 7 && digits.length <= 15 ? trimmed : null
+}
+
+function safeZip(value: string | null | undefined) {
+  if (!value) return null
+  const trimmed = value.trim()
+  return /^\d{5}(?:-\d{4})?$/.test(trimmed) ? trimmed : null
 }
 
 function safePublicWebsite(value: string | null | undefined) {

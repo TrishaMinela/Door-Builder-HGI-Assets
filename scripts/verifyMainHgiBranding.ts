@@ -85,7 +85,7 @@ assert.match(saved.headers['Cache-Control'], /^public, max-age=0, s-maxage=30/)
 assert.equal(requests.length, 1)
 const url = new URL(requests[0])
 assert.equal(url.pathname, '/rest/v1/home_guard_settings')
-assert.equal(url.searchParams.get('select'), MAIN_HGI_COLUMNS)
+assert.equal(url.searchParams.get('select'), `${MAIN_HGI_COLUMNS},logo_home_variant,logo_footer_variant,logo_pages_width,logo_footer_width`)
 assert.ok(!requests.some(request => request.includes('/dealers')), 'the main lookup never reads dealers')
 
 reply = async () => new Response('{"code":"42703"}', { status: 400 })
