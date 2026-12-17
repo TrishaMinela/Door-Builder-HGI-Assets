@@ -14,6 +14,8 @@ export function SiteFooter({ currentStep, configuration, dealerAccess, dealerBra
   const dealerSurfaceIsDark = dealerBrand ? dealerFooterContrast(dealerBrand).onDark : false
   const footerBrand = dealerBrand ?? mainBrand
   const savedFooterLogo = footerBrand ? dealerFooterLogo(footerBrand) : null
+  const secondFooterLogo = footerBrand ? dealerFooterLogo(footerBrand, true) : null
+  const firstFooterUrl = savedFooterLogo?.logoUrl ?? secondFooterLogo?.logoUrl
   const phone = footerPhone(dealerBrand?.phone, dealerBrand?.companyName)
   const website = footerWebsite(dealerBrand?.websiteUrl)
   const footerRef = useRef<HTMLElement>(null)
@@ -47,9 +49,11 @@ export function SiteFooter({ currentStep, configuration, dealerAccess, dealerBra
 
   return <footer className="site-footer shared-site-footer" ref={footerRef}>
     <div className="site-footer-branding">
-      {savedFooterLogo?.logoUrl && <DealerBrandMark brand={footerBrand!} logoUrl={savedFooterLogo.logoUrl} area="footer" />}
+      {footerBrand && firstFooterUrl && <DealerBrandMark brand={footerBrand} logoUrl={firstFooterUrl} area="footer"
+        secondaryLogoUrl={savedFooterLogo ? secondFooterLogo?.logoUrl : null}
+        slots={savedFooterLogo ? ['primary', 'secondary'] : ['secondary']} />}
       {dealerBrand
-        ? <HgiAttribution onDarkBackground={dealerSurfaceIsDark} compact={Boolean(savedFooterLogo?.logoUrl)} />
+        ? <HgiAttribution onDarkBackground={dealerSurfaceIsDark} compact={Boolean(firstFooterUrl)} />
         : savedFooterLogo?.logoUrl
         ? null
         : mainBrand

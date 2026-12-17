@@ -14,6 +14,7 @@ type Props = {
   secondaryLink?: DealerLogoAnchor | null
   /** Homepage header, homepage hero, inner-page header, or footer. Each has its own saved width. */
   area?: LogoWidthArea
+  innerHeader?: boolean
   /** Which logo is in the first and second position (Logo 2 can be shown on its own). Defaults to Logo 1, then Logo 2. */
   slots?: LogoSlotName[]
 }
@@ -23,7 +24,7 @@ function LogoLink({ link, children }: { link?: DealerLogoAnchor | null; children
   return <a className="dealer-logo-link logo-pair__link" href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label}>{children}</a>
 }
 
-export function DealerBrandMark({ brand, onDarkBackground = false, logoUrl, secondaryLogoUrl = null, contrastContainer = false, primaryLink = null, secondaryLink = null, area = 'header', slots }: Props) {
+export function DealerBrandMark({ brand, onDarkBackground = false, logoUrl, secondaryLogoUrl = null, contrastContainer = false, primaryLink = null, secondaryLink = null, area = 'header', innerHeader = false, slots }: Props) {
   const [failedLogo, setFailedLogo] = useState<string | null>(null)
   const [failedSecondary, setFailedSecondary] = useState<string | null>(null)
   const logo = logoUrl === undefined ? dealerLogo(brand, onDarkBackground) : logoUrl
@@ -38,11 +39,11 @@ export function DealerBrandMark({ brand, onDarkBackground = false, logoUrl, seco
     const secondary = slot === 'secondary'
     const width = area === 'hero'
       ? (secondary ? brand.logoSecondaryHeroWidth : brand.logoHeroWidth)
-      : area === 'pages'
-        ? (secondary ? brand.logoSecondaryPagesWidth ?? brand.logoSecondaryHeaderWidth : brand.logoPagesWidth ?? brand.logoHeaderWidth)
+      : innerHeader
+        ? (secondary ? brand.logoSecondaryInnerWidth ?? brand.logoSecondaryHeaderWidth : brand.logoInnerWidth ?? brand.logoHeaderWidth)
         : area === 'footer'
           ? (secondary ? brand.logoSecondaryFooterWidth : brand.logoFooterWidth)
-          : (secondary ? brand.logoSecondaryHeaderWidth : brand.logoHeaderWidth)
+          : (secondary ? brand.logoSecondaryHomeWidth ?? brand.logoSecondaryHeaderWidth : brand.logoHomeWidth ?? brand.logoHeaderWidth)
     return logoWidthAttributes(area, width)
   }
   const altFor = (slot: LogoSlotName) => (slot === 'secondary' ? `${brand.companyName} partner logo` : `${brand.companyName} logo`)

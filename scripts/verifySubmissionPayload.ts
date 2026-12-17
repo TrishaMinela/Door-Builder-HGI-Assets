@@ -59,8 +59,9 @@ for (const doorConfigurationType of configurationTypes) {
     assert.equal(payload.last_name, 'Marie Smith')
     assert.equal(payload.email, 'jane@example.com')
     assert.equal(payload.door_configuration, doorConfigurationType === 'single' ? 'Single Door' : doorConfigurationType === 'french' ? 'French Door' : 'Savannah Door')
-    assert.equal(payload.lock_setup, doorConfigurationType === 'single' ? 'Not applicable' : 'Locks on Both Doors')
-    assert.equal(payload.hinge_option, doorConfigurationType === 'savannah' ? 'Hinge Off Outer Jamb' : 'Not applicable')
+    assert.equal(payload.lock_setup, doorConfigurationType === 'single' ? 'Not applicable'
+      : doorConfigurationType === 'savannah' ? 'Lock on Main Door Only' : 'Locks on Both Doors')
+    assert.equal(payload.hinge_option, 'Not applicable')
     assert.equal(payload.sidelite_slab, placement === 'none' ? 'Not applicable' : 'FSL')
   }
 }
@@ -78,7 +79,8 @@ const submissionId = 'c1950cf7-6273-4a5c-a0c8-4a531831d906'
 const snapshot = { schemaVersion: 1 as const, configuration }
 const validRequest = { ...zapierPayload, submissionId, doorConfiguration: snapshot }
 
-process.env.ZAPIER_DOOR_BUILDER_WEBHOOK_URL = 'https://example.invalid/zapier-catch-hook'
+// The server validates the host. All requests are intercepted by invoke().
+process.env.ZAPIER_DOOR_BUILDER_WEBHOOK_URL = 'https://hooks.zapier.com/hooks/catch/mock/test-only/'
 process.env.SUPABASE_URL = 'https://dealer-portal.supabase.invalid'
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key'
 
@@ -96,7 +98,7 @@ async function invoke(body: unknown, outcome: Outcome, seenIds = new Set<string>
       captures.callOrder.push('dealer-lookup')
       captures.dealerUrls.push(target)
       if (outcome.dealer === 'missing') return Response.json([])
-      return Response.json([{ id: '11111111-1111-4111-8111-111111111111', is_active: outcome.dealer !== 'inactive' }])
+      return Response.json([{ id: '11111111-1111-4111-8111-111111111111', slug: 'beewindow', company_name: 'Bee Window', is_active: outcome.dealer !== 'inactive' }])
     }
     const parsed = JSON.parse(String(options?.body)) as Record<string, unknown>
     if (target.includes('.supabase.invalid/rest/v1/leads')) {
@@ -137,7 +139,7 @@ assert.match(bothSucceed.captures.supabaseHeaders[0].get('prefer') ?? '', /resol
 assert.equal(bothSucceed.captures.supabaseHeaders[0].get('apikey'), process.env.SUPABASE_SERVICE_ROLE_KEY)
 
 // The existing Zapier contract remains exactly the same flat allowlisted payload.
-assert.deepEqual(bothSucceed.captures.zapierBodies[0], zapierPayload)
+assert.deepEqual(bothSucceed.captures.zapierBodies[0], { ...zapierPayload, lead_source: 'HGI', dealer_name: 'Home Guard Industries', dealer_slug: '' })
 assert.equal('submissionId' in bothSucceed.captures.zapierBodies[0], false)
 assert.equal('doorConfiguration' in bothSucceed.captures.zapierBodies[0], false)
 assert.equal('dealerSlug' in bothSucceed.captures.zapierBodies[0], false)
@@ -205,9 +207,10 @@ await invoke(dealerRequest, { supabase: true, zapier: false, dealer: 'active' },
 await invoke(dealerRequest, { supabase: true, zapier: true, dealer: 'active' }, dealerSeenIds)
 assert.equal(dealerSeenIds.size, 1)
 
-const vercelConfiguration = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8')) as { routes: Array<Record<string, string>> }
-assert.deepEqual(vercelConfiguration.routes[0], { handle: 'filesystem' })
-assert.deepEqual(vercelConfiguration.routes[1], { src: '/api/(.*)', dest: '/api/$1' })
-assert.deepEqual(vercelConfiguration.routes[2], { src: '/.*', dest: '/index.html' })
+const vercelConfiguration = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8')) as { rewrites: Array<{ source: string; destination: string }> }
+for (const source of ['/embed/:slug([a-z0-9-]+)', '/findmydoor', '/:dealerSlug([a-z0-9-]+)']) {
+  assert.equal(vercelConfiguration.rewrites.find(rule => rule.source === source)?.destination, '/index.html')
+}
+assert.equal(vercelConfiguration.rewrites.some(rule => new RegExp('^' + rule.source.replace(/:\w+/g, '') + '$').test('/api/submit-door-builder')), false)
 
 console.info('Verified dealer slug routing/resolution, ownership security, SPA routing, Zapier compatibility, Supabase-first sequencing/idempotency, and API validation.')

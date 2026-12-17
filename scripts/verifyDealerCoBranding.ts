@@ -67,7 +67,7 @@ assert.deepEqual(available.body, {
     logoGeneratedBlackUsable: null,
     logoHeaderVariant: null,
     logoPagesVariant: null,
-    logoHomeVariant: null,
+    logoInnerVariant: null,
     logoFooterVariant: null,
     logoPlacement: 'hero',
     logoDisplay: 'single',
@@ -80,7 +80,7 @@ assert.deepEqual(available.body, {
     logoSecondaryGeneratedBlackUsable: null,
     logoSecondaryHeaderVariant: null,
     logoSecondaryPagesVariant: null,
-    logoSecondaryHomeVariant: null,
+    logoSecondaryInnerVariant: null,
     logoSecondaryFooterVariant: null,
     logoWebsiteUrl: null,
     logoSecondaryWebsiteUrl: null,
@@ -96,11 +96,13 @@ assert.deepEqual(available.body, {
     appearance: null,
     logoHeaderWidth: null,
     logoHeroWidth: null,
-    logoPagesWidth: null,
+    logoHomeWidth: null,
+    logoInnerWidth: null,
     logoFooterWidth: null,
     logoSecondaryHeaderWidth: null,
     logoSecondaryHeroWidth: null,
-    logoSecondaryPagesWidth: null,
+    logoSecondaryHomeWidth: null,
+    logoSecondaryInnerWidth: null,
     logoSecondaryFooterWidth: null,
     logoHeaderChoice: null,
     logoHeroChoice: null,
@@ -124,7 +126,7 @@ assert.equal(isValidDealerSlug('api'), false)
 assert.equal(isValidDealerSlug('test-dealer-portal-access-qa'), true)
 
 const publicBrand = (available.body as { dealer: PublicDealerBrand }).dealer
-assert.equal(dealerLogo(publicBrand, true), dealer.logo_light_url)
+assert.equal(dealerLogo(publicBrand, true), null)
 assert.equal(dealerLogo(publicBrand, false), dealer.logo_light_url)
 
 const generatedFallback = await invoke(dealer.slug, [{ ...dealer, logo_light_url: null }])

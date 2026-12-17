@@ -17,9 +17,9 @@ export type PublicDealerBrand = {
   logoGeneratedBlackUsable: boolean | null
   logoHeaderVariant: DealerLogoVariant | null
   logoPagesVariant: DealerLogoVariant | null
-  /** Homepage override. Null keeps the hero on logoHeaderVariant and the homepage header on logoPagesVariant. */
-  logoHomeVariant?: DealerLogoVariant | null
-  /** Inner-page header stays on logoPagesVariant. Footer is null until an admin saves one, which keeps today's footer. */
+  /** Inner header override. Null inherits the saved header variant. */
+  logoInnerVariant?: DealerLogoVariant | null
+  /** Null keeps Home Guard attribution. */
   logoFooterVariant?: DealerLogoVariant | null
   logoPlacement: 'header' | 'hero'
   logoDisplay?: 'single' | 'dual'
@@ -32,20 +32,22 @@ export type PublicDealerBrand = {
   logoSecondaryGeneratedBlackUsable?: boolean | null
   logoSecondaryHeaderVariant?: DealerLogoVariant | null
   logoSecondaryPagesVariant?: DealerLogoVariant | null
-  logoSecondaryHomeVariant?: DealerLogoVariant | null
+  logoSecondaryInnerVariant?: DealerLogoVariant | null
   logoSecondaryFooterVariant?: DealerLogoVariant | null
   logoWebsiteUrl?: string | null
   logoSecondaryWebsiteUrl?: string | null
   /** Optional saved desktop widths in px. Missing or null keeps the automatic size. See utils/logoWidth.ts. */
   logoHeaderWidth?: number | null
   logoHeroWidth?: number | null
-  /** Inner-page header width. Null keeps logoHeaderWidth, so existing headers stay the size they are today. */
-  logoPagesWidth?: number | null
+  /** Homepage and inner header widths independently inherit logoHeaderWidth when unset. */
+  logoHomeWidth?: number | null
+  logoInnerWidth?: number | null
   /** Footer logo width. Null keeps the footer's automatic size. */
   logoFooterWidth?: number | null
   logoSecondaryHeaderWidth?: number | null
   logoSecondaryHeroWidth?: number | null
-  logoSecondaryPagesWidth?: number | null
+  logoSecondaryHomeWidth?: number | null
+  logoSecondaryInnerWidth?: number | null
   logoSecondaryFooterWidth?: number | null
   /** Optional saved logo per location. Null on both keeps logoPlacement + logoDisplay. See utils/logoLocations.ts. */
   logoHeaderChoice?: LogoLocationChoice | null

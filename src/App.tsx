@@ -598,6 +598,25 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
     document.querySelector('.customer-form-page')?.scrollTo({ top: 0, behavior: 'instant' })
     document.getElementById('customer-form-title')?.focus({ preventScroll: true })
   }, [screen, submitted, completedCustomerAction])
+  useLayoutEffect(() => {
+    if (screen !== 'visualizer' && screen !== 'customer-form') return
+    let cancelled = false
+    const pin = () => {
+      if (cancelled) return
+      const root = document.scrollingElement
+      if (root instanceof HTMLElement) root.style.overflowAnchor = 'none'
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+      document.querySelector<HTMLElement>('.visualizer-page, .customer-form-page')?.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }
+    pin()
+    const frame = requestAnimationFrame(() => { pin(); requestAnimationFrame(pin) })
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(frame)
+      const root = document.scrollingElement
+      if (root instanceof HTMLElement) root.style.overflowAnchor = ''
+    }
+  }, [screen])
   const [builderPreviewView, setBuilderPreviewView] = useState<'Exterior' | 'Interior' | 'Both'>('Exterior')
   const [pdfProductRender, setPdfProductRender] = useState<{ configurationKey: string; dataUrl: string } | null>(null)
   const [pdfError, setPdfError] = useState('')
@@ -1675,7 +1694,6 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
         setSubmitted(false)
         setScreen('customer-form')
         goTo(pages.indexOf('review'))
-        window.scrollTo({ top: 0, behavior: 'smooth' })
       })()
       return
     }
@@ -1696,7 +1714,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
       setSubmitError('')
     }
     setScreen(next)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (next !== 'visualizer' && next !== 'customer-form') window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const editConfiguration = (page: BuilderPage, returnTo: 'summary' | 'visualizer') => {
@@ -1777,7 +1795,6 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
       setSubmitted(false)
       setSubmitError('')
       setScreen('customer-form')
-      window.scrollTo({ top: 0, behavior: 'smooth' })
     })()
   }
 
@@ -2187,6 +2204,10 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
   const primarySummaryRows = configurationSummaryRows.filter(([label]) => primarySummaryLabels.has(label))
   const extraSummaryRows = configurationSummaryRows.filter(([label]) => !primarySummaryLabels.has(label))
   const renderSummaryRow = ([label, value, target]: [string, string, number]) => <div className="summary-row" key={label}><span>{label}<strong>{value}</strong></span>{target >= 0 && <button type="button" onClick={() => editConfiguration(pages[target], 'summary')}>Edit</button>}</div>
+  const reviewLaunchActions = <>
+    {!dealerMode && <button className="mobile-quote-form-cta" type="button" onClick={() => { setPendingCustomerAction(null); setSubmitted(false); showScreen('customer-form') }}>Continue to Quote Form <ArrowRight size={17}/></button>}
+    <button className="floating-visualizer-launch" type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => requestCustomerAction('open-visualizer')} aria-label="Launch Door Visualizer"><Eye size={19} /><span>Launch Door Visualizer</span><ArrowRight size={16} /></button>
+  </>
   const feedbackConfiguration = {
     doorStyle: selectedStyle?.name ?? 'Not selected',
     doorConfiguration: selectedDoorConfigurationType ? doorConfigurationLabel(selectedDoorConfigurationType) : 'Not selected',
@@ -2291,7 +2312,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
           <div className="dealer-header-brand">
             {showHeaderLogo && (
               <a className="dealer-brand-home" href={visualizerHomeHref} aria-label={`Go to ${brandLook.companyName} Door Builder home`} onClick={goHomeFromLogo}>
-                <DealerBrandMark brand={brandLook} onDarkBackground={dealerLogoLayout?.headerIsDark ?? false} logoUrl={dealerHeaderChoice?.logoUrl ?? null} secondaryLogoUrl={dealerHeaderLogos?.showPair ? dealerHeaderLogos.secondary?.logoUrl : null} contrastContainer={dealerHeaderChoice?.needsContrastContainer ?? false} area={screen === 'home' ? 'header' : 'pages'} slots={headerSlots} />
+                <DealerBrandMark brand={brandLook} onDarkBackground={dealerLogoLayout?.headerIsDark ?? false} logoUrl={dealerHeaderChoice?.logoUrl ?? null} secondaryLogoUrl={dealerHeaderLogos?.showPair ? dealerHeaderLogos.secondary?.logoUrl : null} contrastContainer={dealerHeaderChoice?.needsContrastContainer ?? false} innerHeader={screen !== 'home'} slots={headerSlots} />
               </a>
             )}
           </div>
@@ -2504,10 +2525,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
 
           {currentPage === 'review' && !submitted && <>
             <div className="section-heading review-heading"><span>Final step</span><h1>{REVIEW_HEADING}</h1><p>{reviewDescription(dealerBrand?.companyName)}</p></div>
-            <div className="review-action-bar">
-              {!dealerMode && <button className="mobile-quote-form-cta" type="button" onClick={() => { setPendingCustomerAction(null); setSubmitted(false); showScreen('customer-form') }}>Continue to Quote Form <ArrowRight size={17}/></button>}
-              <button className="floating-visualizer-launch" type="button" onClick={() => requestCustomerAction('open-visualizer')} aria-label="Launch Door Visualizer"><Eye size={19} /><span>Launch Door Visualizer</span><ArrowRight size={16} /></button>
-            </div>
+            {embedded ? <div className="review-action-bar">{reviewLaunchActions}</div> : reviewLaunchActions}
             <div className="mobile-review-preview">{renderConfiguredPreviewMode()}</div>
             <section className="visualizer-promo-card visualizer-promo-card-mobile" aria-labelledby="mobile-visualizer-promo-title">
               <div className="visualizer-promo-graphic" aria-hidden="true"><img src="/assets/visualizer/view-on-your-home-tablet.webp" alt="" /></div>
@@ -2515,8 +2533,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
             </section>
             <div className="summary-card">
               <div className="summary-title"><h2>Configuration Summary</h2></div>
-              <div className="summary-primary">{primarySummaryRows.map(renderSummaryRow)}</div>
-              {extraSummaryRows.length > 0 && <details className="summary-more"><summary>More details</summary>{extraSummaryRows.map(renderSummaryRow)}</details>}
+              {embedded ? <><div className="summary-primary">{primarySummaryRows.map(renderSummaryRow)}</div>{extraSummaryRows.length > 0 && <details className="summary-more"><summary>More details</summary>{extraSummaryRows.map(renderSummaryRow)}</details>}</> : configurationSummaryRows.map(renderSummaryRow)}
             </div>
             <p className="availability-notice"><strong>Availability Notice:</strong> Some door styles, finishes, glass, hardware, and other options may not be available with every door configuration. Final availability depends on the selected door style and product specifications.</p>
             <div className={`review-download-form ${dealerMode ? '' : 'form-only'}`}>

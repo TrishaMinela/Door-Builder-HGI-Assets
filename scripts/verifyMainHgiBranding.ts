@@ -31,6 +31,11 @@ assert.equal(colorsOnly.websiteUrl, null)
 assert.equal(colorsOnly.primaryColor, '#1d4ed8')
 assert.equal(colorsOnly.appearance?.accentColor, '#f59e0b')
 
+const separate = mainHgiBrandFromRow({ ...empty, logo_light_url: file('white.png'), logo_inner_variant: 'white', logo_home_width: 155, logo_inner_width: 99, logo_footer_width: 77 }, SUPABASE)
+assert.equal(separate?.logoLightUrl, file('white.png'))
+assert.equal(separate?.logoInnerVariant, 'white')
+assert.deepEqual([separate?.logoHomeWidth, separate?.logoInnerWidth, separate?.logoFooterWidth], [155, 99, 77])
+
 // 3. An uploaded logo with variants, Hero placement and sizes.
 const uploaded = mainHgiBrandFromRow({
   ...empty,
@@ -48,9 +53,9 @@ assert.equal(uploaded.logoHeaderWidth, 180)
 assert.equal(uploaded.logoHeroWidth, 420)
 assert.equal(uploaded.logoHeroChoice, 'none')
 assert.equal(uploaded.primaryColor, '#05040b', 'an invalid stored color falls back to the built-in button color')
-assert.equal(uploaded.secondaryColor, '#ffffff', 'secondary = the header color (drives the automatic logo color)')
+assert.equal(uploaded.secondaryColor, '#ffffff', 'secondary = the header color')
 assert.equal(uploaded.appearance?.footerBackground, '#05040b', 'no saved Footer color = the built-in near-black footer')
-assert.equal(colorsOnly.secondaryColor, '#0f172a', 'dark saved header -> dark secondary -> white logo')
+assert.equal(colorsOnly.secondaryColor, '#0f172a', 'dark saved header keeps its secondary color')
 assert.equal(uploaded.appearance?.headerBackground, '#ffffff', 'no saved Header color = the built-in white header')
 
 // 4. Only this project's main-hgi/ folder is ever shown. A dealer's file or another host falls back to the built-in logo.
@@ -85,7 +90,7 @@ assert.match(saved.headers['Cache-Control'], /^public, max-age=0, s-maxage=30/)
 assert.equal(requests.length, 1)
 const url = new URL(requests[0])
 assert.equal(url.pathname, '/rest/v1/home_guard_settings')
-assert.equal(url.searchParams.get('select'), `${MAIN_HGI_COLUMNS},logo_home_variant,logo_footer_variant,logo_pages_width,logo_footer_width`)
+assert.equal(url.searchParams.get('select'), `${MAIN_HGI_COLUMNS},logo_home_width,logo_inner_variant,logo_footer_variant,logo_inner_width,logo_footer_width`)
 assert.ok(!requests.some(request => request.includes('/dealers')), 'the main lookup never reads dealers')
 
 reply = async () => new Response('{"code":"42703"}', { status: 400 })

@@ -4,6 +4,7 @@ html[data-hgi-embed], html[data-hgi-embed] :is(body,#root,.find-my-door-app,.fin
   max-height: none !important;
   height: auto !important;
   overflow: visible !important;
+  overflow-anchor: none;
 }
 html[data-hgi-embed] #root { display: flow-root; width: 100%; }
 html[data-hgi-embed] .find-my-door-main { padding-block: 12px !important; }
@@ -71,4 +72,17 @@ html[data-hgi-embed] :is(.stepper,.mobile-live-preview,.wizard-navigation,.secti
     max-height: none !important;
     overflow: auto !important;
   }
+}
+
+/* The parent sets the iframe to the height this document reports. A shell
+   of 100vh/100dvh is exactly that iframe, and the credit under the app
+   makes the next report taller, so the dealer page grows and scrolls
+   without bound. Keep every embed shell content-sized. The 700px desktop
+   builder frame above is more specific and stays put. Standalone pages
+   do not have data-hgi-embed. */
+html[data-hgi-embed] :is(.app, .visualizer-page, .customer-form-page),
+html[data-hgi-embed] .app > main {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
 }

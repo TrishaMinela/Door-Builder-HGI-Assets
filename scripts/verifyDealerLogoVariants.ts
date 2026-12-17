@@ -152,15 +152,15 @@ assert.equal(serverFailure.requests.length, 1)
 
 const legacyLight = brand()
 assert.equal(resolvedDealerLightLogo(legacyLight), generatedWhite)
-assert.equal(dealerLogo(legacyLight, true), generatedWhite)
+assert.equal(dealerLogo(legacyLight, true), originalLogo)
 assert.equal(dealerLogo(legacyLight, false), originalLogo)
 assert.deepEqual(dealerSurfaceLogo(legacyLight, 'home-header'), {
-  logoUrl: generatedWhite,
+  logoUrl: originalLogo,
   needsContrastContainer: false,
   usesDarkSurface: false,
 })
 assert.deepEqual(dealerSurfaceLogo(legacyLight, 'page-header'), {
-  logoUrl: generatedWhite,
+  logoUrl: originalLogo,
   needsContrastContainer: false,
   usesDarkSurface: false,
 })
@@ -183,27 +183,14 @@ for (const headerVariant of choices) {
           })
           const offeredWhite = custom ? customWhite : whiteUsable === true ? generatedWhite : null
           const offeredBlack = custom ? customBlack : blackUsable === true ? generatedBlack : null
-          const legacyChoice = custom ? customWhite : whiteUsable === false ? null : generatedWhite
-          const expectSurface = (variant: DealerLogoVariant | null, surface: 'home-hero' | 'page-header') => {
-            if (!variant) {
-              return surface === 'home-hero'
-                ? { logoUrl: originalLogo, plate: false, darkHero: false }
-                : { logoUrl: legacyChoice || originalLogo, plate: false, darkHero: false }
-            }
-            const selected = variant === 'white' ? offeredWhite : variant === 'black' ? offeredBlack : originalLogo
-            if (selected) {
-              return {
-                logoUrl: selected,
-                plate: false,
-                darkHero: false,
-              }
-            }
-            return { logoUrl: originalLogo, plate: false, darkHero: false }
+          const expectSurface = (variant: DealerLogoVariant | null) => {
+            const logoUrl = variant === 'white' ? offeredWhite : variant === 'black' ? offeredBlack : originalLogo
+            return { logoUrl, plate: false, darkHero: false }
           }
           const home = dealerSurfaceLogo(sample, 'home-hero')
           const page = dealerSurfaceLogo(sample, 'page-header')
-          const homeExpected = expectSurface(headerVariant, 'home-hero')
-          const pageExpected = expectSurface(pagesVariant, 'page-header')
+          const homeExpected = expectSurface(headerVariant)
+          const pageExpected = expectSurface(pagesVariant)
           assert.equal(dealerSurfaceLogo(sample, 'home-header'), null)
           assert.equal(home?.logoUrl, homeExpected.logoUrl, `home ${headerVariant}/${pagesVariant} white=${whiteUsable} black=${blackUsable} custom=${custom}`)
           assert.equal(home?.needsContrastContainer, homeExpected.plate)
@@ -219,14 +206,14 @@ for (const headerVariant of choices) {
 const explicitWhiteUnchecked = brand({ logoHeaderVariant: 'white', logoPagesVariant: 'white', logoGeneratedLightUsable: null, logoLightUrl: null })
 assert.equal(explicitWhiteLogoUrl(explicitWhiteUnchecked), null)
 assert.deepEqual(dealerSurfaceLogo(explicitWhiteUnchecked, 'page-header'), {
-  logoUrl: originalLogo,
+  logoUrl: null,
   needsContrastContainer: false,
   usesDarkSurface: false,
 })
 const explicitBlackUnchecked = brand({ logoHeaderVariant: 'black', logoPagesVariant: 'black', logoGeneratedBlackUsable: null, logoBlackUrl: null })
 assert.equal(explicitBlackLogoUrl(explicitBlackUnchecked), null)
 assert.deepEqual(dealerSurfaceLogo(explicitBlackUnchecked, 'home-header'), {
-  logoUrl: originalLogo,
+  logoUrl: null,
   needsContrastContainer: false,
   usesDarkSurface: false,
 })
@@ -283,7 +270,7 @@ assert.equal(blackOnDark.showPair, true)
 assert.equal(blackOnDark.secondary?.logoUrl, secondBlack)
 const blackOnLightPage = dealerSurfaceLogos(brand({
   logoDisplay: 'dual', logoPlacement: 'hero', logoPagesVariant: 'black', secondaryColor: '#f7f8f9',
-  logoSecondaryBlackUrl: secondBlack,
+  logoBlackUrl: customBlack, logoSecondaryBlackUrl: secondBlack,
 }), 'page-header')
 assert.equal(blackOnLightPage.showPair, true)
 assert.equal(blackOnLightPage.secondary?.logoUrl, secondBlack)
@@ -362,4 +349,4 @@ assert.equal(narrowed.logoSecondaryUrl, secondLogo)
 assert.match(readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8'), /secondaryLogoUrl=\{dealerHeaderLogos\?\.showPair/)
 assert.match(readFileSync(new URL('../src/features/find-my-door/FindMyDoorPage.tsx', import.meta.url), 'utf8'), /secondaryLogoUrl=\{pageLogos\?\.showPair/)
 
-console.info('Verified original, black, and white dealer logos render without a contrast plate, fallbacks stay on the original, and null variants keep the legacy logo.')
+console.info('Verified original, black, and white dealer logos render without a contrast plate, missing choices are never substituted, and unset headers use Original.')

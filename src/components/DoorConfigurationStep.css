@@ -45,6 +45,7 @@
   html:not([data-hgi-embed]) .configuration-step .section-heading h1{
     position:relative;z-index:2;
   }
+  html:not([data-hgi-embed]) .app:not(.home-app) .builder-panel.configuration-step .builder-step-body{display:contents}
   .app:not(.home-app) .builder-panel.configuration-step:has(.popular-styles){
     grid-template-rows:minmax(0,1fr) auto;
   }

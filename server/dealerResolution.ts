@@ -19,7 +19,7 @@ type DealerRow = {
   logo_generated_black_usable?: boolean | null
   logo_header_variant?: string | null
   logo_pages_variant?: string | null
-  logo_home_variant?: string | null
+  logo_inner_variant?: string | null
   logo_footer_variant?: string | null
   logo_generated_light_usable?: boolean | null
   logo_display?: string | null
@@ -32,7 +32,7 @@ type DealerRow = {
   logo_secondary_generated_black_usable?: boolean | null
   logo_secondary_header_variant?: string | null
   logo_secondary_pages_variant?: string | null
-  logo_secondary_home_variant?: string | null
+  logo_secondary_inner_variant?: string | null
   logo_secondary_footer_variant?: string | null
   logo_website_url?: string | null
   logo_secondary_website_url?: string | null
@@ -55,11 +55,13 @@ type DealerRow = {
   door_builder_appearance?: unknown
   logo_header_width?: number | null
   logo_hero_width?: number | null
-  logo_pages_width?: number | null
+  logo_home_width?: number | null
+  logo_inner_width?: number | null
   logo_footer_width?: number | null
   logo_secondary_header_width?: number | null
   logo_secondary_hero_width?: number | null
-  logo_secondary_pages_width?: number | null
+  logo_secondary_home_width?: number | null
+  logo_secondary_inner_width?: number | null
   logo_secondary_footer_width?: number | null
   phone?: string | null
   zip?: string | null
@@ -118,7 +120,7 @@ export async function resolveDealerBrand(dealerSlug: unknown): Promise<PublicDea
     logoGeneratedBlackUsable: safeUsableFlag(dealer.logo_generated_black_usable),
     logoHeaderVariant: safeLogoVariant(dealer.logo_header_variant),
     logoPagesVariant: safeLogoVariant(dealer.logo_pages_variant),
-    logoHomeVariant: safeLogoVariant(dealer.logo_home_variant),
+    logoInnerVariant: safeLogoVariant(dealer.logo_inner_variant),
     logoFooterVariant: safeLogoVariant(dealer.logo_footer_variant),
     logoPlacement: dealer.logo_placement === 'header' ? 'header' : 'hero',
     logoDisplay: dealer.logo_display === 'dual' ? 'dual' : 'single',
@@ -131,7 +133,7 @@ export async function resolveDealerBrand(dealerSlug: unknown): Promise<PublicDea
     logoSecondaryGeneratedBlackUsable: safeUsableFlag(dealer.logo_secondary_generated_black_usable),
     logoSecondaryHeaderVariant: safeLogoVariant(dealer.logo_secondary_header_variant),
     logoSecondaryPagesVariant: safeLogoVariant(dealer.logo_secondary_pages_variant),
-    logoSecondaryHomeVariant: safeLogoVariant(dealer.logo_secondary_home_variant),
+    logoSecondaryInnerVariant: safeLogoVariant(dealer.logo_secondary_inner_variant),
     logoSecondaryFooterVariant: safeLogoVariant(dealer.logo_secondary_footer_variant),
     logoWebsiteUrl: safePublicWebsite(dealer.logo_website_url),
     logoSecondaryWebsiteUrl: safePublicWebsite(dealer.logo_secondary_website_url),
@@ -155,18 +157,20 @@ export async function resolveDealerBrand(dealerSlug: unknown): Promise<PublicDea
     appearance: appearanceFromStorage(dealer.door_builder_appearance),
     logoHeaderWidth: normalizeLogoWidth(dealer.logo_header_width),
     logoHeroWidth: normalizeLogoWidth(dealer.logo_hero_width),
-    logoPagesWidth: normalizeLogoWidth(dealer.logo_pages_width),
+    logoHomeWidth: normalizeLogoWidth(dealer.logo_home_width),
+    logoInnerWidth: normalizeLogoWidth(dealer.logo_inner_width),
     logoFooterWidth: normalizeLogoWidth(dealer.logo_footer_width),
     logoSecondaryHeaderWidth: normalizeLogoWidth(dealer.logo_secondary_header_width),
     logoSecondaryHeroWidth: normalizeLogoWidth(dealer.logo_secondary_hero_width),
-    logoSecondaryPagesWidth: normalizeLogoWidth(dealer.logo_secondary_pages_width),
+    logoSecondaryHomeWidth: normalizeLogoWidth(dealer.logo_secondary_home_width),
+    logoSecondaryInnerWidth: normalizeLogoWidth(dealer.logo_secondary_inner_width),
     logoSecondaryFooterWidth: normalizeLogoWidth(dealer.logo_secondary_footer_width),
     logoHeaderChoice: normalizeLogoLocationChoice(dealer.logo_header_choice),
     logoHeroChoice: normalizeLogoLocationChoice(dealer.logo_hero_choice),
   }
 }
 
-const dealerBrandColumns = 'id,is_active,slug,company_name,logo_url,logo_light_url,logo_generated_light_url,logo_placement,primary_color,secondary_color,website,heading_font_family,heading_font_weight,heading_font_size,body_font_family,body_font_weight,body_font_size,custom_heading_font_url,custom_heading_font_name,custom_heading_font_weight,custom_body_font_url,custom_body_font_name,custom_body_font_weight'
+const dealerBrandColumns = 'id,is_active,slug,company_name,logo_url,logo_light_url,logo_generated_light_url,logo_placement,primary_color,secondary_color,website,phone,zip,heading_font_family,heading_font_weight,heading_font_size,body_font_family,body_font_weight,body_font_size,custom_heading_font_url,custom_heading_font_name,custom_heading_font_weight,custom_body_font_url,custom_body_font_name,custom_body_font_weight'
 const logoVariantColumns = 'logo_black_url,logo_generated_black_url,logo_generated_black_usable,logo_header_variant,logo_pages_variant,logo_generated_light_usable'
 const logoDualColumns = 'logo_display,logo_secondary_url,logo_secondary_light_url,logo_secondary_generated_light_url,logo_secondary_generated_light_usable,logo_secondary_black_url,logo_secondary_generated_black_url,logo_secondary_generated_black_usable'
 const logoSecondaryVariantColumns = 'logo_secondary_header_variant,logo_secondary_pages_variant'
@@ -193,10 +197,10 @@ function missingLogoWebsiteColumns(status: number, body: string) {
 // Added together by the proposed logo-layout migration: per-location logo choices and per-logo widths.
 const logoWidthColumns = 'logo_header_width,logo_hero_width,logo_secondary_header_width,logo_secondary_hero_width,logo_header_choice,logo_hero_choice'
 // Optional until the portal migration is applied. A missing column retries without them and keeps today's logos.
-const placementColumns = 'phone,zip,logo_home_variant,logo_footer_variant,logo_secondary_home_variant,logo_secondary_footer_variant,logo_pages_width,logo_footer_width,logo_secondary_pages_width,logo_secondary_footer_width'
+const placementColumns = 'logo_home_width,logo_secondary_home_width,logo_inner_variant,logo_footer_variant,logo_secondary_inner_variant,logo_secondary_footer_variant,logo_inner_width,logo_footer_width,logo_secondary_inner_width,logo_secondary_footer_width'
 
 function missingPlacementColumns(status: number, body: string) {
-  return status === 400 && /phone|zip|logo_home_variant|logo_footer_variant|logo_secondary_home_variant|logo_secondary_footer_variant|logo_pages_width|logo_footer_width|logo_secondary_pages_width|logo_secondary_footer_width/.test(body)
+  return status === 400 && /logo_home_width|logo_secondary_home_width|logo_inner_variant|logo_footer_variant|logo_secondary_inner_variant|logo_secondary_footer_variant|logo_inner_width|logo_footer_width|logo_secondary_inner_width|logo_secondary_footer_width/.test(body)
 }
 
 function missingLogoWidthColumns(status: number, body: string) {

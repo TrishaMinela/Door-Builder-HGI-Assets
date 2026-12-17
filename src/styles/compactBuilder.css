@@ -1,8 +1,7 @@
-/* Compact builder workspace for embedded Door Builders only (/embed/*).
-   Standalone pages (/ and /<dealer-slug>) do not use these rules.
-   The door, the choices, and the main actions share one viewport under the
-   header. Option lists scroll inside the left column. The site footer stays
-   below that workspace. */
+/* Compact builder workspace for the embedded dealer frame only
+   (html[data-hgi-embed]). Standalone routes keep the original layout.
+   The door, the choices, and the main actions share one viewport.
+   Option lists scroll inside the left column. */
 
 @media (min-width: 901px) {
   html[data-hgi-embed] .app:not(.home-app) .builder-panel.configuration-step {

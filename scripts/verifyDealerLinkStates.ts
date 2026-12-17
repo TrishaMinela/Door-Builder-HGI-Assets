@@ -47,7 +47,7 @@ function brandFor(slug: string, extra: Partial<PublicDealerBrand> = {}): PublicD
     assert.equal(logoSrc(brandFor('d', { ...shared, secondaryColor, logoPagesVariant: 'original' })), original)
   }
   // A missing selected file never switches to another color.
-  assert.equal(logoSrc(brandFor('d', { logoUrl: original, logoPagesVariant: 'black' })), original, 'falls back to the original only, as the rest of the app does')
+  assert.equal(logoSrc(brandFor('d', { logoUrl: original, logoPagesVariant: 'black' })), undefined, 'missing Black does not substitute another file')
   const branded = renderToStaticMarkup(createElement(DealerLinkState, { view: 'loading', brand: brandFor('d', { primaryColor: '#2456a6' }) }))
   assert.match(branded, /--link-accent:#2456a6/i, 'indicator uses the dealer primary color')
   const rootLike = renderToStaticMarkup(createElement(DealerLinkState, { view: 'loading', brand: null }))
