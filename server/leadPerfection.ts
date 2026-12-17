@@ -11,6 +11,30 @@ export function eligible(id: string | null, slug: string, env: Env, submissionId
     && env.SUPABASE_URL?.replace(/\/+$/, '') === 'https://udbcnpjtwhmjzpjjhoph.supabase.co'
 }
 
+const lowercaseSubmissionId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+
+/** Approved Euro-Tech test inbox only. Unset LP_ONLY_TEST_EMAIL leaves the visitor submission id unchanged. */
+export function resolveApprovedTestSubmissionId(
+  submissionId: string,
+  dealer: { id?: string | null; slug?: string | null } | null | undefined,
+  email: string,
+  env: Env,
+) {
+  const testEmail = typeof env.LP_ONLY_TEST_EMAIL === 'string' ? env.LP_ONLY_TEST_EMAIL.trim().toLowerCase() : ''
+  const approvedId = env.LP_ONLY_SUBMISSION_ID
+  if (
+    testEmail
+    && env.LP_DELIVERY_ENABLED === 'true'
+    && dealer?.id === EUROTECH_LP.dealerId
+    && dealer?.slug === EUROTECH_LP.slug
+    && env.SUPABASE_URL?.replace(/\/+$/, '') === 'https://udbcnpjtwhmjzpjjhoph.supabase.co'
+    && typeof approvedId === 'string'
+    && lowercaseSubmissionId.test(approvedId)
+    && email.trim().toLowerCase() === testEmail
+  ) return approvedId
+  return submissionId
+}
+
 type Lead = {
   submission_id: string; dealer_id: string; first_name: string; last_name: string
   phone: string; email: string; zip: string; comments: string | null; door_configuration: object

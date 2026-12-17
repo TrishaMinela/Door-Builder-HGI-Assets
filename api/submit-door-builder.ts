@@ -1,5 +1,5 @@
 import { recordedContactConsent } from '../src/utils/contactConsent.js'
-import { deliver, eligible, visitTracking, type LpTracking } from '../server/leadPerfection.js'
+import { deliver, eligible, resolveApprovedTestSubmissionId, visitTracking, type LpTracking } from '../server/leadPerfection.js'
 import { waitUntil } from '@vercel/functions'
 import { DealerResolutionError, resolveDealerIdentity } from '../server/dealerResolution.js'
 import { deliverDealerWebhookCopy, lookupStoredDealerWebhook, recordDealerWebhookFailure, resolveDealerCopyPlan } from '../server/doorBuilderLeadWebhook.js'
@@ -280,7 +280,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   if (!payload.full_name || !payload.email || !payload.phone || !payload.postal_code) {
     response.status(400).json({ error: 'Required customer information is missing.' }); return
   }
-  const submissionId = typeof source.submissionId === 'string' ? source.submissionId.trim() : ''
+  let submissionId = typeof source.submissionId === 'string' ? source.submissionId.trim() : ''
   if (!UUID_PATTERN.test(submissionId)) { response.status(400).json({ error: 'Submission ID is invalid.' }); return }
   const doorConfiguration = configurationSnapshot(source.doorConfiguration)
   if (!doorConfiguration) { response.status(400).json({ error: 'Door configuration is invalid.' }); return }
@@ -325,6 +325,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     response.status(status).json({ error: status === 502 ? 'Dealer lookup is unavailable. Please try again.' : 'This dealer link is unavailable.' })
     return
   }
+  submissionId = resolveApprovedTestSubmissionId(submissionId, dealer, payload.email, process.env)
   const attributedPayload = applyDealerLinkAnswer({ ...payload, ...leadAttribution(dealer) }, dealer)
   // PSW only: the customer's own notes (without the auto "Working with a dealer:" line) must fit HubSpot's 500 characters.
   if (dealer && customerNotesTooLong(customerComments(attributedPayload.notes), dealer.slug)) {
