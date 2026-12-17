@@ -36,6 +36,35 @@
     min-height: 0;
     padding-bottom: 12px;
   }
+  .configuration-step .builder-options-scroll > .options-grid {
+    align-content: start;
+    align-self: start;
+    margin-top: 0;
+  }
+  .builder-toolbar > * {
+    min-width: 0;
+  }
+  .preview-toolbar {
+    min-width: 0;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .preview-toolbar .preview-view-toggle {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .preview-toolbar .preview-view-toggle button {
+    min-width: 0;
+    padding-inline: 6px;
+  }
+  .app:not(.home-app) > header {
+    min-width: 0;
+  }
+  .app:not(.home-app) > header .header-actions,
+  .app:not(.home-app) > header .header-dealer-cta,
+  .app:not(.home-app) > header .dealer-header-actions {
+    min-width: 0;
+  }
   .configuration-step .builder-actions {
     padding: 10px 0 12px;
   }
