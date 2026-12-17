@@ -73,3 +73,16 @@ html[data-hgi-embed] :is(.stepper,.mobile-live-preview,.wizard-navigation,.secti
     overflow: auto !important;
   }
 }
+
+/* The parent sets the iframe to the height this document reports. A shell
+   of 100vh/100dvh is exactly that iframe, and the credit under the app
+   makes the next report taller, so the dealer page grows and scrolls
+   without bound. Keep every embed shell content-sized. The 700px desktop
+   builder frame above is more specific and stays put. Standalone pages
+   do not have data-hgi-embed. */
+html[data-hgi-embed] :is(.app, .visualizer-page, .customer-form-page),
+html[data-hgi-embed] .app > main {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
