@@ -4,6 +4,7 @@ html[data-hgi-embed], html[data-hgi-embed] :is(body,#root,.find-my-door-app,.fin
   max-height: none !important;
   height: auto !important;
   overflow: visible !important;
+  overflow-anchor: none;
 }
 html[data-hgi-embed] #root { display: flow-root; width: 100%; }
 html[data-hgi-embed] .find-my-door-main { padding-block: 12px !important; }
