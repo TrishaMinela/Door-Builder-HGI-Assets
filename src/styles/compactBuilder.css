@@ -1,82 +1,83 @@
-/* Compact builder workspace. The door, the choices, and the main actions
-   share one viewport under the header. Option lists scroll inside the left
-   column. The site footer stays below that workspace. */
+/* Compact builder workspace for the embedded dealer frame only
+   (html[data-hgi-embed]). Standalone routes keep the original layout.
+   The door, the choices, and the main actions share one viewport.
+   Option lists scroll inside the left column. */
 
 @media (min-width: 901px) {
-  .app:not(.home-app) .builder-panel.configuration-step {
+  html[data-hgi-embed] .app:not(.home-app) .builder-panel.configuration-step {
     grid-template-rows: minmax(0, 1fr) auto;
     padding-top: 14px;
     padding-bottom: 0;
   }
-  .configuration-step .builder-step-body {
+  html[data-hgi-embed] .configuration-step .builder-step-body {
     min-height: 0;
     height: 100%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .configuration-step .builder-step-intro,
-  .configuration-step .section-heading {
+  html[data-hgi-embed] .configuration-step .builder-step-intro,
+  html[data-hgi-embed] .configuration-step .section-heading {
     flex: none;
   }
-  .configuration-step .section-heading {
+  html[data-hgi-embed] .configuration-step .section-heading {
     margin-bottom: 8px;
   }
-  .configuration-step .section-heading h1 {
+  html[data-hgi-embed] .configuration-step .section-heading h1 {
     font-size: clamp(22px, 2vw, 30px);
     margin-top: 2px;
     margin-bottom: 4px;
   }
-  .configuration-step .section-heading p {
+  html[data-hgi-embed] .configuration-step .section-heading p {
     font-size: 13px;
     line-height: 1.35;
   }
-  .configuration-step .builder-options-scroll {
+  html[data-hgi-embed] .configuration-step .builder-options-scroll {
     flex: 1 1 auto;
     min-height: 0;
     padding-bottom: 12px;
   }
-  .configuration-step .builder-options-scroll > .options-grid {
+  html[data-hgi-embed] .configuration-step .builder-options-scroll > .options-grid {
     align-content: start;
     align-self: start;
     margin-top: 0;
   }
-  .builder-toolbar > * {
+  html[data-hgi-embed] .builder-toolbar > * {
     min-width: 0;
   }
-  .preview-toolbar {
+  html[data-hgi-embed] .preview-toolbar {
     min-width: 0;
     gap: 8px;
     padding-inline: 12px;
   }
-  .preview-toolbar .preview-view-toggle {
+  html[data-hgi-embed] .preview-toolbar .preview-view-toggle {
     min-width: 0;
     max-width: 100%;
   }
-  .preview-toolbar .preview-view-toggle button {
+  html[data-hgi-embed] .preview-toolbar .preview-view-toggle button {
     min-width: 0;
     padding-inline: 6px;
   }
-  .app:not(.home-app) > header {
+  html[data-hgi-embed] .app:not(.home-app) > header {
     min-width: 0;
   }
-  .app:not(.home-app) > header .header-actions,
-  .app:not(.home-app) > header .header-dealer-cta,
-  .app:not(.home-app) > header .dealer-header-actions {
+  html[data-hgi-embed] .app:not(.home-app) > header .header-actions,
+  html[data-hgi-embed] .app:not(.home-app) > header .header-dealer-cta,
+  html[data-hgi-embed] .app:not(.home-app) > header .dealer-header-actions {
     min-width: 0;
   }
-  .configuration-step .builder-actions {
+  html[data-hgi-embed] .configuration-step .builder-actions {
     padding: 10px 0 12px;
   }
 
-  .app:not(.home-app):not(.visualizer-app):not(.customer-form-app):has(>.shared-site-footer) > main:has(.review-step) {
+  html[data-hgi-embed] .app:not(.home-app):not(.visualizer-app):not(.customer-form-app):has(>.shared-site-footer) > main:has(.review-step) {
     grid-template-rows: auto;
     align-items: stretch;
     height: auto;
     min-height: 0;
     overflow: visible;
   }
-  .app:not(.home-app) .builder-panel.review-step {
+  html[data-hgi-embed] .app:not(.home-app) .builder-panel.review-step {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -85,32 +86,32 @@
     overflow: visible;
     padding: 10px 16px 8px;
   }
-  .review-step .review-heading {
+  html[data-hgi-embed] .review-step .review-heading {
     flex: none;
     max-width: none;
     margin: 0;
     padding-right: 0;
   }
-  .review-step .review-heading > span {
+  html[data-hgi-embed] .review-step .review-heading > span {
     font-size: 10px;
   }
-  .review-step .review-heading h1 {
+  html[data-hgi-embed] .review-step .review-heading h1 {
     font-size: clamp(20px, 1.8vw, 26px);
     line-height: 1.1;
     margin: 0 0 2px;
   }
-  .review-step .review-heading p {
+  html[data-hgi-embed] .review-step .review-heading p {
     font-size: 12px;
     line-height: 1.3;
   }
-  .review-action-bar {
+  html[data-hgi-embed] .review-action-bar {
     flex: none;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
   }
-  .review-step .summary-card {
+  html[data-hgi-embed] .review-step .summary-card {
     flex: none;
     height: auto;
     min-height: 0;
@@ -120,44 +121,44 @@
     padding: 8px 12px 10px;
     overflow: visible;
   }
-  .review-step .summary-title {
+  html[data-hgi-embed] .review-step .summary-title {
     padding-bottom: 2px;
   }
-  .review-step .summary-title h2 {
+  html[data-hgi-embed] .review-step .summary-title h2 {
     font-size: 15px;
   }
-  .review-step .summary-primary {
+  html[data-hgi-embed] .review-step .summary-primary {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 16px;
   }
-  .review-step .summary-row {
+  html[data-hgi-embed] .review-step .summary-row {
     gap: 8px;
     padding: 3px 0;
   }
-  .review-step .summary-row span {
+  html[data-hgi-embed] .review-step .summary-row span {
     min-width: 0;
     flex: 1;
   }
-  .review-step .summary-row button {
+  html[data-hgi-embed] .review-step .summary-row button {
     flex: none;
   }
-  .review-step .summary-row strong {
+  html[data-hgi-embed] .review-step .summary-row strong {
     overflow-wrap: anywhere;
   }
-  .review-step .summary-more {
+  html[data-hgi-embed] .review-step .summary-more {
     grid-column: 1 / -1;
     margin-top: 4px;
     border-top: 1px solid #ecece7;
   }
-  .review-step .summary-more summary {
+  html[data-hgi-embed] .review-step .summary-more summary {
     padding: 8px 0;
     color: var(--brand-text, var(--peacock));
     font-size: 12px;
     font-weight: 750;
     cursor: pointer;
   }
-  .review-step .availability-notice {
+  html[data-hgi-embed] .review-step .availability-notice {
     flex: none;
     max-width: none;
     margin: 0;
@@ -165,25 +166,25 @@
     font-size: 11px;
     line-height: 1.35;
   }
-  .review-step .availability-notice strong {
+  html[data-hgi-embed] .review-step .availability-notice strong {
     display: inline;
     margin: 0 4px 0 0;
   }
-  .review-step .review-download-form,
-  .review-step .attachment-card {
+  html[data-hgi-embed] .review-step .review-download-form,
+  html[data-hgi-embed] .review-step .attachment-card {
     flex: none;
     width: 100%;
     max-width: none;
     margin: 0;
   }
-  .review-step .attachment-card {
+  html[data-hgi-embed] .review-step .attachment-card {
     padding: 8px 12px;
   }
-  .review-step .builder-actions:not(:has(button)) {
+  html[data-hgi-embed] .review-step .builder-actions:not(:has(button)) {
     display: none;
   }
 
-  .app:not(.home-app) aside.review-preview-panel {
+  html[data-hgi-embed] .app:not(.home-app) aside.review-preview-panel {
     position: relative;
     display: block;
     height: auto;
@@ -193,40 +194,40 @@
     padding: 8px 18px;
     overflow: hidden;
   }
-  .app:not(.home-app) aside.review-preview-panel .aside-preview-area {
+  html[data-hgi-embed] .app:not(.home-app) aside.review-preview-panel .aside-preview-area {
     position: absolute;
     inset: 8px 18px;
     height: auto;
     max-height: none;
   }
-  .app:not(.home-app) aside.review-preview-panel .visualizer-promo-card-desktop {
+  html[data-hgi-embed] .app:not(.home-app) aside.review-preview-panel .visualizer-promo-card-desktop {
     display: none;
   }
-  .app:not(.home-app) .aside-preview-area .door-frame,
-  .app:not(.home-app) .review-preview-panel .aside-preview-area .door-frame,
-  .app:not(.home-app) aside .door-frame {
+  html[data-hgi-embed] .app:not(.home-app) .aside-preview-area .door-frame,
+  html[data-hgi-embed] .app:not(.home-app) .review-preview-panel .aside-preview-area .door-frame,
+  html[data-hgi-embed] .app:not(.home-app) aside .door-frame {
     width: auto;
     height: 100%;
     max-width: 100%;
     max-height: 100%;
     transform: none;
   }
-  .app:not(.home-app) .mini-summary {
+  html[data-hgi-embed] .app:not(.home-app) .mini-summary {
     min-height: 0;
     max-height: 132px;
   }
 }
 
 @media (min-width: 901px) and (max-width: 1100px) {
-  .app:not(.home-app) > main,
-  .app:not(.home-app) > .builder-toolbar {
+  html[data-hgi-embed] .app:not(.home-app) > main,
+  html[data-hgi-embed] .app:not(.home-app) > .builder-toolbar {
     grid-template-columns: minmax(0, 1.35fr) minmax(260px, .72fr);
   }
 }
 
 /* Quote and Launch share one button size. Launch is the filled dealer button.
    Quote is the outline button. Colors come from the dealer button variables. */
-.review-action-bar :is(.mobile-quote-form-cta, .floating-visualizer-launch) {
+html[data-hgi-embed] .review-action-bar :is(.mobile-quote-form-cta, .floating-visualizer-launch) {
   position: static;
   top: auto;
   right: auto;
@@ -254,50 +255,50 @@
   animation: none;
   white-space: nowrap;
 }
-.review-action-bar .floating-visualizer-launch {
+html[data-hgi-embed] .review-action-bar .floating-visualizer-launch {
   background: var(--dealer-primary, var(--peacock));
   color: var(--dealer-primary-foreground, var(--brand-ink, #fff));
 }
-.review-action-bar :is(.mobile-quote-form-cta, .floating-visualizer-launch):focus-visible {
+html[data-hgi-embed] .review-action-bar :is(.mobile-quote-form-cta, .floating-visualizer-launch):focus-visible {
   outline: 3px solid var(--dealer-accent, var(--gold));
   outline-offset: 3px;
 }
-.review-action-bar :is(.mobile-quote-form-cta, .floating-visualizer-launch) svg {
+html[data-hgi-embed] .review-action-bar :is(.mobile-quote-form-cta, .floating-visualizer-launch) svg {
   flex: none;
 }
-.review-action-bar .floating-visualizer-launch span {
+html[data-hgi-embed] .review-action-bar .floating-visualizer-launch span {
   max-width: none;
 }
 
 @media (max-width: 900px) {
-  .review-action-bar {
+  html[data-hgi-embed] .review-action-bar {
     display: grid;
     gap: 10px;
     margin-bottom: 12px;
   }
-  .review-action-bar :is(.mobile-quote-form-cta, .floating-visualizer-launch) {
+  html[data-hgi-embed] .review-action-bar :is(.mobile-quote-form-cta, .floating-visualizer-launch) {
     width: 100%;
   }
-  .review-step .review-heading {
+  html[data-hgi-embed] .review-step .review-heading {
     margin-bottom: 10px;
   }
-  .review-step .review-heading h1 {
+  html[data-hgi-embed] .review-step .review-heading h1 {
     font-size: clamp(26px, 7vw, 34px);
   }
-  .review-step .summary-card {
+  html[data-hgi-embed] .review-step .summary-card {
     padding: 12px;
   }
-  .review-step .summary-row {
+  html[data-hgi-embed] .review-step .summary-row {
     padding: 8px 0;
   }
-  .mobile-review-preview,
-  .mobile-review-preview .preview-scene {
+  html[data-hgi-embed] .mobile-review-preview,
+  html[data-hgi-embed] .mobile-review-preview .preview-scene {
     height: 260px;
   }
-  .app:not(.home-app) > main,
-  .builder-panel,
-  .options-grid,
-  .summary-card {
+  html[data-hgi-embed] .app:not(.home-app) > main,
+  html[data-hgi-embed] .builder-panel,
+  html[data-hgi-embed] .options-grid,
+  html[data-hgi-embed] .summary-card {
     max-width: 100%;
   }
 }
