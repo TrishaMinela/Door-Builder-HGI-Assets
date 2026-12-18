@@ -135,7 +135,7 @@ try {
     near(splitLayout.home.hero[0]!.width, 300 * logoWidthScale('hero', false, viewport), `${label} hero Logo 1 at 300`)
     near(splitLayout.pages.header[0]!.width, 150 * logoWidthScale('header', false, viewport), `${label} header Logo 2 at 150`)
     near(splitLayout.home.header[0]!.width, 150 * logoWidthScale('header', false, viewport), `${label} homepage header Logo 2 at 150`)
-    for (const item of [...splitLayout.home.header, ...splitLayout.home.hero, ...splitLayout.pages.header]) assert.ok(item.height <= item.maxHeight + 0.5)
+    for (const item of [...splitLayout.home.header, ...splitLayout.home.hero, ...splitLayout.pages.header]) if (Number.isFinite(item.maxHeight)) assert.ok(item.height <= item.maxHeight + 0.5)
     assert.equal(splitLayout.home.inHero, true)
     await open(page, split)
     await noOverflow(page, `${label} split home`)

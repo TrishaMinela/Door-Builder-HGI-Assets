@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Globe, Mail, MapPin, Phone } from 'lucide-react'
 import { BetaFeedback } from './BetaFeedback'
 import { HgiAttribution } from './HgiAttribution'
@@ -19,7 +19,10 @@ export function SiteFooter({ currentStep, configuration, dealerAccess, dealerBra
   const phone = footerPhone(dealerBrand?.phone, dealerBrand?.companyName)
   const website = footerWebsite(dealerBrand?.websiteUrl)
   const footerRef = useRef<HTMLElement>(null)
-  useEffect(() => {
+  // Layout effect in the browser so the phone header offset is set before paint.
+  // useEffect on the server: this app is not server-rendered, and the markup test renders the footer there.
+  const useHeaderMeasure = typeof window === 'undefined' ? useEffect : useLayoutEffect
+  useHeaderMeasure(() => {
     const footer = footerRef.current
     const app = footer?.parentElement
     if (!footer || !app) return
@@ -32,6 +35,16 @@ export function SiteFooter({ currentStep, configuration, dealerAccess, dealerBra
       app.style.setProperty('--site-footer-height', `${footer.getBoundingClientRect().height}px`)
       const chrome = [...app.children].filter(el => el.matches('header,.builder-toolbar,.editing-bar,.dealer-mode-banner-slot'))
       app.style.setProperty('--builder-shell-top', `${chrome.reduce((sum, el) => sum + el.getBoundingClientRect().height, 0)}px`)
+      // A saved logo can make the fixed phone header taller than 72px. The stepper,
+      // preview, and option list use this variable, so they start below the artwork.
+      const header = app.querySelector(':scope > header')
+      const sized = header instanceof HTMLElement && getComputedStyle(header).display !== 'none' && header.querySelector('.dealer-logo-frame')
+      if (sized && header instanceof HTMLElement) {
+        const next = `${Math.ceil(header.getBoundingClientRect().height)}px`
+        if (document.documentElement.style.getPropertyValue('--mobile-header-height') !== next) document.documentElement.style.setProperty('--mobile-header-height', next)
+      } else if (document.documentElement.style.getPropertyValue('--mobile-header-height')) {
+        document.documentElement.style.removeProperty('--mobile-header-height')
+      }
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
     const observer = new ResizeObserver(schedule)
@@ -44,6 +57,7 @@ export function SiteFooter({ currentStep, configuration, dealerAccess, dealerBra
       observer.disconnect(); cancelAnimationFrame(frame)
       window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule)
       app.style.removeProperty('--footer-viewport-overlap'); app.style.removeProperty('--builder-shell-top'); app.style.removeProperty('--site-footer-height')
+      document.documentElement.style.removeProperty('--mobile-header-height')
     }
   }, [currentStep])
 

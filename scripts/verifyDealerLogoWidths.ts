@@ -4,8 +4,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import dealerContext from '../api/dealer-context'
 import {
-  LOGO_BOX,
-  LOGO_WIDTH_STEPS,
+  LOGO_WIDTH_LIMITS,
   logoWidthScale,
   automaticLogoWidth,
   clampLogoWidth,
@@ -104,52 +103,41 @@ const wide = { width: 1600, height: 400 }
 const square = { width: 800, height: 800 }
 const tall = { width: 400, height: 900 }
 const small = { width: 120, height: 40 }
-// Never wider than the location, never taller than it.
-assert.equal(largestLogoWidth('header', false, wide), 288) // 72 px tall at 4:1
-assert.equal(largestLogoWidth('hero', false, wide), 560)
-assert.equal(largestLogoWidth('header', false, square), 72)
-assert.equal(largestLogoWidth('hero', false, square), 165)
-assert.equal(largestLogoWidth('hero', false, tall), 73)
-assert.equal(largestLogoWidth('header', true, wide), 288)
-assert.equal(largestLogoWidth('hero', true, wide), 294)
-assert.deepEqual(logoWidthRange('header', false, tall), { min: 32, max: 32 })
-assert.deepEqual(logoWidthRange('hero', false, wide), { min: 60, max: 560 })
+// A saved width may use the full 16–720 range. It is not clipped to the old location box,
+// and it is never wider than the file.
+assert.equal(largestLogoWidth('header', false, wide), 720)
+assert.equal(largestLogoWidth('hero', false, wide), 720)
+assert.equal(largestLogoWidth('header', false, square), 720)
+assert.equal(largestLogoWidth('hero', false, square), 720)
+assert.equal(largestLogoWidth('hero', false, tall), 400)
+assert.equal(largestLogoWidth('header', true, wide), 720)
+assert.equal(largestLogoWidth('hero', true, small), 120)
+assert.equal(largestLogoWidth('footer', false, null), LOGO_WIDTH_LIMITS.max)
+assert.deepEqual(logoWidthRange('header', false, tall), { min: 40, max: 400 })
+assert.deepEqual(logoWidthRange('hero', false, wide), { min: 60, max: 720 })
+assert.deepEqual(logoWidthRange('footer', false, small), { min: 40, max: 120 })
 // Automatic size is what the page shows today without a width, and never enlarges the file.
 assert.equal(automaticLogoWidth('hero', false, wide), 560)
 assert.equal(automaticLogoWidth('header', false, wide), 288)
 assert.equal(automaticLogoWidth('header', false, small), 120)
 assert.equal(automaticLogoWidth('hero', false, null), null)
-assert.equal(clampLogoWidth(9000, 'hero', false, wide), 560)
+assert.equal(clampLogoWidth(9000, 'hero', false, wide), 720)
 assert.equal(clampLogoWidth(1, 'hero', false, wide), 60)
-// Smaller screens shrink a saved width by the same ratio the automatic size already shrinks.
+assert.equal(clampLogoWidth(480, 'footer', false, wide), 480)
+// Narrow screens do not scale a saved width down. The column's max-width does that.
 assert.equal(logoWidthScale('header', false, 1440), 1)
-assert.equal(logoWidthScale('header', false, 768), 220 / 330)
-assert.equal(logoWidthScale('header', false, 390), 155 / 330)
-assert.equal(logoWidthScale('hero', false, 768), 1)
-assert.equal(logoWidthScale('hero', false, 390), 360 / 560)
-assert.equal(logoWidthScale('hero', true, 390), 180 / 340)
-assert.equal(scaledLogoWidth(330, 'header', false, 390), 155)
-for (const [area, kinds] of Object.entries(LOGO_WIDTH_STEPS) as Array<[keyof typeof LOGO_WIDTH_STEPS, (typeof LOGO_WIDTH_STEPS)['header']]>) {
-  for (const [kind, steps] of Object.entries(kinds) as Array<['single' | 'pair', Array<{ maxViewport: number; scale: number }>]>) {
-    for (const step of steps) {
-      assert.ok(step.scale > 0 && step.scale <= 1)
-      // A saved width at the desktop limit lands exactly on that breakpoint's existing limit.
-      assert.ok(Math.abs(scaledLogoWidth(LOGO_BOX[area][kind].width, area, kind === 'pair', step.maxViewport) - LOGO_BOX[area][kind].width * step.scale) < 1e-9)
-    }
-  }
-}
-// The CSS uses the same numbers as the TypeScript, at the same breakpoints.
+assert.equal(logoWidthScale('header', false, 768), 1)
+assert.equal(logoWidthScale('header', false, 390), 1)
+assert.equal(logoWidthScale('hero', false, 390), 1)
+assert.equal(logoWidthScale('hero', true, 390), 1)
+assert.equal(logoWidthScale('footer', false, 390), 1)
+assert.equal(scaledLogoWidth(480, 'header', false, 390), 480)
+assert.equal(scaledLogoWidth(720, 'footer', true, 560), 720)
 const css = await readFile(new URL('../src/styles/logoWidth.css', import.meta.url), 'utf8')
-for (const [area, kinds] of Object.entries(LOGO_WIDTH_STEPS)) {
-  for (const [kind, steps] of Object.entries(kinds)) {
-    for (const step of steps) {
-      const block = css.split('@media (max-width: ' + step.maxViewport + 'px)')[1]?.split('\n}\n')[0] ?? ''
-      const selector = kind === 'pair' ? `.dealer-brand-mark--pair img[data-logo-area="${area}"]` : `.dealer-brand-mark img[data-logo-area="${area}"]`
-      const line = block.split('\n').find((text) => text.trim().startsWith(selector))
-      assert.ok(line, `${area} ${kind} rule at ${step.maxViewport}px`)
-      assert.ok(line.includes(`--logo-w-scale: ${step.scale.toFixed(6).replace(/0+$/, '')}`), `${area} ${kind} ${step.maxViewport}px scale ${step.scale}`)
-    }
-  }
-}
+assert.match(css, /\.dealer-logo-frame \{[^}]*width: var\(--logo-w\);/)
+assert.match(css, /\.dealer-logo-frame img \{[^}]*max-height: none !important;/)
+assert.match(css, /\.dealer-logo-frame img \{[^}]*object-fit: contain !important;/)
+assert.match(css, /max-width: 100%/)
+assert.doesNotMatch(css, /--logo-w-scale:\s*0/)
 
-console.log('Verified saved logo widths reach the Door Builder, unset widths keep the automatic size, bad values are dropped, the lookup works before the migration, and the shared sizing math matches the CSS.')
+console.log('Verified saved logo widths reach the Door Builder, unset widths keep the automatic size, bad values are dropped, the lookup works before the migration, and a saved width stays its real px size up to 720.')

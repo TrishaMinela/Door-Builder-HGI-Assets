@@ -2,11 +2,12 @@
  * Optional dealer logo widths, shared by the Portal draft preview and the live Door Builder.
  * Keep this file identical in both repos (src/utils/logoWidth.ts), next to src/styles/logoWidth.css.
  *
- * A saved width is the DESKTOP width in CSS px for one logo in one location (header or hero).
- * Null means automatic: the size each site shows today, untouched.
- * Smaller screens scale the width by the same ratio the existing layout already shrinks
- * (see LOGO_WIDTH_STEPS and logoWidth.css), and the logo never grows taller than its
- * location's max height, so it keeps its aspect ratio and is never stretched or cropped.
+ * A saved width is the CSS width in px for one logo in one location (header, hero, or footer).
+ * It is the same number on every screen, from 16 to 720. A narrow column shrinks it with
+ * max-width: 100% (logoWidth.css) so the row never overflows. Null means automatic: the size
+ * each location shows today, untouched.
+ * The logo keeps its aspect ratio (height: auto, object-fit: contain). It is never stretched,
+ * and the page does not draw it wider than the file's own pixel width.
  */
 
 export type LogoWidthArea = 'header' | 'hero' | 'footer'
@@ -14,8 +15,8 @@ export type LogoWidthArea = 'header' | 'hero' | 'footer'
 export const LOGO_WIDTH_LIMITS = { min: 16, max: 720 } as const
 
 /**
- * Desktop size limits of each location today, in px. Two logos in the hero share a 640px row and each
- * gets at most 46% of it (294px). These are also the automatic size limits.
+ * Desktop size of each location when no width is saved. These limits are only the automatic
+ * size. A saved width is not clipped to this box.
  */
 export const LOGO_BOX: Record<LogoWidthArea, { single: { width: number; height: number }; pair: { width: number; height: number } }> = {
   header: { single: { width: 330, height: 72 }, pair: { width: 320, height: 72 } },
@@ -23,30 +24,8 @@ export const LOGO_BOX: Record<LogoWidthArea, { single: { width: number; height: 
   footer: { single: { width: 220, height: 56 }, pair: { width: 160, height: 48 } },
 }
 
-/** Smallest slider value offered for a location. Tall logos may go lower if that is all that fits. */
+/** Smallest slider value offered for a location. */
 export const LOGO_WIDTH_SLIDER_MIN: Record<LogoWidthArea, number> = { header: 40, hero: 60, footer: 40 }
-
-/**
- * How much smaller each location gets on narrower screens, as a share of the desktop width.
- * Each step is an existing max-width breakpoint of the Door Builder (styles.css, home.css, logoPair.css):
- * the location's width cap there divided by its desktop cap, so a saved width shrinks exactly like the
- * automatic size does. logoWidth.css uses the same numbers. The Portal's 390px mobile preview uses the
- * steps that apply at 390px.
- */
-export const LOGO_WIDTH_STEPS: Record<LogoWidthArea, Record<'single' | 'pair', Array<{ maxViewport: number; scale: number }>>> = {
-  header: {
-    single: [{ maxViewport: 900, scale: 220 / 330 }, { maxViewport: 560, scale: 155 / 330 }],
-    pair: [{ maxViewport: 900, scale: 220 / 320 }, { maxViewport: 560, scale: 150 / 320 }],
-  },
-  hero: {
-    single: [{ maxViewport: 700, scale: 360 / 560 }],
-    pair: [{ maxViewport: 700, scale: 280 / 340 }, { maxViewport: 560, scale: 180 / 340 }],
-  },
-  footer: {
-    single: [{ maxViewport: 900, scale: 160 / 220 }, { maxViewport: 560, scale: 120 / 220 }],
-    pair: [{ maxViewport: 900, scale: 120 / 160 }, { maxViewport: 560, scale: 96 / 160 }],
-  },
-}
 
 /** A stored width, or null when it is missing, not a whole number, or out of range. */
 export function normalizeLogoWidth(value: unknown): number | null {
@@ -63,16 +42,16 @@ function box(area: LogoWidthArea, pair: boolean) {
   return pair ? LOGO_BOX[area].pair : LOGO_BOX[area].single
 }
 
-/** The widest a logo can be shown in a location on desktop without growing taller than the location. */
-export function largestLogoWidth(area: LogoWidthArea, pair: boolean, natural: LogoNaturalSize | null): number {
-  const limit = box(area, pair)
-  if (!natural || natural.width <= 0 || natural.height <= 0) return limit.width
-  const fit = Math.min(limit.width, Math.round(limit.height * (natural.width / natural.height)))
-  // Never offer a width above the file's own pixel width. Enlarging a small logo only blurs it.
-  return Math.max(LOGO_WIDTH_LIMITS.min, Math.min(fit, natural.width))
+/**
+ * Widest width the slider may offer. The location box no longer caps it.
+ * Never wider than the file: enlarging a small logo only blurs it.
+ */
+export function largestLogoWidth(_area: LogoWidthArea, _pair: boolean, natural: LogoNaturalSize | null): number {
+  if (!natural || natural.width <= 0 || natural.height <= 0) return LOGO_WIDTH_LIMITS.max
+  return Math.max(LOGO_WIDTH_LIMITS.min, Math.min(LOGO_WIDTH_LIMITS.max, natural.width))
 }
 
-/** Slider range for a logo in a location. Never wider than the location, never taller than it. */
+/** Slider range for a logo in a location. */
 export function logoWidthRange(area: LogoWidthArea, pair: boolean, natural: LogoNaturalSize | null) {
   const max = largestLogoWidth(area, pair, natural)
   const min = Math.min(LOGO_WIDTH_SLIDER_MIN[area], max)
@@ -106,16 +85,15 @@ export function logoWidthAttributes(area: LogoWidthArea, width: number | null | 
   return { 'data-logo-area': area, 'data-logo-width': String(safe), style: { '--logo-w': `${safe}px` } }
 }
 
-/** Share of the desktop width used at a viewport width (1 on desktop). */
-export function logoWidthScale(area: LogoWidthArea, pair: boolean, viewport: number): number {
-  let scale = 1
-  for (const step of LOGO_WIDTH_STEPS[area][pair ? 'pair' : 'single']) {
-    if (viewport <= step.maxViewport) scale = step.scale
-  }
-  return scale
+/**
+ * Saved widths are not scaled down at breakpoints. Narrow screens use max-width: 100%
+ * on the column instead, so a 480px logo stays 480px wherever the column is at least that wide.
+ */
+export function logoWidthScale(_area: LogoWidthArea, _pair: boolean, _viewport: number): number {
+  return 1
 }
 
-/** Width the CSS asks for at a viewport width, before the location's max width and max height apply. */
+/** Width the CSS asks for. The column may still shrink it with max-width: 100%. */
 export function scaledLogoWidth(width: number, area: LogoWidthArea, pair: boolean, viewport: number): number {
   return width * logoWidthScale(area, pair, viewport)
 }
