@@ -121,7 +121,8 @@ try {
     // 2. Reduced hero width; header width set too and stays independent.
     await open(page, { ...base, logoHeroWidth: 300, logoHeaderWidth: 200 })
     const reduced = await measure(page, hero)
-    near(reduced.width, 300 * logoWidthScale('hero', false, viewport), `${name} hero 300`)
+    const heroRoom = await page.locator('.dealer-hero-logo').evaluate((element) => element.getBoundingClientRect().width)
+    near(reduced.width, Math.min(300 * logoWidthScale('hero', false, viewport), heroRoom), `${name} hero 300`, 2)
     near(reduced.width / reduced.height, shapes.pswLike.ratio, `${name} hero ratio`, 0.03)
     assert.ok(reduced.height <= reduced.maxHeight + 0.5)
     await noOverflow(page, `${name} reduced hero`)
@@ -131,9 +132,10 @@ try {
     // The header on other pages uses the header width; the hero width does not leak into it.
     await open(page, { ...base, logoHeroWidth: 300, logoHeaderWidth: 200 }, 'builder')
     const pageHeader = await measure(page, header)
-    near(pageHeader.width, 200 * logoWidthScale('header', false, viewport), `${name} page header 200`)
+    const headerRoom = await page.locator('header .dealer-header-brand').evaluate((element) => element.getBoundingClientRect().width)
+    near(pageHeader.width, Math.min(200 * logoWidthScale('header', false, viewport), headerRoom), `${name} page header 200`, 2)
     await open(page, { ...base, logoHeroWidth: 520, logoHeaderWidth: 200 }, 'builder')
-    near((await measure(page, header)).width, pageHeader.width, `${name} header unchanged when hero width changes`)
+    near((await measure(page, header)).width, pageHeader.width, `${name} header unchanged when hero width changes`, 2)
     await noOverflow(page, `${name} builder header`)
 
     // 3. Header spot: shapes, every width inside the Studio range, never taller than the header.
@@ -141,7 +143,9 @@ try {
       await open(page, { ...base, logoUrl: file.url, logoPlacement: 'header', logoHeaderWidth: width })
       const box = await measure(page, header)
       assert.equal(box.attr, String(width))
-      assert.ok(box.height <= box.maxHeight + 0.5, `${name} ${shapeName} height ${box.height} within ${box.maxHeight}`)
+      if (Number.isFinite(box.maxHeight)) assert.ok(box.height <= box.maxHeight + 0.5, `${name} ${shapeName} height ${box.height} within ${box.maxHeight}`)
+      // A file narrower than the saved width is not enlarged.
+      if (shapeName === 'small') assert.ok(box.width <= 121, `${name} small logo stayed at the file width (${box.width})`)
       near(box.drawnRatio, file.ratio, `${name} ${shapeName} artwork ratio`, 0.02)
       await noOverflow(page, `${name} ${shapeName} header`)
       report.push(`${name} header ${shapeName} saved ${width} -> ${box.width.toFixed(1)}x${box.height.toFixed(1)}`)
@@ -168,14 +172,66 @@ try {
     await open(page, { ...base, logoDisplay: 'dual', logoSecondaryUrl: shapes.partner.url, logoPlacement: 'header', logoHeaderWidth: 320, logoSecondaryHeaderWidth: 320 })
     const headerPair = await page.locator('header .dealer-brand-mark--pair').evaluate((element) => ({ width: element.getBoundingClientRect().width, room: element.parentElement!.getBoundingClientRect().width, heights: [...element.querySelectorAll('img')].map((image) => [image.getBoundingClientRect().height, parseFloat(getComputedStyle(image).maxHeight)]) }))
     assert.ok(headerPair.width <= headerPair.room + 0.5, `${name} header pair at maximum fits`)
-    for (const [drawn, limit] of headerPair.heights) assert.ok(drawn <= limit + 0.5, `${name} header pair height ${drawn} within ${limit}`)
+    for (const [drawn, limit] of headerPair.heights) if (Number.isFinite(limit)) assert.ok(drawn <= limit + 0.5, `${name} header pair height ${drawn} within ${limit}`)
     await noOverflow(page, `${name} header pair at maximum`)
     report.push(`${name} pair hero 260/180 -> ${first.toFixed(1)}/${second.toFixed(1)}`)
+
+    // A wide saved logo keeps that width when the column can hold it, grows the header
+    // past the old 72px cap, and stays clear of the header actions and the step title.
+    await open(page, { ...base, logoPlacement: 'header', logoHomeWidth: 480, logoHeaderWidth: 200, logoInnerWidth: 420, logoFooterVariant: 'original', logoFooterWidth: 300 })
+    const wideHome = await measure(page, header)
+    const homeRoom = await page.locator('header .dealer-header-brand').evaluate((element) => element.getBoundingClientRect().width)
+    const expectedHome = Math.min(480, homeRoom)
+    near(wideHome.width, expectedHome, `${name} homepage header uses the saved width`, 2)
+    assert.ok(wideHome.height > 72, `${name} homepage header grew past 72px (${wideHome.height.toFixed(1)})`)
+    await noOverflow(page, `${name} wide homepage header`)
+    await page.screenshot({ path: `${shotDir}/wide-header-home-${viewport}.png` })
+    await open(page, { ...base, logoPlacement: 'header', logoHomeWidth: 480, logoHeaderWidth: 200, logoInnerWidth: 420, logoFooterVariant: 'original', logoFooterWidth: 300 }, 'builder')
+    const wideInner = await measure(page, header)
+    const innerRoom = await page.locator('header .dealer-header-brand').evaluate((element) => element.getBoundingClientRect().width)
+    near(wideInner.width, Math.min(420, innerRoom), `${name} inner header uses its own width`, 2)
+    if (homeRoom >= 480 && innerRoom >= 420) assert.ok(Math.abs(wideInner.width - wideHome.width) > 20, `${name} inner width stays independent of the homepage width`)
+    const footerLogo = await measure(page, 'footer .dealer-logo-frame img')
+    const footerRoom = await page.locator('footer .site-footer-branding').evaluate((element) => element.getBoundingClientRect().width)
+    near(footerLogo.width, Math.min(300, footerRoom), `${name} footer logo`, 2)
+    const separated = await page.evaluate(() => {
+      const logo = document.querySelector('header .dealer-brand-mark img')!.getBoundingClientRect()
+      const actions = document.querySelector('header .dealer-header-actions')!.getBoundingClientRect()
+      const heading = document.querySelector('.section-heading h1, .step-heading')?.getBoundingClientRect()
+      const headerBox = document.querySelector('header')!.getBoundingClientRect()
+      return {
+        overlapsActions: logo.right > actions.left + 1 && logo.bottom > actions.top + 1 && logo.top < actions.bottom - 1,
+        headingBelowHeader: !heading || heading.top >= headerBox.bottom - 1,
+      }
+    })
+    assert.equal(separated.overlapsActions, false, `${name} inner logo overlaps header actions`)
+    assert.equal(separated.headingBelowHeader, true, `${name} step title sits under the header`)
+    if (viewport >= 901) {
+      const scroller = await page.evaluate(() => {
+        const options = document.querySelector('.builder-options-scroll')
+        let node = options?.parentElement ?? null
+        while (node) {
+          const overflow = getComputedStyle(node).overflowY
+          if (overflow === 'auto' || overflow === 'scroll') break
+          node = node.parentElement
+        }
+        if (!node) return null
+        const header = document.querySelector('header')!.getBoundingClientRect()
+        return { overflow: getComputedStyle(node).overflowY, client: node.clientHeight, scroll: node.scrollHeight, top: node.getBoundingClientRect().top, headerBottom: header.bottom }
+      })
+      assert.ok(scroller, `${name} option list has a scrolling container`)
+      assert.equal(scroller!.overflow === 'auto' || scroller!.overflow === 'scroll', true)
+      assert.ok(scroller!.top >= scroller!.headerBottom - 1, `${name} option list starts below the header`)
+      assert.ok(scroller!.client > 80, `${name} option list keeps a viewport box`)
+    }
+    await noOverflow(page, `${name} wide builder header`)
+    await page.screenshot({ path: `${shotDir}/wide-header-builder-${viewport}.png` })
+    report.push(`${name} wide home ${wideHome.width.toFixed(0)}x${wideHome.height.toFixed(0)} inner ${wideInner.width.toFixed(0)} footer ${footerLogo.width.toFixed(0)}`)
 
     await page.close()
   }
   console.log(report.join('\n'))
-  console.log('Verified saved logo widths on desktop, tablet and mobile: unset widths unchanged, header and hero independent, shape kept, never taller than the location, no overflow.')
+  console.log('Verified saved logo widths on desktop, tablet and mobile: unset widths unchanged, saved widths keep their px size, header and hero stay independent, aspect ratio kept, no overflow.')
 } finally {
   await browser?.close()
   server.kill()
