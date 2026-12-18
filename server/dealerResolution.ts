@@ -40,6 +40,8 @@ type DealerRow = {
   primary_color: string | null
   secondary_color: string | null
   website: string | null
+  phone?: string | null
+  zip?: string | null
   heading_font_family: string | null
   heading_font_weight: number | null
   heading_font_size: number | null
