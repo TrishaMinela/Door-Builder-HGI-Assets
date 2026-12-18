@@ -548,7 +548,7 @@ export function FindMyDoorPage({ embeddedBrand }: { embeddedBrand?: PublicDealer
     {!embeddedBrand && <header className="find-my-door-header">
       {/* The header logo always goes to this page's home, never to a saved logo website address. */}
       <a className="brand" href={finderHomeHref} aria-label="HGI Door Finder home" onClick={openFinderHome}>
-        {dealerBrand && logo ? <DealerBrandMark brand={dealerBrand} onDarkBackground={logo.usesDarkSurface} logoUrl={logo.logoUrl} secondaryLogoUrl={pageLogos?.showPair ? pageLogos.secondary?.logoUrl : null} contrastContainer={logo.needsContrastContainer} slots={pageSlots} /> : headerLogoOff ? null : <img src="/assets/branding/hgi-logo-black.webp" alt="Home Guard Industries" />}
+        {dealerBrand && logo ? <DealerBrandMark brand={dealerBrand} onDarkBackground={logo.usesDarkSurface} logoUrl={logo.logoUrl} secondaryLogoUrl={pageLogos?.showPair ? pageLogos.secondary?.logoUrl : null} contrastContainer={logo.needsContrastContainer} innerHeader slots={pageSlots} /> : headerLogoOff ? null : <img src="/assets/branding/hgi-logo-black.webp" alt="Home Guard Industries" />}
         <span className="app-name"><strong>HGI Door Finder</strong></span>
       </a>
       <a className="home-return find-my-door-builder-link" href={homeHref}>Door Builder</a>

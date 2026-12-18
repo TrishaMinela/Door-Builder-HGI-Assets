@@ -2,8 +2,9 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Globe, Mail, MapPin, Phone } from 'lucide-react'
 import { BetaFeedback } from './BetaFeedback'
 import { HgiAttribution } from './HgiAttribution'
+import { DealerBrandMark } from './DealerBrandMark'
 import type { PublicDealerBrand } from '../types/dealerBranding'
-import { dealerFooterContrast } from '../utils/dealerBranding'
+import { dealerFooterContrast, dealerFooterLogo } from '../utils/dealerBranding'
 import { footerPhone, footerWebsite, quoteRecipientName } from '../utils/dealerCopy'
 
 /** mainBrand: the root's saved Main HGI branding. The footer keeps the Home Guard logo and contact details, on its colors. */
@@ -11,6 +12,10 @@ type Props = { currentStep: string; configuration: Record<string, string>; deale
 
 export function SiteFooter({ currentStep, configuration, dealerAccess, dealerBrand, mainBrand = null }: Props) {
   const dealerSurfaceIsDark = dealerBrand ? dealerFooterContrast(dealerBrand).onDark : false
+  const footerBrand = dealerBrand ?? mainBrand
+  const savedFooterLogo = footerBrand ? dealerFooterLogo(footerBrand) : null
+  const secondFooterLogo = footerBrand ? dealerFooterLogo(footerBrand, true) : null
+  const firstFooterUrl = savedFooterLogo?.logoUrl ?? secondFooterLogo?.logoUrl
   const phone = footerPhone(dealerBrand?.phone, dealerBrand?.companyName)
   const website = footerWebsite(dealerBrand?.websiteUrl)
   const footerRef = useRef<HTMLElement>(null)
@@ -44,8 +49,13 @@ export function SiteFooter({ currentStep, configuration, dealerAccess, dealerBra
 
   return <footer className="site-footer shared-site-footer" ref={footerRef}>
     <div className="site-footer-branding">
+      {footerBrand && firstFooterUrl && <DealerBrandMark brand={footerBrand} logoUrl={firstFooterUrl} area="footer"
+        secondaryLogoUrl={savedFooterLogo ? secondFooterLogo?.logoUrl : null}
+        slots={savedFooterLogo ? ['primary', 'secondary'] : ['secondary']} />}
       {dealerBrand
-        ? <HgiAttribution onDarkBackground={dealerSurfaceIsDark} />
+        ? <HgiAttribution onDarkBackground={dealerSurfaceIsDark} compact={Boolean(firstFooterUrl)} />
+        : savedFooterLogo?.logoUrl
+        ? null
         : mainBrand
         ? <div className="hgi-attribution hgi-attribution--main"><a href="https://homeguardindustries.com" target="_blank" rel="noreferrer" aria-label="Home Guard Industries website"><img src={dealerFooterContrast(mainBrand).onDark ? '/assets/branding/hgi-logo-white.png' : '/assets/branding/hgi-logo-black.webp'} alt="Home Guard Industries" /></a></div>
         : <a className="site-footer-logo" href="https://homeguardindustries.com" target="_blank" rel="noreferrer" aria-label="Home Guard Industries website"><img src="/assets/branding/hgi-logo-white.png" alt="Home Guard Industries" /></a>}

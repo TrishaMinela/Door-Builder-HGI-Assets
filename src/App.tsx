@@ -2312,7 +2312,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
           <div className="dealer-header-brand">
             {showHeaderLogo && (
               <a className="dealer-brand-home" href={visualizerHomeHref} aria-label={`Go to ${brandLook.companyName} Door Builder home`} onClick={goHomeFromLogo}>
-                <DealerBrandMark brand={brandLook} onDarkBackground={dealerLogoLayout?.headerIsDark ?? false} logoUrl={dealerHeaderChoice?.logoUrl ?? null} secondaryLogoUrl={dealerHeaderLogos?.showPair ? dealerHeaderLogos.secondary?.logoUrl : null} contrastContainer={dealerHeaderChoice?.needsContrastContainer ?? false} slots={headerSlots} />
+                <DealerBrandMark brand={brandLook} onDarkBackground={dealerLogoLayout?.headerIsDark ?? false} logoUrl={dealerHeaderChoice?.logoUrl ?? null} secondaryLogoUrl={dealerHeaderLogos?.showPair ? dealerHeaderLogos.secondary?.logoUrl : null} contrastContainer={dealerHeaderChoice?.needsContrastContainer ?? false} innerHeader={screen !== 'home'} slots={headerSlots} />
               </a>
             )}
           </div>

@@ -22,9 +22,14 @@ type MainRow = {
   logo_generated_black_usable?: boolean | null
   logo_header_variant?: string | null
   logo_pages_variant?: string | null
+  logo_inner_variant?: string | null
+  logo_footer_variant?: string | null
   logo_placement?: string | null
   logo_header_width?: number | null
   logo_hero_width?: number | null
+  logo_home_width?: number | null
+  logo_inner_width?: number | null
+  logo_footer_width?: number | null
   logo_header_choice?: string | null
   logo_hero_choice?: string | null
   primary_color?: string | null
@@ -33,6 +38,7 @@ type MainRow = {
 }
 
 export const MAIN_HGI_COLUMNS = 'logo_url,logo_light_url,logo_black_url,logo_generated_light_url,logo_generated_light_usable,logo_generated_black_url,logo_generated_black_usable,logo_header_variant,logo_pages_variant,logo_placement,logo_header_width,logo_hero_width,logo_header_choice,logo_hero_choice,primary_color,secondary_color,door_builder_appearance'
+const MAIN_HGI_PLACEMENT_COLUMNS = 'logo_home_width,logo_inner_variant,logo_footer_variant,logo_inner_width,logo_footer_width'
 
 const HEX = /^#[0-9a-f]{6}$/i
 
@@ -69,15 +75,16 @@ export function mainHgiLogoUrl(value: string | null | undefined, supabaseUrl: st
 export function mainHgiHasBranding(row: MainRow): boolean {
   const appearance = appearanceFromStorage(row.door_builder_appearance)
   return Boolean(
-    row.logo_url || row.primary_color || row.secondary_color || row.logo_placement || row.logo_header_choice || row.logo_hero_choice
-    || row.logo_header_variant || row.logo_pages_variant || row.logo_header_width || row.logo_hero_width
+    row.logo_url || row.logo_light_url || row.logo_black_url || row.primary_color || row.secondary_color || row.logo_placement || row.logo_header_choice || row.logo_hero_choice
+    || row.logo_header_variant || row.logo_pages_variant || row.logo_inner_variant || row.logo_footer_variant
+    || row.logo_header_width || row.logo_hero_width || row.logo_home_width || row.logo_inner_width || row.logo_footer_width
     || (appearance && Object.keys(appearance).length),
   )
 }
 
 /**
  * Header and Footer are always explicit (saved, or today's white header / near-black footer), and secondaryColor is the
- * Header color, because the shared dealer code picks the automatic logo color (black on light, white on dark) from it.
+ * Header color. File selection is independent of that color.
  * Same rule as the Portal's mainHgiColors, so the Studio preview and this site choose the same logo file.
  */
 function mainHgiColors(row: MainRow) {
@@ -94,30 +101,20 @@ export function mainHgiBrandFromRow(row: MainRow, supabaseUrl: string): PublicDe
   if (!mainHgiHasBranding(row)) return null
   const logo = (value: string | null | undefined) => mainHgiLogoUrl(value, supabaseUrl)
   const uploaded = logo(row.logo_url)
-  // No uploaded logo: the built-in HGI logo files the root uses today (original = black art, white for dark surfaces).
-  const files = uploaded
-    ? {
-        logoUrl: uploaded,
-        logoLightUrl: logo(row.logo_light_url),
-        logoGeneratedLightUrl: logo(row.logo_generated_light_url),
-        logoGeneratedLightUsable: flag(row.logo_generated_light_usable),
-        logoBlackUrl: logo(row.logo_black_url),
-        logoGeneratedBlackUrl: logo(row.logo_generated_black_url),
-        logoGeneratedBlackUsable: flag(row.logo_generated_black_usable),
-        logoHeaderVariant: variant(row.logo_header_variant),
-        logoPagesVariant: variant(row.logo_pages_variant),
-      }
-    : {
-        logoUrl: MAIN_HGI_DEFAULT_LOGOS.original,
-        logoLightUrl: MAIN_HGI_DEFAULT_LOGOS.white,
-        logoGeneratedLightUrl: null,
-        logoGeneratedLightUsable: true,
-        logoBlackUrl: MAIN_HGI_DEFAULT_LOGOS.black,
-        logoGeneratedBlackUrl: null,
-        logoGeneratedBlackUsable: null,
-        logoHeaderVariant: null,
-        logoPagesVariant: null,
-      }
+  // Even without an uploaded Original, preserve independent White and Black files and choices.
+  const files = {
+    logoUrl: uploaded ?? MAIN_HGI_DEFAULT_LOGOS.original,
+    logoLightUrl: logo(row.logo_light_url) ?? (uploaded ? null : MAIN_HGI_DEFAULT_LOGOS.white),
+    logoGeneratedLightUrl: logo(row.logo_generated_light_url),
+    logoGeneratedLightUsable: flag(row.logo_generated_light_usable),
+    logoBlackUrl: logo(row.logo_black_url) ?? (uploaded ? null : MAIN_HGI_DEFAULT_LOGOS.black),
+    logoGeneratedBlackUrl: logo(row.logo_generated_black_url),
+    logoGeneratedBlackUsable: flag(row.logo_generated_black_usable),
+    logoHeaderVariant: variant(row.logo_header_variant),
+    logoPagesVariant: variant(row.logo_pages_variant),
+    logoInnerVariant: variant(row.logo_inner_variant),
+    logoFooterVariant: variant(row.logo_footer_variant),
+  }
   return {
     slug: MAIN_HGI_BRAND_SLUG,
     companyName: 'Home Guard Industries',
@@ -131,6 +128,9 @@ export function mainHgiBrandFromRow(row: MainRow, supabaseUrl: string): PublicDe
     logoSecondaryWebsiteUrl: null,
     logoHeaderWidth: normalizeLogoWidth(row.logo_header_width),
     logoHeroWidth: normalizeLogoWidth(row.logo_hero_width),
+    logoHomeWidth: normalizeLogoWidth(row.logo_home_width),
+    logoInnerWidth: normalizeLogoWidth(row.logo_inner_width),
+    logoFooterWidth: normalizeLogoWidth(row.logo_footer_width),
     logoSecondaryHeaderWidth: null,
     logoSecondaryHeroWidth: null,
     logoHeaderChoice: choice(row.logo_header_choice),
@@ -150,12 +150,18 @@ export async function resolveMainHgiBrand(): Promise<PublicDealerBrand | null> {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!supabaseUrl || !serviceRoleKey) return null
   try {
-    const query = new URLSearchParams({ select: MAIN_HGI_COLUMNS, limit: '2' })
-    const response = await fetch(`${supabaseUrl}/rest/v1/home_guard_settings?${query}`, {
-      headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` },
-      signal: AbortSignal.timeout(4000),
-    })
-    // 400 = the branding columns are not in the database yet. Built-in look.
+    const headers = { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}` }
+    const load = (select: string) => {
+      const query = new URLSearchParams({ select, limit: '2' })
+      return fetch(`${supabaseUrl}/rest/v1/home_guard_settings?${query}`, { headers, signal: AbortSignal.timeout(4000) })
+    }
+    let response = await load(`${MAIN_HGI_COLUMNS},${MAIN_HGI_PLACEMENT_COLUMNS}`)
+    if (!response.ok) {
+      const body = await response.text()
+      // Placement columns are optional. Any other failure keeps the built-in root look.
+      if (response.status !== 400 || !/logo_home_width|logo_inner_variant|logo_footer_variant|logo_inner_width|logo_footer_width/.test(body)) return null
+      response = await load(MAIN_HGI_COLUMNS)
+    }
     if (!response.ok) return null
     const rows = await response.json() as MainRow[]
     return rows.length === 1 ? mainHgiBrandFromRow(rows[0], supabaseUrl) : null

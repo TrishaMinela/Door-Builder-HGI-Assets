@@ -17,6 +17,10 @@ export type PublicDealerBrand = {
   logoGeneratedBlackUsable: boolean | null
   logoHeaderVariant: DealerLogoVariant | null
   logoPagesVariant: DealerLogoVariant | null
+  /** Inner header override. Null inherits the saved header variant. */
+  logoInnerVariant?: DealerLogoVariant | null
+  /** Null keeps Home Guard attribution. */
+  logoFooterVariant?: DealerLogoVariant | null
   logoPlacement: 'header' | 'hero'
   logoDisplay?: 'single' | 'dual'
   logoSecondaryUrl?: string | null
@@ -28,20 +32,32 @@ export type PublicDealerBrand = {
   logoSecondaryGeneratedBlackUsable?: boolean | null
   logoSecondaryHeaderVariant?: DealerLogoVariant | null
   logoSecondaryPagesVariant?: DealerLogoVariant | null
+  logoSecondaryInnerVariant?: DealerLogoVariant | null
+  logoSecondaryFooterVariant?: DealerLogoVariant | null
   logoWebsiteUrl?: string | null
   logoSecondaryWebsiteUrl?: string | null
   /** Optional saved desktop widths in px. Missing or null keeps the automatic size. See utils/logoWidth.ts. */
   logoHeaderWidth?: number | null
   logoHeroWidth?: number | null
+  /** Homepage and inner header widths independently inherit logoHeaderWidth when unset. */
+  logoHomeWidth?: number | null
+  logoInnerWidth?: number | null
+  /** Footer logo width. Null keeps the footer's automatic size. */
+  logoFooterWidth?: number | null
   logoSecondaryHeaderWidth?: number | null
   logoSecondaryHeroWidth?: number | null
+  logoSecondaryHomeWidth?: number | null
+  logoSecondaryInnerWidth?: number | null
+  logoSecondaryFooterWidth?: number | null
   /** Optional saved logo per location. Null on both keeps logoPlacement + logoDisplay. See utils/logoLocations.ts. */
   logoHeaderChoice?: LogoLocationChoice | null
   logoHeroChoice?: LogoLocationChoice | null
   primaryColor: string | null
   secondaryColor: string | null
   websiteUrl: string | null
+  /** Dealer profile phone. Null or missing falls back to Home Guard's phone in the footer. */
   phone?: string | null
+  /** Dealer profile ZIP. Used only as a form placeholder, never as the customer's ZIP. */
   zip?: string | null
   headingFontFamily: string | null
   headingFontWeight: number | null
