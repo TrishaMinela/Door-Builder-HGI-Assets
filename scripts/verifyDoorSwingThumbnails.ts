@@ -14,10 +14,18 @@ try {
   })
   await mkdir('/tmp/hgi-swing-cards', { recursive: true })
   browser = await chromium.launch({ channel: 'chrome', headless: true })
-  for (const width of [1440, 820, 390, 320]) {
+  for (const dealer of [false, true]) for (const width of [1440, 820, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 1100 } })
     await page.route('**/api/**', route => route.abort())
-    await page.goto('http://127.0.0.1:5195/')
+    await page.route('**/api/dealer-context?slug=swing-test', route => route.fulfill({ status: 200, json: {
+      available: true, dealer: { slug: 'swing-test', companyName: 'Swing Test Dealer', logoUrl: null, logoLightUrl: null,
+        primaryColor: '#2456a6', secondaryColor: '#f0b429', websiteUrl: 'https://dealer.example.com/',
+        headingFontFamily: 'georgia', headingFontWeight: 700, headingFontSize: 60,
+        bodyFontFamily: 'arial', bodyFontWeight: 400, bodyFontSize: 16 },
+    } }))
+    await page.goto(`http://127.0.0.1:5195/${dealer ? 'swing-test' : ''}`)
+    await page.getByRole('button', { name: 'Start Building Your Door', exact: true }).waitFor()
+    assert.equal(await page.locator('.dealer-cobranded').count(), dealer ? 1 : 0)
     await page.getByRole('button', { name: 'Start Building Your Door', exact: true }).click()
     const guide = page.getByRole('button', { name: 'Start Configuring', exact: true })
     if (await guide.isVisible()) await guide.click()
@@ -36,14 +44,14 @@ try {
         contained: bounds.top >= wrapper.top && bounds.bottom <= wrapper.bottom && bounds.left >= wrapper.left && bounds.right <= wrapper.right,
         separate: bounds.bottom <= copy.top, width: card.getBoundingClientRect().width, height: card.getBoundingClientRect().height }
     }))
-    assert.deepEqual(metrics.map(item => item.src), ['lhi', 'lho', 'rhi', 'rho'].map(id => `/assets/door-swing/${id}.webp`))
+    assert.deepEqual(metrics.map(item => item.src), ['lhi', 'lho', 'rhi', 'rho'].map(id => `/assets/door-swing/${id}.svg`))
     for (const item of metrics) { assert.equal(item.fit, 'contain'); assert.ok(item.loaded && item.contained && item.separate) }
     for (const item of metrics) {
       assert.equal(item.position, '50% 50%')
       assert.ok(Math.abs(item.wrapperWidth - item.wrapperHeight) < 1, 'Swing image container must be square')
     }
     for (const dimension of ['width', 'height'] as const) assert.ok(Math.max(...metrics.map(m => m[dimension])) - Math.min(...metrics.map(m => m[dimension])) < 1)
-    await page.locator('.options-grid:has(.door-swing-image)').screenshot({ path: `/tmp/hgi-swing-cards/after-${width}.png` })
+    await page.locator('.options-grid:has(.door-swing-image)').screenshot({ path: `/tmp/hgi-swing-cards/${dealer ? 'dealer' : 'hgi'}-svg-${width}.png` })
     for (const card of await page.locator('.door-swing-card').all()) {
       await card.click()
       assert.equal(await card.getAttribute('aria-pressed'), 'true')

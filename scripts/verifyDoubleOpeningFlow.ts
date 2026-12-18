@@ -40,7 +40,7 @@ try {
     const card = (label: RegExp) => page.locator('.builder-options-scroll .option-card').filter({ has: page.locator('strong').filter({ hasText: label }) }).click()
     await next(); await next()
     assert.deepEqual(await page.locator('.builder-options-scroll .option-card strong').allTextContents(), ['LHI – Left Hand Inswing', 'RHI – Right Hand Inswing'])
-    assert.deepEqual(await page.locator('.door-swing-image').evaluateAll(images => images.map(image => image.getAttribute('src'))), ['/assets/door-swing/lhi.webp','/assets/door-swing/rhi.webp'])
+    assert.deepEqual(await page.locator('.door-swing-image').evaluateAll(images => images.map(image => image.getAttribute('src'))), ['/assets/door-swing/lhi.svg','/assets/door-swing/rhi.svg'])
     for (const id of ['LHI','RHI'] as const) {
       await card(new RegExp(`^${id} `))
       const leaf = id === 'LHI' ? 'right' : 'left'

@@ -26,10 +26,10 @@ const LEGACY_S = new Set(['clear', 'clear-low-e', 's-clear-s5', 's-clear-s5l', '
 const F48_GLASS = new Set(['f48-clear-f1248', 'f48-clear-f1248l', 'f48-clear-f648l', 'f48-clear-nonstock', 'f48-blinds-white', 'f48-clic-nogrid', 'f48-clic-ext-12l', 'ashbury', 'berkley', 'briselle', 'cadence', 'calandra', 'courtyard', 'crosswalk', 'cyndi', 'dorian-nickel', 'dorian-patina', 'edgewood', 'elegant-black-white', 'elegant-nickel', 'elegant-patina', 'empire', 'fragrance', 'garrison', 'grace-nickel', 'grace-patina', 'heirlooms-brass', 'heirlooms-nickel', 'high-point', 'jameston', 'majestic-nickel', 'majestic-patina', 'margate', 'metro', 'mistify', 'mohave', 'monterey-nickel', 'monterey-patina', 'neo', 'nouveau-nickel', 'nouveau-patina', 'oak-park', 'paris', 'pembrook', 'prestige', 'rill', 'riverwood', 'sterling', 'topaz', 'vilano', 'vincraft', 'waterside', 'baroque', 'blanca', 'chinchilla', 'cumulus', 'double-water', 'micro-granite', 'rain', 'streamed', 'vapor', 'wide-reed', 'f48-clear-grids', 'f48-clear-no-grids'])
 
 const DOOR_SWINGS: DoorSwing[] = [
-  { id: 'LHI', name: 'Left Hand Inswing', image: '/assets/door-swing/lhi.webp' },
-  { id: 'LHO', name: 'Left Hand Outswing', image: '/assets/door-swing/lho.webp' },
-  { id: 'RHI', name: 'Right Hand Inswing', image: '/assets/door-swing/rhi.webp' },
-  { id: 'RHO', name: 'Right Hand Outswing', image: '/assets/door-swing/rho.webp' },
+  { id: 'LHI', name: 'Left Hand Inswing', image: '/assets/door-swing/lhi.svg' },
+  { id: 'LHO', name: 'Left Hand Outswing', image: '/assets/door-swing/lho.svg' },
+  { id: 'RHI', name: 'Right Hand Inswing', image: '/assets/door-swing/rhi.svg' },
+  { id: 'RHO', name: 'Right Hand Outswing', image: '/assets/door-swing/rho.svg' },
 ]
 
 const sideliteCatalogs: Record<SideliteStyleId, { id: string; name: string; asset?: string; category?: string }[]> = {

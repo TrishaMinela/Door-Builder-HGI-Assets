@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+  <title id="title">RHO – Right Hand Outswing</title>
+  <desc id="desc">Vector reproduction of the existing RHO swing diagram. Outside above; inside below. Geometry and arrow direction retained from the reference artwork.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#000"/></marker></defs>
+  <rect width="640" height="640" fill="#fff"/>
+  <g fill="#000" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" text-anchor="middle">
+    <text x="320" y="90">OUTSIDE</text>
+    <text x="320" y="594">INSIDE</text>
+  </g>
+  <g fill="#000"><rect x="24" y="356" width="196" height="30"/><rect x="420" y="356" width="196" height="30"/></g>
+  <polygon points="420,363 277,220 265,232 408,375" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="miter"/>
+  <path d="M420 348h12v30h-12z" fill="white" stroke="black" stroke-width="3"/>
+  <path d="M218 343 C219 291 239 252 263 229" fill="none" stroke="#000" stroke-width="4" stroke-dasharray="12 9" marker-end="url(#arrow)"/>
+</svg>

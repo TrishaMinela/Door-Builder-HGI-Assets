@@ -370,10 +370,10 @@ const signatureGrainChoices = (['Cherry', 'Fir', 'Mahogany', 'Oak'] as const).ma
   image: grainThumbnails[grain],
 }))
 const doorSwingOptions: DoorSwing[] = [
-  { id: 'LHI', name: 'Left Hand Inswing', image: '/assets/door-swing/lhi.webp' },
-  { id: 'LHO', name: 'Left Hand Outswing', image: '/assets/door-swing/lho.webp' },
-  { id: 'RHI', name: 'Right Hand Inswing', image: '/assets/door-swing/rhi.webp' },
-  { id: 'RHO', name: 'Right Hand Outswing', image: '/assets/door-swing/rho.webp' },
+  { id: 'LHI', name: 'Left Hand Inswing', image: '/assets/door-swing/lhi.svg' },
+  { id: 'LHO', name: 'Left Hand Outswing', image: '/assets/door-swing/lho.svg' },
+  { id: 'RHI', name: 'Right Hand Inswing', image: '/assets/door-swing/rhi.svg' },
+  { id: 'RHO', name: 'Right Hand Outswing', image: '/assets/door-swing/rho.svg' },
 ]
 const hardwareStyleGroups = [...hardwareOptions.reduce((groups, option) => {
   const key = `${option.manufacturer}|${option.style}`
