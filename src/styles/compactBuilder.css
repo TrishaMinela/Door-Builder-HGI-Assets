@@ -180,7 +180,7 @@
   html[data-hgi-embed] .review-step .attachment-card {
     padding: 8px 12px;
   }
-  html[data-hgi-embed] .review-step .builder-actions:not(:has(button)) {
+  .review-step .builder-actions:not(:has(button)) {
     display: none;
   }
 

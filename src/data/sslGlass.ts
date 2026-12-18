@@ -8,7 +8,7 @@ const asset = (code: string) => `/assets/hgi-assets/Sidelites/SSL/Glass/SSL${cod
 const option = (code: string, name: string, category: SideliteGlassCategory = 'decorative'): SideliteGlassOption => ({ id: code.toLowerCase(), name, category, asset: asset(code) })
 
 export const sslGlassCategories = [
-  { id: 'clear', name: 'Clear Glass', image: '/assets/glass/thumbnails/Clear.webp' },
+  { id: 'clear', name: 'Clear Glass', image: '/assets/glass/thumbnails/Clear-option.webp' },
   { id: 'decorative', name: 'Decorative Glass', image: '/assets/glass/thumbnails/Decorative.webp' },
   { id: 'privacy', name: 'Privacy Glass', image: '/assets/glass/thumbnails/Privacy.webp' },
   { id: 'clic', name: 'CLiC Glass', image: '/assets/glass/thumbnails/CLIC.webp' },

@@ -9,11 +9,12 @@ export function sidelitePreviewLabel(position: SideliteInput, swing: DoorSwing['
   const placement = sidelitePlacement(position, swing, type)
   if (placement === 'none') return 'None'
   const side = placement === 'both' ? 'Both' : placement === 'left' ? 'Left' : 'Right'
+  if (!style) return `${placement === 'both' ? 'Both sides' : side} · Slab not selected`
   // Use the named CR14 opening rather than displaying the legacy CR14SL code.
   const craftsman = catalogDoorStyles.find(item => item.code === 'CR14')
   const name = style?.toLowerCase() === 'cr14sl' && craftsman
     ? `${doorStyleDisplayName(craftsman)} Side Lite` : sideliteStyleDisplayName(style)
-  const description = !glass ? 'Not selected'
+  const description = !glass ? 'Glass not selected'
     : glass.gridLocation ? [glass.gridStyle === 'Prairie' ? 'Prairie' : glass.gridPattern,
       glass.gridColor, glass.gridLocation === 'SDL' ? 'SDL' : null].filter(Boolean).join(' ') || 'Grids'
     : glass.glassCategory === 'Clear Glass' ? 'Clear Glass' : glassDisplayName(glass.glass)

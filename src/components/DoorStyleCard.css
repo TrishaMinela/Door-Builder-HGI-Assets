@@ -1,4 +1,4 @@
-/* Keep the shared equal-height measurement and image region, without a title
+/* Keep the shared equal-height measurement and image region, with a title
    region on door-style cards. Other option card types are unchanged. */
 .configuration-step .builder-options-scroll [data-equal-product-grid].door-style-product-grid {
   --product-image-height: clamp(156px,18vw,204px);
@@ -19,6 +19,17 @@
 .configuration-step .builder-options-scroll [data-equal-product-grid] .door-image-card .option-copy.door-image-actions {
   align-items: center;
   padding: 8px;
+}
+.door-image-name {
+  display: block;
+  width: 100%;
+  margin: 0;
+  color: var(--black);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .door-details-trigger {
   display: inline-flex;
