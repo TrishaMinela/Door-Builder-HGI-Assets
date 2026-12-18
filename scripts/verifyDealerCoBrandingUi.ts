@@ -73,7 +73,7 @@ try {
     assert.equal(await page.getByRole('link', { name: 'Email Home Guard Industries' }).count(), 0)
     assert.equal(await page.getByRole('link', { name: 'View Home Guard Industries on Google Maps' }).count(), 0)
     assert.equal(await page.getByRole('link', { name: 'Call Home Guard Industries at 1-800-525-1885' }).count(), 1)
-    assert.equal(await page.getByRole('link', { name: 'Visit the Home Guard Industries website' }).count(), 1)
+    assert.equal(await page.getByRole('link', { name: 'Visit the TEST Dealer - Portal Access QA website' }).count(), 1)
     assert.equal(await page.locator('header').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(240, 180, 41)')
     assert.equal(await page.locator('header').evaluate(element => getComputedStyle(element).color), 'rgb(0, 0, 0)')
     assert.equal(await page.locator('.start-building').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(36, 86, 166)')
