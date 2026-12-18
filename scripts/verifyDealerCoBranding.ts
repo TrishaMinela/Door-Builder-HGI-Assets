@@ -83,6 +83,8 @@ assert.deepEqual(available.body, {
     primaryColor: dealer.primary_color,
     secondaryColor: dealer.secondary_color,
     websiteUrl: 'https://dealer.example.com/home',
+    phone: null,
+    zip: null,
     headingFontFamily: null, headingFontWeight: null, headingFontSize: null,
     bodyFontFamily: null, bodyFontWeight: null, bodyFontSize: null,
     customHeadingFontUrl: null, customHeadingFontName: null, customHeadingFontWeight: null,
