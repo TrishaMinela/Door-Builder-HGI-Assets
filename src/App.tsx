@@ -20,6 +20,7 @@ import { DealerBrandMark } from './components/DealerBrandMark'
 import type { PublicDealerBrand } from './types/dealerBranding'
 import { isMainHgiBrand } from './utils/mainHgiBrand'
 import { dealerBrandStyle, dealerCustomFontCss, dealerHeroShowsLogo, dealerLocationLogos, dealerLogoAnchor, dealerLogoLocations, dealerLogoPlacement, isLightBrandColor } from './utils/dealerBranding'
+import { quoteRecipientName, reviewDescription, REVIEW_HEADING, zipPlaceholder } from './utils/dealerCopy'
 import { appearanceMode } from './utils/doorBuilderAppearance'
 import { sortByDisplayLabel } from './utils/sortByDisplayLabel'
 import { validOptionId } from './utils/optionSelection'
@@ -397,7 +398,7 @@ function glassGroupKey(option: GlassOption) {
 }
 
 const glassCategoryChoices: { id: GlassCategory; name: string; description: string; image: string }[] = [
-  { id: 'clear', name: 'Clear Glass', description: 'Clear glass and clear grille options.', image: '/assets/glass/thumbnails/Clear.webp' },
+  { id: 'clear', name: 'Clear Glass', description: 'Clear glass and clear grille options.', image: '/assets/glass/thumbnails/Clear-option.webp' },
   { id: 'decorative', name: 'Decorative Glass', description: 'Decorative glass designs and caming finishes.', image: '/assets/glass/thumbnails/Decorative.webp' },
   { id: 'privacy', name: 'Privacy Glass', description: 'Textured glass designed for added privacy.', image: '/assets/glass/thumbnails/Privacy.webp' },
   { id: 'blinds', name: 'Mini Blinds', description: 'Glass options with integrated mini blinds.', image: '/assets/glass/thumbnails/Blinds.webp' },
@@ -459,8 +460,19 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
   const [screen, setScreen] = useState<'home' | 'builder' | 'customer-form' | 'visualizer'>(resume === 'customer-form' ? 'customer-form' : resume ? 'builder' : visualizeLaunch ? (visualizeSkipsForm ? 'visualizer' : 'customer-form') : findMyDoorLaunch || embedded ? 'builder' : 'home')
 
   useEffect(() => {
-    if (!dealerBrand) return
+    const namedBrand = dealerBrand ?? mainBrand
+    if (!namedBrand) return
     const previousTitle = document.title
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    const previousDescription = description?.content
+    document.title = `${namedBrand.companyName} | Home Guard Door Builder`
+    if (description) description.content = reviewDescription(dealerBrand ? dealerBrand.companyName : null)
+    if (!dealerBrand) {
+      return () => {
+        document.title = previousTitle
+        if (description && previousDescription !== undefined) description.content = previousDescription
+      }
+    }
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     const previousCanonical = canonical?.href
     let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
@@ -471,16 +483,16 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
       document.head.appendChild(robots)
     }
     const previousRobots = robots.content
-    document.title = `${dealerBrand.companyName} | Home Guard Door Builder`
     if (canonical) canonical.href = 'https://www.hgidoorbuilder.com/'
     robots.content = 'noindex,follow'
     return () => {
       document.title = previousTitle
+      if (description && previousDescription !== undefined) description.content = previousDescription
       if (canonical && previousCanonical) canonical.href = previousCanonical
       if (createdRobots) robots?.remove()
       else if (robots) robots.content = previousRobots
     }
-  }, [dealerBrand])
+  }, [dealerBrand, mainBrand])
   const [step, setStep] = useState(() => resume ? Number(handoff.getItem('builderStep') ?? 99) : findMyDoorLaunch ? 99 : 0)
   const [selectedDoorConfigurationType, setSelectedDoorConfigurationType] = useState<DoorConfigurationType | ''>(initialDraft?.selectedDoorConfigurationType ?? '')
   const [styleId, setStyleId] = useState(initialDraft?.styleId || freshDoorStyleId)
@@ -2373,17 +2385,17 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
         <div className="home-preview-caption"><p>Made to complement your home.</p><p>Styles. Finishes. Glass. Hardware.</p></div>
       </main> : successScreenActive ? <main className="customer-form-page submission-success-page">
         <section className="customer-form-screen" aria-labelledby="customer-form-title">
-          <SubmissionConfirmation fullName={contact.fullName} email={contact.email} pdfDownloaded={completedCustomerAction === 'download-pdf'} onTryVisualizer={() => showScreen('visualizer')} onStartNewBuild={startNewBuild} />
+          <SubmissionConfirmation fullName={contact.fullName} email={contact.email} pdfDownloaded={completedCustomerAction === 'download-pdf'} recipientName={quoteRecipientName(dealerBrand?.companyName)} onTryVisualizer={() => showScreen('visualizer')} onStartNewBuild={startNewBuild} />
         </section>
       </main> : screen === 'customer-form' ? <main className="customer-form-page">
         <section className={`customer-form-screen ${submitted && completedCustomerAction === 'open-visualizer' ? 'visualizer-success-screen' : ''}`} aria-labelledby="customer-form-title">
           <button type="button" className="back" onClick={() => { setPendingCustomerAction(null); setCompletedCustomerAction(null); setSubmitted(false); goTo(pages.indexOf('review')); showScreen('builder') }}><ArrowLeft size={17} /> Back to Review</button>
           {!submitted ? <div className="form-card" id="quote-contact-form">
-            <span className="form-screen-eyebrow">Home Guard Door Builder</span>
+            <span className="form-screen-eyebrow">{dealerBrand ? dealerBrand.companyName : 'Home Guard Door Builder'}</span>
             <h1 id="customer-form-title">Complete Your Information</h1>
-            <p>{pendingCustomerAction === 'download-pdf' ? 'Enter your details to download your configured door quote.' : pendingCustomerAction === 'open-visualizer' ? 'Enter your details to view your configured door on your home.' : 'Enter your details to send your configured door to Home Guard.'}</p>
+            <p>{pendingCustomerAction === 'download-pdf' ? 'Enter your details to download your configured door quote.' : pendingCustomerAction === 'open-visualizer' ? 'Enter your details to view your configured door on your home.' : `Enter your details to send your configured door to ${quoteRecipientName(dealerBrand?.companyName)}.`}</p>
             {pendingCustomerAction === 'open-visualizer' && <div className="visualizer-form-guide"><img src="/assets/visualizer/view-on-your-home-tablet.webp" alt="Example of a configured door shown on a customer's house" /><div><strong>Next: Add a photo of your home</strong><p>After submitting, we’ll guide you through uploading a clear picture of your entrance and placing your configured door on it.</p></div></div>}
-            <QuoteForm values={contact} errors={errors} onChange={updateContact} linkedDealerName={dealerBrand?.companyName} notesMaxChars={customerNotesLimit(dealerSlug)} contactLimits={pswContactLimitsApply(dealerSlug)} />
+            <QuoteForm values={contact} errors={errors} onChange={updateContact} linkedDealerName={dealerBrand?.companyName} notesMaxChars={customerNotesLimit(dealerSlug)} contactLimits={pswContactLimitsApply(dealerSlug)} zipPlaceholder={zipPlaceholder(dealerBrand?.zip)} />
             <label className="consent"><input type="checkbox" checked={contactConsent} onChange={(event) => setContactConsent(event.target.checked)} /> <span>{CONTACT_CONSENT_WORDING}</span></label>
             {MARKETING_OPT_IN_ENABLED ? <label className="consent"><input type="checkbox" /> <span>{PROPOSED_MARKETING_OPT_IN_WORDING}</span></label> : null}
             {submitError && <p className="submit-error" role="alert">{submitError}</p>}
@@ -2395,7 +2407,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
                 <span className="visualizer-success-indicator" aria-hidden="true"><Check size={24} /></span>
                 <span className="form-screen-eyebrow">INFORMATION RECEIVED</span>
                 <h1 id="customer-form-title" tabIndex={-1}>Your Door Is Ready to Visualize</h1>
-                <p>Your door configuration has been received. Next, upload a photo of your entrance to see how your selected door could look on your home.</p>
+                <p>Your door configuration was sent to {quoteRecipientName(dealerBrand?.companyName)}. Next, upload a photo of your entrance to see how your selected door could look on your home.</p>
                 <button className="post-submit-visualizer-button" type="button" onClick={() => showScreen('visualizer')}><Eye size={19} aria-hidden="true" /> Continue to Home Visualizer <ArrowRight size={17} aria-hidden="true" /></button>
               </div>
               <div className="visualizer-confirmation-graphic"><img src="/assets/visualizer/view-on-your-home-tablet.webp" alt="A configured door visualized on a home entrance" /></div>
@@ -2505,14 +2517,14 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
                 {currentPage === 'sidelite-grid-width' && fslWidths.map((width) => <OptionCard key={width} className="bar-size-option-card" title={width} eyebrow="Bar size" selected={sideliteGridWidth === width} onClick={() => setSideliteGridWidth(width)} />)}
                 {currentPage === 'lock-setup' && <div className="double-door-lock-prep-options" role="group" aria-label="Lock Setup">{availableLockSetupOptions.map((option) => <OptionCard key={option.code} className="door-catalog-card double-door-lock-prep-card" title={option.name} eyebrow={option.description} selected={doubleDoorLockPrep === option.code} onClick={() => setDoubleDoorLockPrep(option.code)} visual={<span className="door-style-thumbnail double-door-lock-prep-visual"><img className="double-door-lock-prep-thumbnail" src={option.thumbnail} alt="" loading="eager" decoding="async" /></span>} />)}</div>}
                 {currentPage === 'hardware' && sortByDisplayLabel(hardwareStyleGroups, options => options[0].style).map((options) => <HardwareOptionCard key={`${options[0].manufacturer}-${options[0].style}`} options={options} selectedId={hardwareId} onSelect={(option) => selectHardware(option.id)} />)}
-                {currentPage === 'door-swing' && swingSelectionOptions.map((item) => <OptionCard key={item.id} title={`${item.id} – ${item.name}`} eyebrow="Door swing" selected={doorSwingId === item.id} onClick={() => selectDoorSwing(item.id)} visual={<img className="door-swing-image" src={item.image} alt="" loading="lazy" decoding="async" />} />)}
+                {currentPage === 'door-swing' && swingSelectionOptions.map((item) => <OptionCard key={item.id} title={`${item.id} – ${item.name}`} eyebrow="Door swing" selected={doorSwingId === item.id} onClick={() => selectDoorSwing(item.id)} visual={<img className="door-swing-image" src={item.image} alt={`${item.id} door swing diagram`} loading="eager" decoding="async" />} />)}
               </div>
               {currentPage === 'door-configuration' && <PopularStyles selectedId={activePopularStyleId} onSelect={applyPopularStyle} />}
             </div>
           </div>}
 
           {currentPage === 'review' && !submitted && <>
-            <div className="section-heading review-heading"><span>Final step</span><h1>Find a Home Guard Dealer</h1><p>Submit your contact information and door configuration. A Home Guard dealer or team member will follow up with next steps.</p></div>
+            <div className="section-heading review-heading"><span>Final step</span><h1>{REVIEW_HEADING}</h1><p>{reviewDescription(dealerBrand?.companyName)}</p></div>
             {embedded ? <div className="review-action-bar">{reviewLaunchActions}</div> : reviewLaunchActions}
             <div className="mobile-review-preview">{renderConfiguredPreviewMode()}</div>
             <section className="visualizer-promo-card visualizer-promo-card-mobile" aria-labelledby="mobile-visualizer-promo-title">
@@ -2534,7 +2546,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
             </div>
           </>}
 
-              <div className="builder-actions" aria-label="Builder actions">
+              {(currentPage !== 'review' || editReturnTo === 'summary') && <div className="builder-actions" aria-label="Builder actions">
                 <div className="builder-step-actions">
                   {currentPage !== 'review' && <button className="back" aria-label="Previous configuration step" disabled={currentPageIndex === 0} onClick={() => goTo(currentPageIndex - 1)}><ArrowLeft size={17} /><span>Previous</span></button>}
                   <div className="builder-forward-actions">
@@ -2543,7 +2555,7 @@ export function DoorBuilderApp({ dealerSlug, dealerBrand, mainBrand = null, retu
                 </div>
                 {editReturnTo === 'summary' && <button type="button" className="summary-edit-return" onClick={doneEditing}>Back to summary</button>}
                 {editReturnTo === 'summary' && editReturnError && <p role="status">{editReturnError}</p>}
-              </div>
+              </div>}
         </section>
 
         {!submitted && <aside className={currentPage === 'review' ? 'review-preview-panel' : undefined}>

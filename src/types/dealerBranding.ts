@@ -41,6 +41,8 @@ export type PublicDealerBrand = {
   primaryColor: string | null
   secondaryColor: string | null
   websiteUrl: string | null
+  phone?: string | null
+  zip?: string | null
   headingFontFamily: string | null
   headingFontWeight: number | null
   headingFontSize: number | null

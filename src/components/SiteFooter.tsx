@@ -4,12 +4,15 @@ import { BetaFeedback } from './BetaFeedback'
 import { HgiAttribution } from './HgiAttribution'
 import type { PublicDealerBrand } from '../types/dealerBranding'
 import { dealerFooterContrast } from '../utils/dealerBranding'
+import { footerPhone, footerWebsite, quoteRecipientName } from '../utils/dealerCopy'
 
 /** mainBrand: the root's saved Main HGI branding. The footer keeps the Home Guard logo and contact details, on its colors. */
 type Props = { currentStep: string; configuration: Record<string, string>; dealerAccess?: ReactNode; dealerBrand?: PublicDealerBrand | null; mainBrand?: PublicDealerBrand | null }
 
 export function SiteFooter({ currentStep, configuration, dealerAccess, dealerBrand, mainBrand = null }: Props) {
   const dealerSurfaceIsDark = dealerBrand ? dealerFooterContrast(dealerBrand).onDark : false
+  const phone = footerPhone(dealerBrand?.phone, dealerBrand?.companyName)
+  const website = footerWebsite(dealerBrand?.websiteUrl)
   const footerRef = useRef<HTMLElement>(null)
   useEffect(() => {
     const footer = footerRef.current
@@ -49,12 +52,12 @@ export function SiteFooter({ currentStep, configuration, dealerAccess, dealerBra
     </div>
     <div className="site-footer-contact">
       <div className="site-footer-direct">
-        <a href="tel:+18005251885" aria-label="Call Home Guard Industries at 1-800-525-1885"><Phone size={17}/><span>1-800-525-1885</span></a>
+        <a href={phone.href} aria-label={phone.label}><Phone size={17}/><span>{phone.display}</span></a>
         {!dealerBrand && <a href="mailto:getintouch@homeguardindustries.com" aria-label="Email Home Guard Industries"><Mail size={17}/><span>getintouch@homeguardindustries.com</span></a>}
       </div>
       <div className="site-footer-location">
         {!dealerBrand && <a href="https://www.google.com/maps/place/13101+Main+St,+Grabill,+IN+46741/@41.20679,-84.9711317,17z/data=!3m1!4b1!4m5!3m4!1s0x8816004dd3ac2ac5:0x8788f6dae643c569!8m2!3d41.20679!4d-84.968943" target="_blank" rel="noreferrer" aria-label="View Home Guard Industries on Google Maps"><MapPin size={17}/><span>13101 Main Street, Grabill, IN 46741</span></a>}
-        <a href="https://homeguardindustries.com" target="_blank" rel="noreferrer" aria-label="Visit the Home Guard Industries website"><Globe size={17}/><span>homeguardindustries.com</span></a>
+        <a href={website.href} target="_blank" rel="noreferrer" aria-label={dealerBrand ? `Visit the ${quoteRecipientName(dealerBrand.companyName)} website` : 'Visit the Home Guard Industries website'}><Globe size={17}/><span>{website.label}</span></a>
       </div>
     </div>
     <div className="site-footer-feedback">
