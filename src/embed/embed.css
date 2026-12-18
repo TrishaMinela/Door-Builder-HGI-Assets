@@ -63,11 +63,19 @@ html[data-hgi-embed] :is(.stepper,.mobile-live-preview,.wizard-navigation,.secti
     overflow: visible !important;
   }
   html[data-hgi-embed] .app:has(.builder-toolbar) .builder-step-body {
+    display: flex !important;
+    flex-direction: column !important;
     height: 100% !important;
     max-height: 100% !important;
+    min-height: 0 !important;
     overflow: hidden !important;
   }
+  html[data-hgi-embed] .app:has(.builder-toolbar) .builder-step-intro {
+    flex: none !important;
+  }
   html[data-hgi-embed] .app:has(.builder-toolbar) .builder-options-scroll {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
     height: auto !important;
     max-height: none !important;
     overflow: auto !important;
