@@ -7,12 +7,13 @@ type Props = {
   email: string
   /** True when the customer asked for the PDF download; the browser has already saved it. */
   pdfDownloaded: boolean
+  recipientName?: string
   onTryVisualizer: () => void
   onStartNewBuild: () => void
 }
 
 /** The dedicated screen shown after a successful submission. It replaces the builder; no submission side effects. */
-export function SubmissionConfirmation({ fullName, email, pdfDownloaded, onTryVisualizer, onStartNewBuild }: Props) {
+export function SubmissionConfirmation({ fullName, email, pdfDownloaded, recipientName = 'Home Guard Industries', onTryVisualizer, onStartNewBuild }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   useLayoutEffect(() => {
     // The form may have been scrolled to its submit button. Start the new
@@ -26,8 +27,8 @@ export function SubmissionConfirmation({ fullName, email, pdfDownloaded, onTryVi
     <small>Configuration received</small>
     <h1 id="customer-form-title" ref={heading} tabIndex={-1}>Thanks, {fullName}.</h1>
     {pdfDownloaded
-      ? <p>Your configuration PDF has been prepared. You can now see the same configured door on a photo of your home.</p>
-      : <p>Your configuration PDF will be sent to <strong>{email}</strong>.</p>}
+      ? <p>Your configuration was sent to {recipientName}. Your configuration PDF has been prepared. You can now see the same configured door on a photo of your home.</p>
+      : <p>Your configuration was sent to {recipientName}. Your configuration PDF will be sent to <strong>{email}</strong>.</p>}
     <div className="submission-confirmation-next">
       <h2>Next: View your door on your home</h2>
       <p>Upload a clear entrance photo and follow the guided placement steps.</p>

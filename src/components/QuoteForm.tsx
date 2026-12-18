@@ -13,17 +13,19 @@ type Props = {
   notesMaxChars?: number | null
   /** PSW only: visible limits for Full name and Email. Unlimited when not set. */
   contactLimits?: boolean
+  /** Shown in the empty ZIP field. Never written into the field value. */
+  zipPlaceholder?: string
 }
 
 const fields: { key: TextField; label: string; type?: string; placeholder: string; autoComplete: string; wide?: boolean }[] = [
   { key: 'fullName', label: 'Full name', placeholder: 'Jane Smith', autoComplete: 'name', wide: true },
   { key: 'email', label: 'Email', type: 'email', placeholder: 'jane@example.com', autoComplete: 'email' },
   { key: 'phone', label: 'Phone', type: 'tel', placeholder: '(555) 123-4567', autoComplete: 'tel' },
-  { key: 'zip', label: 'ZIP code', placeholder: '44101', autoComplete: 'postal-code', wide: true },
+  { key: 'zip', label: 'ZIP code', placeholder: 'ZIP code', autoComplete: 'postal-code', wide: true },
 ]
 const notesField = { key: 'notes' as const, label: 'Notes', placeholder: 'Add any details you would like us to know.', autoComplete: 'off' }
 
-export function QuoteForm({ values, errors, onChange, linkedDealerName, notesMaxChars = null, contactLimits = false }: Props) {
+export function QuoteForm({ values, errors, onChange, linkedDealerName, notesMaxChars = null, contactLimits = false, zipPlaceholder = 'ZIP code' }: Props) {
   const notesLength = notesMaxChars ? customerNotesLength(values.notes) : 0
   const notesOver = notesMaxChars !== null && notesLength > notesMaxChars
   const limitFor = (key: TextField) => !contactLimits ? null : key === 'fullName' ? PSW_NAME_MAX_CHARS : key === 'email' ? PSW_EMAIL_MAX_CHARS : null
@@ -41,7 +43,7 @@ export function QuoteForm({ values, errors, onChange, linkedDealerName, notesMax
       {fields.map((field) => <Fragment key={field.key}>
         <label className={field.wide ? 'field-wide' : ''}>
           <span>{field.label}</span>
-          <input name={field.key} type={field.type ?? 'text'} autoComplete={field.autoComplete} value={values[field.key]} placeholder={field.placeholder} onChange={(e) => onChange(field.key, e.target.value)} aria-invalid={!!errors[field.key] || overLimit(field.key)} aria-describedby={[limitFor(field.key) !== null ? `quote-${field.key}-count` : '', errors[field.key] ? `quote-${field.key}-error` : ''].filter(Boolean).join(' ') || undefined} />
+          <input name={field.key} type={field.type ?? 'text'} autoComplete={field.autoComplete} value={values[field.key]} placeholder={field.key === 'zip' ? zipPlaceholder : field.placeholder} onChange={(e) => onChange(field.key, e.target.value)} aria-invalid={!!errors[field.key] || overLimit(field.key)} aria-describedby={[limitFor(field.key) !== null ? `quote-${field.key}-count` : '', errors[field.key] ? `quote-${field.key}-error` : ''].filter(Boolean).join(' ') || undefined} />
           {errors[field.key] && <small id={`quote-${field.key}-error`}>{errors[field.key]}</small>}
         </label>
       {limitFor(field.key) !== null && <span id={`quote-${field.key}-count`} className={`notes-counter${field.wide ? ' field-wide' : ''}${overLimit(field.key) ? ' notes-counter-over' : ''}`} aria-live="polite">{lengthOf(field.key)} / {limitFor(field.key)} characters{overLimit(field.key) ? ` · ${lengthOf(field.key) - limitFor(field.key)!} over the limit` : ''}</span>}

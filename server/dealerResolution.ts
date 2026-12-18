@@ -36,6 +36,8 @@ type DealerRow = {
   primary_color: string | null
   secondary_color: string | null
   website: string | null
+  phone?: string | null
+  zip?: string | null
   heading_font_family: string | null
   heading_font_weight: number | null
   heading_font_size: number | null
@@ -124,6 +126,8 @@ export async function resolveDealerBrand(dealerSlug: unknown): Promise<PublicDea
     primaryColor: dealer.primary_color,
     secondaryColor: dealer.secondary_color,
     websiteUrl: safePublicWebsite(dealer.website),
+    phone: safePhone(dealer.phone),
+    zip: safeZip(dealer.zip),
     headingFontFamily: safeFontFamily(dealer.heading_font_family),
     headingFontWeight: safeFontWeight(dealer.heading_font_weight),
     headingFontSize: safeFontSize(dealer.heading_font_size,24,72),
@@ -146,7 +150,7 @@ export async function resolveDealerBrand(dealerSlug: unknown): Promise<PublicDea
   }
 }
 
-const dealerBrandColumns = 'id,is_active,slug,company_name,logo_url,logo_light_url,logo_generated_light_url,logo_placement,primary_color,secondary_color,website,heading_font_family,heading_font_weight,heading_font_size,body_font_family,body_font_weight,body_font_size,custom_heading_font_url,custom_heading_font_name,custom_heading_font_weight,custom_body_font_url,custom_body_font_name,custom_body_font_weight'
+const dealerBrandColumns = 'id,is_active,slug,company_name,logo_url,logo_light_url,logo_generated_light_url,logo_placement,primary_color,secondary_color,website,phone,zip,heading_font_family,heading_font_weight,heading_font_size,body_font_family,body_font_weight,body_font_size,custom_heading_font_url,custom_heading_font_name,custom_heading_font_weight,custom_body_font_url,custom_body_font_name,custom_body_font_weight'
 const logoVariantColumns = 'logo_black_url,logo_generated_black_url,logo_generated_black_usable,logo_header_variant,logo_pages_variant,logo_generated_light_usable'
 const logoDualColumns = 'logo_display,logo_secondary_url,logo_secondary_light_url,logo_secondary_generated_light_url,logo_secondary_generated_light_usable,logo_secondary_black_url,logo_secondary_generated_black_url,logo_secondary_generated_black_usable'
 const logoSecondaryVariantColumns = 'logo_secondary_header_variant,logo_secondary_pages_variant'
@@ -280,6 +284,20 @@ function hasControlCharacter(value: string) {
     if (code <= 31 || code === 127) return true
   }
   return false
+}
+
+function safePhone(value: string | null | undefined) {
+  if (!value) return null
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.length > 40 || hasControlCharacter(trimmed) || !/^[+0-9().\-\s]+$/.test(trimmed)) return null
+  const digits = trimmed.replace(/\D/g, '')
+  return digits.length >= 7 && digits.length <= 15 ? trimmed : null
+}
+
+function safeZip(value: string | null | undefined) {
+  if (!value) return null
+  const trimmed = value.trim()
+  return /^\d{5}(?:-\d{4})?$/.test(trimmed) ? trimmed : null
 }
 
 function safePublicWebsite(value: string | null | undefined) {
