@@ -2002,7 +2002,9 @@ a.dealer-brand-home{display:inline-block;text-decoration:none;cursor:pointer}
 .dealer-hero-logo .dealer-brand-fallback-name{max-width:min(320px,68vw);font-size:16px;white-space:normal;text-align:center}
 .home-app.dealer-logo-in-hero>header{grid-template-columns:minmax(0,1fr) auto}
 .home-app.dealer-logo-in-hero>header .dealer-header-spacer,.home-app.dealer-logo-in-hero>header .dealer-header-brand{display:none}
-.dealer-cobranded:not(.home-app)>header{grid-template-columns:minmax(0,1fr) auto;padding-left:max(24px,calc((100vw - 1180px)/2));padding-right:max(24px,calc((100vw - 1180px)/2))}
+.dealer-cobranded:not(.home-app)>header{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-left:clamp(18px,3vw,52px);padding-right:clamp(18px,3vw,52px)}
+@media(min-width:901px){.dealer-cobranded:not(.home-app)>header{padding-right:clamp(18px,2.5vw,38px)}}
+@media(max-width:600px){.dealer-cobranded:not(.home-app)>header{padding-left:8px;padding-right:8px}}
 .dealer-cobranded:not(.home-app)>header .dealer-header-spacer{display:none}
 .dealer-cobranded:not(.home-app)>header .dealer-header-brand{justify-content:flex-start}
 .dealer-logo-in-hero .home-hero{grid-template-columns:1fr;background:#fff}

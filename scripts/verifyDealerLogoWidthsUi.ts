@@ -185,15 +185,16 @@ try {
     near(wideHome.width, expectedHome, `${name} homepage header uses the saved width`, 2)
     assert.ok(wideHome.height > 72, `${name} homepage header grew past 72px (${wideHome.height.toFixed(1)})`)
     await noOverflow(page, `${name} wide homepage header`)
+    assert.equal(await page.locator('footer .dealer-brand-mark, footer .dealer-logo-frame').count(), 0, `${name} homepage footer has no dealer logo`)
+    assert.equal(await page.locator('footer .hgi-attribution').count(), 1, `${name} homepage keeps Home Guard attribution`)
     await page.screenshot({ path: `${shotDir}/wide-header-home-${viewport}.png` })
     await open(page, { ...base, logoPlacement: 'header', logoHomeWidth: 480, logoHeaderWidth: 200, logoInnerWidth: 420, logoFooterVariant: 'original', logoFooterWidth: 300 }, 'builder')
     const wideInner = await measure(page, header)
     const innerRoom = await page.locator('header .dealer-header-brand').evaluate((element) => element.getBoundingClientRect().width)
     near(wideInner.width, Math.min(420, innerRoom), `${name} inner header uses its own width`, 2)
     if (homeRoom >= 480 && innerRoom >= 420) assert.ok(Math.abs(wideInner.width - wideHome.width) > 20, `${name} inner width stays independent of the homepage width`)
-    const footerLogo = await measure(page, 'footer .dealer-logo-frame img')
-    const footerRoom = await page.locator('footer .site-footer-branding').evaluate((element) => element.getBoundingClientRect().width)
-    near(footerLogo.width, Math.min(300, footerRoom), `${name} footer logo`, 2)
+    assert.equal(await page.locator('footer .dealer-brand-mark, footer .dealer-logo-frame').count(), 0, `${name} builder footer ignores the saved footer logo`)
+    assert.match(await page.locator('footer .hgi-attribution').innerText(), /provided by/i)
     const separated = await page.evaluate(() => {
       const logo = document.querySelector('header .dealer-brand-mark img')!.getBoundingClientRect()
       const actions = document.querySelector('header .dealer-header-actions')!.getBoundingClientRect()
@@ -226,7 +227,7 @@ try {
     }
     await noOverflow(page, `${name} wide builder header`)
     await page.screenshot({ path: `${shotDir}/wide-header-builder-${viewport}.png` })
-    report.push(`${name} wide home ${wideHome.width.toFixed(0)}x${wideHome.height.toFixed(0)} inner ${wideInner.width.toFixed(0)} footer ${footerLogo.width.toFixed(0)}`)
+    report.push(`${name} wide home ${wideHome.width.toFixed(0)}x${wideHome.height.toFixed(0)} inner ${wideInner.width.toFixed(0)} footer dealer logo hidden`)
 
     await page.close()
   }

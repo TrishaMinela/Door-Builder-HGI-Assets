@@ -30,6 +30,7 @@
     "test:dealer-logo-links": "node --import tsx scripts/verifyDealerLogoLinks.ts",
     "test:dealer-logo-widths": "node --import tsx scripts/verifyDealerLogoWidths.ts",
     "test:dealer-logo-widths:ui": "node --import tsx scripts/verifyDealerLogoWidthsUi.ts",
+    "test:inner-header-alignment": "node --import tsx scripts/verifyInnerHeaderAlignment.ts",
     "test:dealer-logo-locations": "node --import tsx scripts/verifyDealerLogoLocations.ts",
     "test:dealer-logo-locations:ui": "node --import tsx scripts/verifyDealerLogoLocationsUi.ts",
     "test:dealer-logo-links:ui": "node --import tsx scripts/verifyDealerLogoLinksUi.ts",

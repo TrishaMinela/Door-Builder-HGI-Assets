@@ -12,7 +12,10 @@ type Props = { currentStep: string; configuration: Record<string, string>; deale
 
 export function SiteFooter({ currentStep, configuration, dealerAccess, dealerBrand, mainBrand = null }: Props) {
   const dealerSurfaceIsDark = dealerBrand ? dealerFooterContrast(dealerBrand).onDark : false
-  const footerBrand = dealerBrand ?? mainBrand
+  // Dealer footer logo fields (logo_footer_width, logo_footer_variant, and the
+  // secondary copies) stay on the record and are not drawn. The footer keeps
+  // the Home Guard mark. Main HGI, which is not a dealer, is unchanged.
+  const footerBrand = dealerBrand ? null : mainBrand
   const savedFooterLogo = footerBrand ? dealerFooterLogo(footerBrand) : null
   const secondFooterLogo = footerBrand ? dealerFooterLogo(footerBrand, true) : null
   const firstFooterUrl = savedFooterLogo?.logoUrl ?? secondFooterLogo?.logoUrl

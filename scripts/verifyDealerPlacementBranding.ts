@@ -179,8 +179,12 @@ const footer = renderToStaticMarkup(createElement(SiteFooter, {
   currentStep: 'review', configuration: {}, dealerBrand: { ...dealer, logoBlackUrl: black, logoDisplay: 'dual',
     logoSecondaryUrl: original, logoSecondaryFooterVariant: 'original', logoSecondaryFooterWidth: 80 },
 }))
-assert.match(footer, /black\.png[^>]+data-logo-width="90"/)
-assert.match(footer, /original\.png[^>]+data-logo-width="80"/)
+assert.doesNotMatch(footer, /dealer-brand-mark/)
+assert.doesNotMatch(footer, /data-logo-width/)
+assert.doesNotMatch(footer, /black\.png/)
+assert.match(footer, /hgi-attribution/)
+assert.match(footer, /Door Builder &amp; Visualizer provided by/)
+assert.match(footer, /hgi-logo-white\.png/)
 assert.match(footer, /href="tel:3177575005"/)
 assert.match(footer, /href="https:\/\/tagexteriors.com\/"/)
 const form = renderToStaticMarkup(createElement(QuoteForm, {
